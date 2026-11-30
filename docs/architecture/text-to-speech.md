@@ -123,8 +123,8 @@ download data, or access the network.
 | `KOSMOS_TTS_MODEL_PATH` | unset | External ONNX path |
 | `KOSMOS_TTS_CONFIG_PATH` | unset | External Piper JSON path |
 | `KOSMOS_TTS_VOICE` | `razo` | Configured voice identifier |
-| `KOSMOS_TTS_LENGTH_SCALE` | `1.0` | Phoneme duration; lower is faster |
-| `KOSMOS_TTS_VOLUME` | `0.5` | Backend-independent playback PCM gain, 0 through 1 |
+| `KOSMOS_TTS_LENGTH_SCALE` | `1.25` | Provisional phoneme duration; higher is slower |
+| `KOSMOS_TTS_VOLUME` | `1.0` | Backend-independent playback PCM gain, 0 through 1 |
 | `KOSMOS_TTS_SYNTHESIS_VOLUME` | `1.0` | Piper-specific synthesis volume |
 | `KOSMOS_TTS_OUTPUT_CHANNELS` | `1` | Explicit playback channels: mono or duplicated stereo |
 | `KOSMOS_TTS_TIMEOUT_SECONDS` | `60` | Total external-process deadline |
@@ -132,7 +132,8 @@ download data, or access the network.
 | `KOSMOS_TTS_CONFIG_SHA256` | unset | Optional expected config hash |
 
 Length scale accepts 0.1 through 10.0, matching Piper's exposed UI range; 0.5 is approximately twice
-as fast and 2.0 twice as slow. Common output gain accepts 0 through 1; Piper synthesis volume accepts
+as fast and 2.0 twice as slow. The `1.25` default is a provisional cadence candidate and has not
+been acoustically approved. Common output gain accepts 0 through 1; Piper synthesis volume accepts
 0 through 10. Timeout accepts 0.1 through 300 seconds.
 The adapter always uses CPU and never passes `--cuda`. Enabling TTS does not authorize microphone
 capture and does not alter `KOSMOS_VOICE_ENABLED`.
@@ -149,6 +150,15 @@ set KOSMOS_TTS_MODEL_SHA256=91c815ae67edd7fbdd37925e3639a6c3dc5f57e58034223caac2
 ```
 
 Ubuntu uses the equivalent exported paths under `$HOME/.local/share/kosmos/tts`.
+
+Speaking rate, synthesis volume, and final PCM gain are independent. Kosmos passes length scale
+once to Piper and does not time-stretch PCM, change pitch, or apply a second speed reduction.
+Natural pauses currently depend on prepared complete text, bounded text segments, and Piper's
+native behavior; semantic prosody and emotional control are not claimed.
+
+Razo remains functional but unapproved. Physical review found insufficiently natural Brazilian
+Portuguese pronunciation, a perceived foreign accent, and insufficiently controlled cadence. Model
+comparison and final calibration belong to Stage 02.8; this stage does not download a replacement.
 
 ## Text, limits, metrics, and failures
 

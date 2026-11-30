@@ -127,12 +127,14 @@ memory, proactive intelligence, desktop, web/external integrations, multimodal i
 cross-platform ecosystem expansion.
 
 Stage 02.1 Voice Foundation, Stage 02.2 Text-to-Speech, Stage 02.3 Speech-to-Text, Stage 02.4 Voice
-Activity Detection, Stage 02.5 Wake Word Detection, and Stage 02.6 Voice Orchestration are
+Activity Detection, Stage 02.5 Wake Word Detection, Stage 02.6 Voice Orchestration, and Stage 02.7
+Real-Time Voice Interaction are
 implemented on the Stage 02 feature branch with automated validation. Ubuntu evidence confirms
 physical capture/playback and real Piper/Razo synthesis, but Razo is not approved as the final
 voice. No trained Kosmos classifier exists. Real Faster Whisper, Silero, wake-word and integrated
 pipeline validation, offline/performance/model selection, thresholds, Windows physical testing,
-and Git integration remain pending. Stages 02.7–02.8 remain planned.
+and Git integration remain pending. Stage 02.7 is automatically simulated but not physically
+validated; Stage 02.8 remains planned.
 
 See the [official roadmap](docs/architecture/ROADMAP.md) for the complete staged plan and status.
 
@@ -203,6 +205,18 @@ uv run --no-sync kosmos-wakeword status
 The [Wake Word Detection specification](docs/architecture/wake-word-detection.md) documents the
 local ONNX pipeline, activation policy, and pending custom model and real validation. Wake-word
 detection never authorizes an operation or starts the Core automatically.
+
+Inspect real-time configuration without opening a microphone, then explicitly enable and start a
+manual endpointed session only after reviewing every local component:
+
+```bash
+uv run --no-sync kosmos-voice status
+uv run --no-sync kosmos-voice realtime --activation manual --no-playback --metrics
+```
+
+The [Real-Time Voice Interaction specification](docs/architecture/real-time-voice-interaction.md)
+documents the separate enablement gate, continuous capture, half-duplex policy, follow-up,
+interruption, and outstanding physical validation.
 
 Run the development CLI after configuring a local Ollama installation and model:
 

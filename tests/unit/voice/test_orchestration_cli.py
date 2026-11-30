@@ -29,4 +29,16 @@ def test_status_does_not_start_capture_or_playback(
     output = capsys.readouterr().out
     assert "no device was opened" in output
     assert "Kosmos wake-word classifier: unavailable" in output
-    assert "Speech output gain: 0.5" in output
+    assert "Speech output gain: 1" in output
+    assert "Piper length scale: 1.25" in output
+
+
+def test_realtime_parser_exposes_explicit_activation_and_follow_up() -> None:
+    arguments = build_parser().parse_args(
+        ["realtime", "--activation", "manual", "--follow-up", "--metrics"]
+    )
+
+    assert arguments.command == "realtime"
+    assert arguments.activation == "manual"
+    assert arguments.follow_up is True
+    assert arguments.metrics is True

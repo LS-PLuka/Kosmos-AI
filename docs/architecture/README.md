@@ -29,7 +29,7 @@ but only after implemented behavior demonstrates the need. Empty architectural l
 | `intelligence` | Text inference, Ollama, conversation, personality, institutional knowledge, and Stage 01.5 tool calling are integrated; real model behavior remains pending |
 | `benchmarking` | Stage 01.8 scenario, evaluation, runner, and reporting infrastructure is implemented; real validation remains pending |
 | `cli` | Development-only runtime composition and terminal presentation are implemented |
-| `voice` | Stages 02.1 PCM, 02.2 TTS, 02.3 STT, 02.4 VAD, and 02.5 wake word are implemented; real voice validation remains pending |
+| `voice` | Stages 02.1–02.7 PCM through real-time interaction are implemented with automated simulation; real integrated voice validation remains pending |
 | `system` | Operating system, applications, files, and processes |
 | `developer` | Development agents, projects, sessions, and tasks |
 | `memory` | Context, persistent memory, and information retrieval |
@@ -49,6 +49,8 @@ The remaining business-capability entries describe planned boundaries only. `cli
 [Speech-to-Text specification](speech-to-text.md), and
 [Voice Activity Detection specification](voice-activity-detection.md), and
 [Wake Word Detection specification](wake-word-detection.md) for implemented behavior.
+The [Real-Time Voice Interaction specification](real-time-voice-interaction.md) defines continuous
+capture ownership, activation, endpointing, follow-up, interruption, and duplex limits.
 
 ## Architectural rules
 
@@ -95,6 +97,8 @@ Tests and future integrations can substitute implementations without changing th
   activation policy, diagnostics, and pending custom model and real validation
 - [Voice Orchestration](voice-orchestration.md): Stage 02.6 bounded voice/Core coordination,
   transaction boundaries, output policy, diagnostics, and pending physical validation
+- [Real-Time Voice Interaction](real-time-voice-interaction.md): Stage 02.7 continuous capture,
+  framing, activation handoff, endpointing, follow-up, and conservative half-duplex policy
 - [Core Orchestration](core-orchestration.md): Stage 01.6 coordination, limits, context, and metrics
 - [Development CLI](../development/development-cli.md): Stage 01.7 terminal composition and usage
 - [Model Benchmark and Validation](../development/model-benchmark.md): Stage 01.8 suites, evidence,

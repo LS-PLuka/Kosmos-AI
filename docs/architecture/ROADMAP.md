@@ -58,7 +58,9 @@ automated suite.
 - **02.6 — Voice Orchestration:** implemented on `feature/voice-foundation` with automated
   simulation; integrated physical pipeline, real STT/VAD/wake-word, offline, performance, audio
   routing, Windows/Ubuntu, and Git validation remain pending
-- **02.7 — Real-Time Voice Interaction:** planned
+- **02.7 — Real-Time Voice Interaction:** implemented on `feature/voice-foundation` with automated
+  simulation; physical continuous capture, real integrated inference, acoustic behavior, cadence,
+  offline, performance, Windows/Ubuntu, and Git validation remain pending
 - **02.8 — Voice Benchmark & Validation:** planned
 
 Stage 02.1 provides backend-independent PCM models and ports, bounded capture and playback,

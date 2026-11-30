@@ -8,6 +8,7 @@ from kosmos.core.orchestration import EffortLevel, OrchestrationResult
 from kosmos.intelligence.tools import ToolAuthorization
 from kosmos.voice.stt import SpeechRecognitionResult
 from kosmos.voice.tts import SpeechSynthesisResult
+from kosmos.voice.vad import Utterance
 from kosmos.voice.wakeword.models import WakeWordDetection
 
 
@@ -54,6 +55,7 @@ class VoiceInteractionRequest:
     selected_tools: tuple[str, ...] = ()
     synthesize: bool = True
     play_audio: bool = True
+    utterance: Utterance | None = None
 
 
 @dataclass(frozen=True, slots=True)

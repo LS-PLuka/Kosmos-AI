@@ -132,3 +132,27 @@ compare `KOSMOS_TTS_OUTPUT_CHANNELS=1` and `2` on the explicitly selected device
 operation durations, but do not record raw PCM, transcripts, local paths, or private device names.
 The existing Ubuntu evidence validates capture/playback and Piper/Razo separately; it does not yet
 validate the complete physical pipeline, Faster Whisper, Silero, or wake-word inference.
+
+## Real-time interaction validation
+
+First leave `KOSMOS_VOICE_REALTIME_ENABLED=false` and confirm `kosmos-voice status` opens no device.
+Then explicitly enable it and validate manual mode without playback:
+
+```bash
+export KOSMOS_VOICE_REALTIME_ENABLED=true
+export KOSMOS_VOICE_REALTIME_ACTIVATION=manual
+uv run --no-sync kosmos-voice realtime --activation manual --no-playback --metrics
+```
+
+On Windows PowerShell use `$env:KOSMOS_VOICE_REALTIME_ENABLED = "true"` and the same command. Review
+automatic onset and endpoint behavior, silence timeout, Ctrl+C cleanup, discontinuities, and Core
+context before enabling playback. Then evaluate half-duplex capture gating, post-playback recovery,
+self-transcription, follow-up expiration, and the provisional `KOSMOS_TTS_LENGTH_SCALE=1.25` against
+at least the explicit alternatives `1.0`, `1.15`, and `1.35`. Keep volume at neutral `1.0` during
+cadence comparison unless attenuation is independently required.
+
+Wake-word real-time validation must wait for a genuinely trained and reviewed Kosmos classifier.
+Do not treat a fake detector as physical evidence or enable acoustic barge-in. Record actual
+operation metrics, CPU, memory, routing, command clipping, false activation, assistant self-trigger,
+and subjective cadence without saving raw PCM or private transcripts. Repeat on the primary Ubuntu
+host in offline mode. These procedures are pending maintainer actions, not completed validation.

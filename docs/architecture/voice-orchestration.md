@@ -1,7 +1,7 @@
 # Voice Orchestration
 
-Stage 02.6 coordinates the existing bounded voice components with the Stage 01 Core Engine. It is
-not a real-time or always-listening subsystem. Every interaction starts from an explicit manual
+Stage 02.6 coordinates the existing bounded voice components with the Stage 01 Core Engine and
+remains the downstream pipeline used by Stage 02.7. Every interaction starts from an explicit manual
 request or an already validated `WakeWordDetection` event, owns at most one pipeline instance, and
 retains audio only in memory.
 
@@ -31,9 +31,10 @@ explicit validated event; absence of an event returns `activation_unavailable`. 
 not authentication and changes no authorization. No trained Kosmos classifier exists, so the CLI
 does not claim wake-word readiness.
 
-Stage 02.6 begins a separate bounded command capture after activation. It cannot preserve speech
-that overlaps or immediately follows wake-word capture. A lossless activation-to-command handoff
-requires the continuous capture infrastructure reserved for Stage 02.7.
+Stage 02.6 by itself begins a separate bounded command capture. Stage 02.7 can instead supply an
+already endpointed `Utterance`, skipping bounded recapture and its second VAD pass while preserving
+all downstream transaction and cancellation semantics. The real-time session owns bounded
+wake-word handoff.
 
 The caller creates one Core session and reuses its identifier across interactions. Transcription
 is passed to `CoreOrchestrator.generate` as ordinary user text. Development CLI syntax such as
@@ -57,11 +58,13 @@ playback stop while speaking, and Piper kills and awaits its owned subprocess. B
 playback calls cannot always stop immediately; ownership remains locked until their native call
 actually returns. Cancelling an `asyncio.to_thread` waiter is not treated as native cancellation.
 Faster Whisper may likewise finish native worker activity before its adapter becomes reusable.
-There is no barge-in, duplex audio, or conversational interruption in this stage.
+Stage 02.7 adds programmatic manual interruption above this boundary. Acoustic barge-in and
+validated full-duplex audio remain unavailable.
 
 ## Speech output policy
 
-`KOSMOS_TTS_VOLUME` is the backend-independent linear PCM output gain and defaults to `0.50`. It is
+`KOSMOS_TTS_VOLUME` is the backend-independent linear PCM output gain and defaults to the neutral
+value `1.0`. Existing explicit values such as `0.50` remain compatible attenuation settings. It is
 applied exactly once, immediately before playback, after synthesis and before optional channel
 conversion. Its valid range is 0 through 1, so it cannot amplify, clip, or overflow. Signed 16-bit
 values are multiplied with truncation toward zero; silence, sample rate, frame count, and channel
@@ -69,7 +72,7 @@ layout are preserved. This is digital attenuation, not a guarantee of perceived 
 pressure.
 
 `KOSMOS_TTS_SYNTHESIS_VOLUME` remains a separate Piper-specific synthesis control and defaults to
-`1.0`. Most users should leave it unchanged and adjust only the common output gain. No operating
+`1.0`. Rate remains independent through `KOSMOS_TTS_LENGTH_SCALE`, provisionally `1.25`. No operating
 system master volume, microphone gain, or normalization is modified.
 
 Mono is preserved by default. `KOSMOS_TTS_OUTPUT_CHANNELS=2` explicitly duplicates every mono
@@ -127,9 +130,10 @@ Automated tests use deterministic fakes: they prove coordination, state, PCM gai
 duplication, partial results, concurrency, and cleanup contracts, not physical audio or model
 quality. Maintainer Ubuntu evidence confirms real 16 kHz mono capture/playback and Piper 1.8/Razo
 synthesis on CPU. Razo remains operational but unapproved because pronunciation, naturalness, and
-volume are inadequate. Real Faster Whisper, Silero, wake-word inference, integrated physical
+cadence are inadequate. Real Faster Whisper, Silero, wake-word inference, integrated physical
 pipeline, offline behavior, thresholds, performance, stereo routing, and Windows physical audio
-remain pending. Stage 02.7 real-time capture and Stage 02.8 benchmark work are out of scope.
+remain pending. Stage 02.7 automated architecture is implemented separately; its physical
+validation and Stage 02.8 benchmark work remain pending.
 
 Known Core findings remain outside this stage: Qwen tool selection for item counting is
 inconsistent, and Portuguese grammatical gender and configured honorific usage are not fully

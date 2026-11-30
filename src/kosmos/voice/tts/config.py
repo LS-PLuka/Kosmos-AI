@@ -29,8 +29,8 @@ class TTSSettings:
     model_path: Path | None = None
     config_path: Path | None = None
     voice_identifier: str = "razo"
-    length_scale: float = 1.0
-    volume: float = 0.5
+    length_scale: float = 1.25
+    volume: float = 1.0
     synthesis_volume: float = 1.0
     output_channels: int = 1
     timeout_seconds: float = DEFAULT_TIMEOUT_SECONDS
@@ -116,8 +116,8 @@ def load_tts_settings(environment: Mapping[str, str] | None = None) -> TTSSettin
         model_path=_path(values.get("KOSMOS_TTS_MODEL_PATH")),
         config_path=_path(values.get("KOSMOS_TTS_CONFIG_PATH")),
         voice_identifier=values.get("KOSMOS_TTS_VOICE", "razo").strip(),
-        length_scale=_float(values.get("KOSMOS_TTS_LENGTH_SCALE", "1.0"), "Length scale"),
-        volume=_float(values.get("KOSMOS_TTS_VOLUME", "0.5"), "Speech output gain"),
+        length_scale=_float(values.get("KOSMOS_TTS_LENGTH_SCALE", "1.25"), "Length scale"),
+        volume=_float(values.get("KOSMOS_TTS_VOLUME", "1.0"), "Speech output gain"),
         synthesis_volume=_float(
             values.get("KOSMOS_TTS_SYNTHESIS_VOLUME", "1.0"), "Piper synthesis volume"
         ),

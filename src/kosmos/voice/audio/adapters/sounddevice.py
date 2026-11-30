@@ -7,9 +7,16 @@ from types import ModuleType
 from typing import Protocol, cast
 
 from kosmos.voice.audio.buffers import BoundedAudioBuffer
-from kosmos.voice.audio.models import AudioChunk, AudioDevice, AudioFormat, SampleFormat
+from kosmos.voice.audio.models import (
+    AudioChunk,
+    AudioDevice,
+    AudioFormat,
+    CapturedAudioChunk,
+    SampleFormat,
+)
 from kosmos.voice.exceptions import (
     AudioBackendUnavailableError,
+    AudioCaptureBusyError,
     AudioCaptureError,
     AudioConfigurationError,
     AudioDeviceNotFoundError,
@@ -329,6 +336,111 @@ class SoundDeviceCapture:
                     ) from close_error
 
     def close(self) -> None:
+        self.state = VoiceOperationalState.CLOSED
+
+
+class SoundDeviceContinuousCapture:
+    """Own one explicitly enabled stream and expose bounded incremental reads."""
+
+    def __init__(
+        self,
+        *,
+        voice_enabled: bool,
+        backend: SoundDeviceBackend | None = None,
+    ) -> None:
+        self._enabled = voice_enabled
+        self._discovery = SoundDeviceDiscovery(backend)
+        self._stream: _InputStream | None = None
+        self._format: AudioFormat | None = None
+        self._block_size = 0
+        self._next_frame = 0
+        self._lock = RLock()
+        self.state = VoiceOperationalState.IDLE
+
+    def start(
+        self,
+        *,
+        audio_format: AudioFormat,
+        device: int | None = None,
+        block_size: int = 1_024,
+    ) -> None:
+        if not self._enabled:
+            raise AudioCaptureError(
+                "Voice capture is disabled; set KOSMOS_VOICE_ENABLED=true explicitly"
+            )
+        if isinstance(block_size, bool) or not isinstance(block_size, int) or block_size <= 0:
+            raise AudioCaptureError("Capture block size must be a positive integer")
+
+        with self._lock:
+            if self._stream is not None:
+                raise AudioCaptureBusyError("Continuous audio capture is already active")
+
+            selected = self._discovery.resolve_input(device)
+            self._discovery.validate_input(selected.index, audio_format)
+            stream = None
+            try:
+                stream = self._discovery.backend.RawInputStream(
+                    samplerate=audio_format.sample_rate,
+                    blocksize=block_size,
+                    device=selected.index,
+                    channels=audio_format.channels,
+                    dtype=_dtype(audio_format.sample_format),
+                )
+                stream.start()
+            except Exception as error:
+                if stream is not None:
+                    _close_stream(stream)
+                self.state = VoiceOperationalState.ERROR
+                raise AudioCaptureError("Continuous audio capture could not start") from error
+
+            self._stream = stream
+            self._format = audio_format
+            self._block_size = block_size
+            self._next_frame = 0
+            self.state = VoiceOperationalState.CAPTURING
+
+    def read(self) -> CapturedAudioChunk:
+        with self._lock:
+            stream = self._stream
+            audio_format = self._format
+            block_size = self._block_size
+        if stream is None or audio_format is None:
+            raise AudioCaptureError("Continuous audio capture is not active")
+
+        try:
+            data, overflowed = stream.read(block_size)
+            audio = AudioChunk(bytes(data), audio_format)
+            if audio.frame_count != block_size:
+                raise AudioCaptureError("Audio backend returned an incomplete input block")
+        except AudioCaptureError:
+            self.state = VoiceOperationalState.ERROR
+            raise
+        except Exception as error:
+            self.state = VoiceOperationalState.ERROR
+            raise AudioCaptureError("Continuous audio capture failed") from error
+
+        with self._lock:
+            start_frame = self._next_frame
+            self._next_frame += audio.frame_count
+        return CapturedAudioChunk(audio, start_frame, discontinuity=bool(overflowed))
+
+    def stop(self) -> bool:
+        with self._lock:
+            stream = self._stream
+            self._stream = None
+            self._format = None
+        if stream is None:
+            return False
+
+        failure = _close_stream(stream)
+        if failure is not None:
+            self.state = VoiceOperationalState.ERROR
+            raise AudioCaptureError("Continuous audio capture could not stop safely") from failure
+        self.state = VoiceOperationalState.IDLE
+        return True
+
+    def close(self) -> None:
+        self.stop()
         self.state = VoiceOperationalState.CLOSED
 
 

@@ -197,8 +197,13 @@ Expected simulated output shapes include `Speech started: 0.512s`, `Speech ended
 errors for a missing model, checksum mismatch, unavailable backend, incompatible PCM, or invalid
 probability. These examples are not real detection evidence.
 
+Stage 02.7 feeds the same framer and segmenter incrementally from one continuous capture stream.
+Discontinuity resets framing, recurrent VAD state, and active segmentation; samples across a gap are
+never joined. Endpointed utterances can enter Stage 02.6 without bounded recapture or a second VAD
+pass. These integration properties are automatically simulated, not physically calibrated.
+
 Stage 02.8 must validate onset and offset clipping, short commands, natural pauses, continuous
 speech, silence, environmental and keyboard noise, background speech, playback, false-positive and
 false-negative rates, endpoint latency, RTF, CPU, memory, and utterance durations. Real VAD,
 physical microphone, Windows/Ubuntu offline behavior, performance, thresholds, and Brazilian
-Portuguese calibration remain pending. Stage 02.5 is not implemented by this work.
+Portuguese calibration remain pending.

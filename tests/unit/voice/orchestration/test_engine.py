@@ -221,7 +221,7 @@ def _request(**values: object) -> VoiceInteractionRequest:
     return VoiceInteractionRequest(**defaults)
 
 
-def test_complete_manual_interaction_attenuates_playback_pcm() -> None:
+def test_complete_manual_interaction_preserves_pcm_at_neutral_default_gain() -> None:
     synthesizer = FakeSynthesizer()
     orchestrator, core, playback = _orchestrator(synthesizer=synthesizer)
 
@@ -233,7 +233,7 @@ def test_complete_manual_interaction_attenuates_playback_pcm() -> None:
     assert core.requests[0]["selected_tools"] == ()
     assert not core.requests[0]["authorization"].allowed_tools
     assert playback.played is not None
-    assert array("h", playback.played.data)[0] == 0
+    assert array("h", playback.played.data)[0] == 1
     assert synthesizer.requests[0].settings.volume == 1.0
     assert result.metrics.capture_seconds is not None
     assert result.metrics.playback_seconds is not None
@@ -311,6 +311,30 @@ def test_context_session_is_reused_across_interactions() -> None:
     assert first.response == "Resposta 1"
     assert second.response == "Resposta 2"
     assert core.inputs == ["hello", "hello"]
+
+
+def test_endpointed_utterance_skips_capture_and_vad_but_preserves_pipeline() -> None:
+    class UnexpectedCapture:
+        def capture(self, **_values: object) -> AudioChunk:
+            raise AssertionError("bounded capture must not run")
+
+    utterance = Utterance(
+        1,
+        PCM,
+        0,
+        PCM.frame_count,
+        0,
+        PCM.frame_count,
+        UtteranceEndReason.SILENCE,
+    )
+    orchestrator, core, _ = _orchestrator(capture=UnexpectedCapture())
+
+    result = asyncio.run(orchestrator.interact(_request(utterance=utterance, play_audio=False)))
+
+    assert result.status is VoiceInteractionStatus.COMPLETED
+    assert result.metrics.capture_seconds is None
+    assert result.metrics.audio_seconds == PCM.duration_seconds
+    assert core.inputs == ["hello"]
 
 
 def test_orchestrator_recovers_after_synthesis_failure() -> None:

@@ -2,7 +2,7 @@
 
 from typing import Protocol
 
-from kosmos.voice.audio.models import AudioChunk, AudioDevice, AudioFormat
+from kosmos.voice.audio.models import AudioChunk, AudioDevice, AudioFormat, CapturedAudioChunk
 
 
 class AudioDeviceDiscovery(Protocol):
@@ -30,6 +30,24 @@ class AudioCapture(Protocol):
         device: int | None = None,
         block_size: int = 1_024,
     ) -> AudioChunk: ...
+
+
+class ContinuousAudioCapture(Protocol):
+    """Own one explicitly started input stream and deliver incremental PCM."""
+
+    def start(
+        self,
+        *,
+        audio_format: AudioFormat,
+        device: int | None = None,
+        block_size: int = 1_024,
+    ) -> None: ...
+
+    def read(self) -> CapturedAudioChunk: ...
+
+    def stop(self) -> bool: ...
+
+    def close(self) -> None: ...
 
 
 class AudioPlayback(Protocol):

@@ -109,6 +109,8 @@ credential, internet access, capture, or playback. See the
 [audio validation guide](../development/audio-validation.md) for explicit physical checks.
 
 Stage 02.1 does not provide codecs, compression, resampling, noise suppression, echo cancellation,
-automatic gain control, mixer control, indefinite capture, disk recording, TTS, STT, VAD, wake
-words, or real-time conversation. Physical compatibility, latency, permissions, disconnect behavior,
-and device-specific formats remain pending on Windows and the target Ubuntu host.
+automatic gain control, mixer control, disk recording, TTS, STT, or VAD. Stage 02.7 extends the same
+adapter boundary with `ContinuousAudioCapture`: explicit start/read/stop/close, one owned stream,
+incremental `CapturedAudioChunk` delivery, and overflow marked as discontinuity. It uses bounded
+native reads without a background queue. Physical compatibility, latency, permissions, disconnect
+behavior, and device-specific formats remain pending on Windows and the target Ubuntu host.

@@ -6,9 +6,15 @@ from kosmos.voice.audio.models import (
     AudioDevice,
     AudioDeviceDirection,
     AudioFormat,
+    CapturedAudioChunk,
     SampleFormat,
 )
-from kosmos.voice.audio.ports import AudioCapture, AudioDeviceDiscovery, AudioPlayback
+from kosmos.voice.audio.ports import (
+    AudioCapture,
+    AudioDeviceDiscovery,
+    AudioPlayback,
+    ContinuousAudioCapture,
+)
 
 __all__ = [
     "AudioCapture",
@@ -19,5 +25,7 @@ __all__ = [
     "AudioFormat",
     "AudioPlayback",
     "BoundedAudioBuffer",
+    "CapturedAudioChunk",
+    "ContinuousAudioCapture",
     "SampleFormat",
 ]

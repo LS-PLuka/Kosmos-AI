@@ -4,11 +4,13 @@ import pytest
 
 from kosmos.voice.audio.adapters.sounddevice import (
     SoundDeviceCapture,
+    SoundDeviceContinuousCapture,
     SoundDeviceDiscovery,
     SoundDevicePlayback,
 )
 from kosmos.voice.audio.models import AudioChunk, AudioDeviceDirection, AudioFormat
 from kosmos.voice.exceptions import (
+    AudioCaptureBusyError,
     AudioCaptureError,
     AudioConfigurationError,
     AudioDeviceNotFoundError,
@@ -183,6 +185,60 @@ def test_capture_requires_explicit_voice_activation() -> None:
         )
 
     assert backend.input_started is False
+
+
+def test_continuous_capture_requires_explicit_start_and_tracks_timeline() -> None:
+    backend = FakeBackend()
+    capture = SoundDeviceContinuousCapture(voice_enabled=True, backend=backend)
+
+    with pytest.raises(AudioCaptureError, match="not active"):
+        capture.read()
+
+    capture.start(audio_format=AudioFormat(16_000, 1), block_size=512)
+    first = capture.read()
+    second = capture.read()
+
+    assert first.start_frame == 0 and first.end_frame == 512
+    assert second.start_frame == 512 and second.end_frame == 1_024
+    assert capture.stop() is True
+    assert capture.stop() is False
+    assert backend.input_started and backend.input_stopped and backend.input_closed
+
+
+def test_continuous_capture_rejects_concurrent_ownership() -> None:
+    capture = SoundDeviceContinuousCapture(voice_enabled=True, backend=FakeBackend())
+    capture.start(audio_format=AudioFormat(16_000, 1))
+
+    with pytest.raises(AudioCaptureBusyError, match="already active"):
+        capture.start(audio_format=AudioFormat(16_000, 1))
+
+    capture.close()
+
+
+def test_continuous_capture_reports_overflow_as_discontinuity() -> None:
+    backend = FakeBackend()
+    backend.overflow = True
+    capture = SoundDeviceContinuousCapture(voice_enabled=True, backend=backend)
+    capture.start(audio_format=AudioFormat(16_000, 1), block_size=512)
+
+    captured = capture.read()
+
+    assert captured.discontinuity is True
+    assert capture.state is VoiceOperationalState.CAPTURING
+    capture.close()
+
+
+def test_continuous_capture_closes_stream_after_device_failure() -> None:
+    backend = FakeBackend()
+    capture = SoundDeviceContinuousCapture(voice_enabled=True, backend=backend)
+    capture.start(audio_format=AudioFormat(16_000, 1))
+    backend.capture_failure = True
+
+    with pytest.raises(AudioCaptureError, match="failed"):
+        capture.read()
+
+    capture.close()
+    assert backend.input_closed is True
 
 
 def test_capture_reads_blocks_and_always_closes_stream() -> None:

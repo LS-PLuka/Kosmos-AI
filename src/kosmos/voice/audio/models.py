@@ -113,6 +113,31 @@ class AudioChunk:
 
 
 @dataclass(frozen=True, slots=True)
+class CapturedAudioChunk:
+    """One incremental capture block with an explicit acoustic timeline."""
+
+    audio: AudioChunk
+    start_frame: int
+    discontinuity: bool = False
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.audio, AudioChunk) or not self.audio.data:
+            raise AudioConfigurationError("Captured audio must contain PCM frames")
+        if (
+            isinstance(self.start_frame, bool)
+            or not isinstance(self.start_frame, int)
+            or self.start_frame < 0
+        ):
+            raise AudioConfigurationError("Captured audio start frame must be non-negative")
+        if not isinstance(self.discontinuity, bool):
+            raise AudioConfigurationError("Captured audio discontinuity must be boolean")
+
+    @property
+    def end_frame(self) -> int:
+        return self.start_frame + self.audio.frame_count
+
+
+@dataclass(frozen=True, slots=True)
 class AudioDevice:
     """One process-local PortAudio device index and its relevant capabilities."""
 

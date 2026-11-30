@@ -61,7 +61,7 @@ class VoiceOrchestrator:
         block_size: int = 1_024,
         voice_identifier: str,
         synthesis_settings: SpeechSynthesisSettings | None = None,
-        speech_output_gain: float = 0.5,
+        speech_output_gain: float = 1.0,
         stereo_output: bool = False,
         state_observer: StateObserver | None = None,
         clock: Callable[[], float] = time.monotonic,
@@ -131,43 +131,48 @@ class VoiceOrchestrator:
                     failure="A validated wake-word detection event is required",
                 )
 
-            self._transition(VoiceInteractionState.CAPTURING)
-            stage = self._clock()
-            captured = await self._run_blocking(
-                self._capture.capture,
-                duration_seconds=request.capture_duration_seconds,
-                audio_format=self._input_format,
-                device=self._input_device,
-                block_size=self._block_size,
-            )
-            durations["capture_seconds"] = self._clock() - stage
-            durations["audio_seconds"] = captured.duration_seconds
-            self._raise_if_cancelled()
+            if request.utterance is None:
+                self._transition(VoiceInteractionState.CAPTURING)
+                stage = self._clock()
+                captured = await self._run_blocking(
+                    self._capture.capture,
+                    duration_seconds=request.capture_duration_seconds,
+                    audio_format=self._input_format,
+                    device=self._input_device,
+                    block_size=self._block_size,
+                )
+                durations["capture_seconds"] = self._clock() - stage
+                durations["audio_seconds"] = captured.duration_seconds
+                self._raise_if_cancelled()
 
-            self._transition(VoiceInteractionState.DETECTING_SPEECH)
-            stage = self._clock()
-            utterances = []
-            framer = AudioFramer()
-            self._detector.reset()
-            self._segmenter.reset()
-            try:
-                windows = (*framer.push(captured), *framer.finish())
-                for window in windows:
-                    result = self._segmenter.accept(window, self._detector.evaluate(window))
-                    utterances.extend(result.utterances)
-                utterances.extend(self._segmenter.finish().utterances)
-            except Exception:
-                self._segmenter.discard()
-                raise
-            durations["vad_seconds"] = self._clock() - stage
-            self._raise_if_cancelled()
-            if not utterances:
-                return self._result(VoiceInteractionStatus.NO_SPEECH, started, durations)
+                self._transition(VoiceInteractionState.DETECTING_SPEECH)
+                stage = self._clock()
+                utterances = []
+                framer = AudioFramer()
+                self._detector.reset()
+                self._segmenter.reset()
+                try:
+                    windows = (*framer.push(captured), *framer.finish())
+                    for window in windows:
+                        result = self._segmenter.accept(window, self._detector.evaluate(window))
+                        utterances.extend(result.utterances)
+                    utterances.extend(self._segmenter.finish().utterances)
+                except Exception:
+                    self._segmenter.discard()
+                    raise
+                durations["vad_seconds"] = self._clock() - stage
+                self._raise_if_cancelled()
+                if not utterances:
+                    return self._result(VoiceInteractionStatus.NO_SPEECH, started, durations)
+                utterance = utterances[0]
+            else:
+                utterance = request.utterance
+                durations["audio_seconds"] = utterance.duration_seconds
 
             self._transition(VoiceInteractionState.TRANSCRIBING)
             stage = self._clock()
             recognition = await self._recognizer.recognize(
-                SpeechRecognitionRequest(utterances[0].audio)
+                SpeechRecognitionRequest(utterance.audio)
             )
             durations["recognition_seconds"] = self._clock() - stage
             self._raise_if_cancelled()

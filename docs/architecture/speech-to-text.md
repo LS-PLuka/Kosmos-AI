@@ -134,6 +134,11 @@ never grant authority. A transcript is untrusted input, not a system instruction
 telemetry, external fallback, cloud API, passive listening, startup inference, biometric identity,
 or automatic Core/TTS/tool integration.
 
+Stage 02.7 submits only completed, non-empty VAD utterances and serializes recognizer ownership.
+Stopping the asyncio waiter does not terminate a busy native Faster Whisper worker; the session
+retains ownership until that worker returns. An interrupted native operation is not retried and
+does not create a second Core turn.
+
 The `stt` extra directly contains Faster Whisper and NumPy. The lockfile resolves CTranslate2,
 PyAV (with bundled FFmpeg libraries), Hugging Face Hub, Tokenizers, ONNX Runtime, tqdm, PyYAML,
 protobuf, flatbuffers, and support packages. Exact notices and the native-code distribution

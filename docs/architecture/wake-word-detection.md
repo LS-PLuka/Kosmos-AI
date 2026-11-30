@@ -149,11 +149,11 @@ Metrics report model identity, frames processed, inference count, completed warm
 and inference durations, and inference real-time factor. They do not claim accuracy, acoustic
 latency, false acceptance rate, or false rejection rate.
 
-Absolute offsets let a future orchestrator retain recent PCM and hand subsequent speech to VAD/STT
-without starting a new capture at detection time. This stage does not store continuous audio,
-remove the wake word, infer its boundaries, or discard later samples. Stage 02.6 must define that
-handoff. TTS can self-trigger on the word Kosmos; playback suppression and echo behavior belong to
-Stage 02.7, not this detector.
+Stage 02.7 uses absolute offsets to retain a bounded VAD-window pre-roll and hand immediate speech
+to segmentation without opening a second capture stream. The classifier still does not provide
+exact wake-word boundaries, so Kosmos does not remove arbitrary words and the phrase may remain in
+the transcript. TTS can self-trigger on the word Kosmos; Stage 02.7 conservatively stops capture
+during playback and applies a recovery window. That is capture gating, not echo cancellation.
 
 ## Validation status
 

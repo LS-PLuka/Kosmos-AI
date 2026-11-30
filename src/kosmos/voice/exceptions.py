@@ -23,6 +23,10 @@ class AudioCaptureError(VoiceError):
     """Raised when bounded audio capture cannot complete safely."""
 
 
+class AudioCaptureBusyError(AudioCaptureError):
+    """Raised when a continuous capture stream already owns the input device."""
+
+
 class AudioPlaybackError(VoiceError):
     """Raised when PCM playback cannot complete safely."""
 
