@@ -2,7 +2,7 @@
 
 [![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
 [![uv 0.13.10](https://img.shields.io/badge/uv-0.13.10-DE5FE9?style=flat-square&logo=uv&logoColor=white)](https://docs.astral.sh/uv/)
-[![Project status: Stage 01](https://img.shields.io/badge/Status-Stage%2001%20%7C%20Validation%20Pending-683A79?style=flat-square)](#project-status)
+[![Project status: Stage 02](https://img.shields.io/badge/Status-Stage%2002%20%7C%20Validation%20Pending-683A79?style=flat-square)](#project-status)
 [![License: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/License-PolyForm%20Noncommercial%201.0.0-25192D?style=flat-square)](LICENSE.md)
 [![CI](https://img.shields.io/github/actions/workflow/status/LS-PLuka/Kosmos-AI/ci.yml?branch=develop&style=flat-square&label=CI)](https://github.com/LS-PLuka/Kosmos-AI/actions/workflows/ci.yml)
 
@@ -21,20 +21,20 @@ requirements.
 
 ## Project status
 
-**Stage 00 — Project Foundation is complete. Stage 01 — Core Engine implementation is complete on
-the current refinement branch, and automated regression validation has passed.** The refinement
-changes have not yet been integrated into `develop` or `main`. Live runtime, Qwen behavioral,
-performance, hardware, and offline validation on the target Ubuntu host remain pending. Automated
-tests prove deterministic software contracts with simulated providers; they do not validate real
-model behavior. The Stage 02 voice implementation is present on `feature/voice-foundation`, with
-real integrated and product validation pending. Kosmos does not yet provide system control,
-persistent memory, automation, or a desktop application.
+**Stage 00 — Project Foundation is complete. Stage 01 — Core Engine and the implemented Stage 02
+voice architecture are integrated into `develop`, with automated validation.** Live Core runtime,
+Qwen behavioral, performance, hardware, and offline validation on the target Ubuntu host remain
+pending. Stage 02.8.B physical validation and Stage 02.8.C final refinements also remain pending.
+Automated tests prove deterministic software contracts with simulated providers; they do not prove
+real model, audio, acoustic, or product behavior. Kosmos does not yet provide system control,
+persistent memory, automation, specialized agents, or a desktop application.
 
-- Implementation: complete on `fix/core-runtime-validation`.
+- Stage 01 and implemented Stage 02 architecture: integrated into `develop`.
 - Automated regression validation: passed on Windows with simulated providers.
 - Live runtime validation: pending on the target Ubuntu host.
 - Behavioral validation: pending with the real Qwen model.
-- Offline validation: pending with the host manually disconnected.
+- Stage 02.8.B physical and offline validation: pending.
+- Stage 02.8.C evidence-driven refinements and product approval: pending.
 
 Capabilities explicitly described below as planned belong to the roadmap and must not be
 interpreted as implemented.
@@ -89,7 +89,10 @@ instructions without coupling identity or behavior to a provider or model.
 
 The planned top-level domains are documented in
 [the architecture overview](docs/architecture/README.md), with details in the
-[intelligence architecture](docs/architecture/INTELLIGENCE-ARCHITECTURE.md).
+[product vision](docs/architecture/VISION.md),
+[intelligence architecture](docs/architecture/INTELLIGENCE-ARCHITECTURE.md),
+[multi-agent architecture](docs/architecture/MULTI-AGENT-ARCHITECTURE.md), and
+[autonomy model](docs/architecture/AUTONOMY-AND-PERMISSIONS.md).
 
 ## Technology stack
 
@@ -122,24 +125,21 @@ Stage 01.3 — Conversation Engine, Stage 01.4 — Personality Engine, and Stage
 Tool Registry are integrated, with real personality and Qwen validation pending. Stage 01.6 — Core
 Orchestration & Effort Levels is integrated and automatically tested. Stage 01.7 adds the
 development CLI. Stage 01.8 benchmark infrastructure is implemented. Refinements R1–R6 are
-complete on the current branch and automatically validated, while integration and real model
-validation remain pending. Later stages cover voice, authorized system control, developer agents,
-memory, proactive intelligence, desktop, web/external integrations, multimodal intelligence, and
-cross-platform ecosystem expansion.
+integrated and automatically validated, while real model validation remains pending. Later stages
+cover authorized system control, developer agents, memory, proactive intelligence, desktop,
+web/external integrations, multimodal intelligence, Skills, and cross-platform expansion.
 
 Stage 02.1 Voice Foundation, Stage 02.2 Text-to-Speech, Stage 02.3 Speech-to-Text, Stage 02.4 Voice
 Activity Detection, Stage 02.5 Wake Word Detection, Stage 02.6 Voice Orchestration, and Stage 02.7
-Real-Time Voice Interaction are
-implemented on the Stage 02 feature branch with automated validation. Ubuntu evidence confirms
-physical capture/playback and real Piper/Razo synthesis, but Razo is not approved as the final
-voice. No trained Kosmos classifier exists. Real Faster Whisper, Silero, wake-word and integrated
-pipeline validation, offline/performance/model selection, thresholds, Windows physical testing,
-and Git integration remain pending. Stage 02.7 is automatically simulated but not physically
-validated. Stage 02.8 Phase A benchmark infrastructure and procedures are implemented and
-automatically tested; real component, physical Ubuntu, acoustic, offline, performance,
-model-selection, threshold, and product-experience validation remain pending.
+Real-Time Voice Interaction are integrated with automated validation. No trained Kosmos classifier
+exists. Stage 02.8.A benchmark infrastructure and procedures are integrated and automatically
+tested. Stage 02.8.B real component, physical Ubuntu, acoustic, offline, performance, model and
+threshold validation remains pending. Stage 02.8.C final refinements remain pending, including
+definitive voice selection, speech cadence, the custom wake word, acoustic barge-in, incremental
+speech synthesis, and product approval.
 
-See the [official roadmap](docs/architecture/ROADMAP.md) for the complete staged plan and status.
+See the [official roadmap](docs/architecture/ROADMAP.md) for stage gates and the
+[capability traceability matrix](docs/architecture/CAPABILITIES-ROADMAP.md) for approved scope.
 
 ## Getting started
 

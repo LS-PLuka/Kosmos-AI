@@ -19,6 +19,11 @@ presentation layer. R6 completes automated cross-component regression review on 
 branch. Live runtime, behavioral, performance, hardware, and offline validation remain pending.
 External agents and web intelligence still require separate roadmap stages.
 
+Stages 02.1–02.7 and Stage 02.8.A are integrated with automated validation. Stage 02.8.B physical
+validation and Stage 02.8.C final refinements remain pending. Voice activation, transcripts,
+speaker presence, and future visual observations remain untrusted context and never grant
+authority.
+
 ## Hybrid local-first orchestration
 
 Kosmos is a hybrid, local-first personal assistant. The primary intelligence runs locally and is
@@ -170,6 +175,24 @@ orchestrator derives a temporary instruction from trusted effort, selection, reg
 authorization, and provider capability. It neither changes the stored session instruction nor
 duplicates tool schemas. Deterministic software remains authoritative for arguments, execution,
 limits, and results; model prose is never execution evidence.
+
+## Future specialized-agent orchestration
+
+Kosmos is planned to expose one assistant identity while selectively routing bounded work to the
+approved Sentinel, Engineer, Operator, Observer, Researcher, Archivist, Coordinator, Strategist,
+and Assistant responsibilities. These names are provisional and the roles are not currently
+implemented. A role is a context, responsibility, tool, permission, and result profile; it does not
+imply a dedicated model, always-loaded inference instance, independent process, or microservice.
+
+The future Agent Supervisor selects one accountable task owner and only the contributors required
+for the request. The Inference Scheduler and Resource Manager share local inference and bound CPU,
+GPU, memory, device, deadline, and concurrency use. Deterministic operations bypass inference where
+appropriate. The Policy Engine calculates effective permission independently of role selection,
+while the Task Manager and Audit Engine preserve ownership, delegation, evidence, cancellation, and
+outcomes. External agents remain untrusted delegated workers and cannot authorize follow-on work.
+
+See the [Multi-Agent Architecture](MULTI-AGENT-ARCHITECTURE.md) and
+[Autonomy and Permissions](AUTONOMY-AND-PERMISSIONS.md) for the future design boundaries.
 
 ## Optional external intelligence
 

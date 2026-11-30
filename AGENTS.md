@@ -9,24 +9,21 @@ then this guide. Do not advance to another roadmap stage unless the user explici
 ## Project context
 
 Kosmos is a source-available, local-first personal AI assistant. Stage 00 is complete and the
-Stage 01 Core Engine is integrated. The first real Ubuntu validation covered local inference,
-conversation, tools, effort levels, and the quick benchmark, but exposed personality, context, and
-tool-selection issues. R1 refines personality and communication, R2 adds trusted institutional
-knowledge, R3 improves conversation context selection and observability, R4 adds turn-scoped tool
-awareness, delegation guidance, and auditable proposal evidence, and R5 refines runtime and CLI
-observability. R6 consolidates these refinements with automated regression, security, privacy, and
-architecture review on the current refinement branch. Live runtime, Qwen behavioral, performance,
-hardware, and offline validation on Ubuntu remain pending. Do not claim that Stage 01 is
-behaviorally validated, that the refinement branch is already integrated, or that later roadmap
-capabilities are available.
+Stage 01 Core Engine, refinements R1–R6, and implemented Stage 02 voice architecture are integrated
+into `develop`. The first real Ubuntu Core validation covered local inference, conversation, tools,
+effort levels, and the quick benchmark, but exposed personality, context, and tool-selection issues.
+Automated regression covers the integrated refinements, but live runtime, Qwen behavioral,
+performance, hardware, and offline validation on Ubuntu remain pending. Do not claim that Stage 01
+is behaviorally validated or that later roadmap capabilities are available.
 
-Stage 02.1 Voice Foundation, Stage 02.2 Text-to-Speech, Stage 02.3 Speech-to-Text, Stage 02.4 Voice
-Activity Detection, and Stage 02.5 Wake Word Detection are implemented on
-`feature/voice-foundation` with automated validation. The Stage 02.5 ONNX backend infrastructure is
-implemented, but no trained Kosmos classifier is available. Physical audio, real Piper/Razo
-synthesis, real Faster Whisper, Silero, and wake-word inference, voice quality, offline and Ubuntu
-validation, performance, model-selection and threshold validation, licensing promotion, and Git
-integration remain pending. Stages 02.6–02.8 remain planned; do not describe them as available.
+Stage 02.1 Voice Foundation through Stage 02.7 Real-Time Voice Interaction and Stage 02.8.A
+benchmark infrastructure are integrated with automated validation. The Stage 02.5 ONNX backend
+infrastructure is implemented, but no trained Kosmos classifier is available. Stage 02.8.B physical
+validation and Stage 02.8.C final refinements remain pending, including real component and
+integrated inference, physical audio, acoustic behavior, voice quality, offline operation,
+performance, model and threshold selection, definitive voice selection, speech cadence, the custom
+wake word, acoustic barge-in, incremental speech synthesis, licensing promotion, and final product
+approval. Do not describe these requirements as validated or approved.
 
 ## Engineering principles
 

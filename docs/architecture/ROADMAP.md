@@ -1,8 +1,10 @@
 # Official Roadmap
 
-Kosmos is delivered incrementally. Integrated behavior, refinement-branch implementation, and
-pending validation are identified separately below. Every other item is planned or a candidate and
-requires approval before work begins.
+Kosmos is delivered incrementally. Implemented software, completed integration, physical
+validation, product approval, and future scope are distinct states. Stages 01 and 02 are integrated
+into `develop`, but their stated real-world validation remains pending. Every Stage 03–10 capability
+is approved product scope and remains unimplemented unless a later version of this roadmap says
+otherwise. Sub-stage boundaries and component designs are provisional implementation decisions.
 
 ## Stage 00 — Project Foundation
 
@@ -25,46 +27,46 @@ Complete.
 - **01.8 — Model Benchmark & Validation:** benchmark infrastructure implemented and automatically
   tested; real model and offline validation on the target Ubuntu host remain pending
 
-Core runtime refinement status:
+Core runtime refinement status at integration:
 
-- **R1 — Personality & Communication:** implemented on the current refinement branch
-- **R2 — Institutional Knowledge:** implemented on the current refinement branch
-- **R3 — Conversation & Context:** implemented on the current refinement branch
-- **R4 — Tool Calling & Reasoning:** implemented on the current refinement branch
-- **R5 — Runtime & CLI Refinement:** implemented on the current refinement branch
-- **R6 — Regression & Final Validation:** automated regression review passed on the current
-  refinement branch; maintainer review and integration remain pending
+- **R1 — Personality & Communication:** integrated
+- **R2 — Institutional Knowledge:** integrated
+- **R3 — Conversation & Context:** integrated
+- **R4 — Tool Calling & Reasoning:** integrated
+- **R5 — Runtime & CLI Refinement:** integrated
+- **R6 — Regression & Final Validation:** automated regression review completed and integrated
 
-Stage 01 implementation is complete on the refinement branch. Live runtime, Qwen behavioral,
-performance, hardware, and offline validation remain pending and must not be inferred from the
-automated suite.
+Stage 01 implementation is integrated. Live runtime, Qwen behavioral, performance, hardware, and
+offline validation remain pending and must not be inferred from the automated suite.
 
 ## Stage 02 — Voice Engine
 
-- **02.1 — Voice Foundation:** implemented on `feature/voice-foundation` with automated validation;
-  physical Windows and Ubuntu audio validation and Git integration remain pending
-- **02.2 — Text-to-Speech:** implemented on `feature/voice-foundation` with automated validation;
-  real Piper/Razo synthesis, physical playback, voice quality, licensing promotion, and Git
-  integration remain pending
-- **02.3 — Speech-to-Text:** implemented on `feature/voice-foundation` with automated simulation;
-  real recognition, microphone, offline, performance, model-selection, Ubuntu, and Git validation
-  remain pending
-- **02.4 — Voice Activity Detection:** implemented on `feature/voice-foundation` with automated
-  simulation; real Silero inference, microphone, offline, performance, threshold, Ubuntu, and Git
+- **02.1 — Voice Foundation:** integrated with automated validation; physical Windows and Ubuntu
+  audio validation remains pending
+- **02.2 — Text-to-Speech:** integrated with automated validation; real Piper/Razo synthesis,
+  physical playback, voice quality, and licensing promotion remain pending
+- **02.3 — Speech-to-Text:** integrated with automated simulation; real recognition, microphone,
+  offline, performance, model-selection, and Ubuntu validation remain pending
+- **02.4 — Voice Activity Detection:** integrated with automated simulation; real Silero inference,
+  microphone, offline, performance, threshold, and Ubuntu validation remain pending
+- **02.5 — Wake Word Detection:** integrated with automated simulation; no trained Kosmos
+  classifier exists, and real inference, microphone, offline, performance, threshold, Ubuntu, and
+  licensing validation remain pending
+- **02.6 — Voice Orchestration:** integrated with automated simulation; integrated physical
+  pipeline, real STT/VAD/wake-word, offline, performance, audio routing, and Windows/Ubuntu
   validation remain pending
-- **02.5 — Wake Word Detection:** implemented on `feature/voice-foundation` with automated
-  simulation; no trained Kosmos classifier exists, and real inference, microphone, offline,
-  performance, threshold, Ubuntu, licensing, and Git validation remain pending
-- **02.6 — Voice Orchestration:** implemented on `feature/voice-foundation` with automated
-  simulation; integrated physical pipeline, real STT/VAD/wake-word, offline, performance, audio
-  routing, Windows/Ubuntu, and Git validation remain pending
-- **02.7 — Real-Time Voice Interaction:** implemented on `feature/voice-foundation` with automated
-  simulation; physical continuous capture, real integrated inference, acoustic behavior, cadence,
-  offline, performance, Windows/Ubuntu, and Git validation remain pending
+- **02.7 — Real-Time Voice Interaction:** integrated with automated simulation; physical continuous
+  capture, real integrated inference, acoustic behavior, cadence, offline, performance, and
+  Windows/Ubuntu validation remain pending
 - **02.8 — Voice Benchmark & Validation:** Phase A benchmark infrastructure, objective metrics,
   scenario catalog, privacy-safe reports, CLI, and procedures implemented with automated
-  validation; real component, physical Ubuntu, acoustic, offline, performance, model-selection,
-  threshold, and product-experience validation remain pending
+  validation and integrated
+  - **02.8.A — Benchmark Infrastructure:** integrated
+  - **02.8.B — Physical Validation:** pending real component, physical Ubuntu, acoustic, offline,
+    performance, model-selection, and threshold evidence
+  - **02.8.C — Final Refinements:** pending evidence-driven corrections, definitive voice
+    selection, speech cadence approval, custom wake word, acoustic barge-in, incremental speech
+    synthesis, and final product-experience approval
 
 Stage 02.1 provides backend-independent PCM models and ports, bounded capture and playback,
 SoundDevice/PortAudio discovery, optional installation, and explicit diagnostics. Stage 02.2 adds
@@ -83,36 +85,234 @@ fully validated. Faster Whisper and ONNX Runtime are optional and model files ar
 openWakeWord 0.6.0 package is not installed because its Linux TFLite dependency is incompatible
 with Python 3.12; Kosmos uses a minimal direct ONNX adapter based on its pinned pipeline revision.
 
-## Stage 03 — System Control
+Stage 02.8.B and 02.8.C are gates before Stage 03 begins. The maintainer may re-plan their sequence,
+but unresolved work must not be silently transferred or described as validated.
 
-Planned authorized control of the operating system, applications, files, processes, and resources.
+## Cross-cutting delivery rules for Stages 03–10
 
-## Stage 04 — Developer Agents
+Every stage must preserve the modular monolith, add dependencies only for a current need after
+licensing review, keep external processing optional and explicit, expose cancellation and audit
+evidence proportionate to risk, and distinguish automated, simulated, physical, offline, security,
+and product validation. A cross-cutting foundation may be introduced earlier only when its current
+stage requires it; that does not make later capabilities available.
 
-Planned specialized integrations with Codex and Claude Code.
+## Stage 03 — System Control and Permission Foundations
 
-## Stage 05 — Memory Engine
+**Objective:** establish deterministic authorization and safe local control before adding agents or
+automation.
 
-Planned context persistence, retrieval, and memory.
+**Main deliverables:** Policy Engine foundation; risk and permission model; authorization leases;
+Audit Engine; Secrets Manager boundary; Emergency Controller; Task Manager and Project Registry
+foundations; constrained OS, application, file, process, resource, diagnostics, and workspace
+adapters.
 
-## Stage 06 — Proactive Intelligence
+**Dependencies:** completed or explicitly re-planned Stage 02.8.B and 02.8.C; existing Core tool and
+orchestration boundaries; Security and Privacy Principles.
 
-Planned monitoring, events, routines, and proactive automations.
+**Security requirements:** deny by default; least privilege; exact target and environment scoping;
+separation of intent, authentication, authorization, and execution; reversible operations where
+possible; sensitive confirmation; prompt-injection resistance; credential isolation; independent
+emergency cancellation; no unrestricted execution.
+
+**Proposed sub-stages:** 03.1 permission and risk contracts; 03.2 audit, secrets, and emergency
+foundations; 03.3 Project Registry and Task Manager; 03.4 read-only system diagnostics; 03.5 bounded
+state-changing control with approvals; 03.6 security, failure, and physical validation.
+
+**Acceptance criteria:** deterministic policy tests cover capability, tool, environment, risk, and
+expiry; adapters cannot bypass policy or audit; destructive and privileged actions are denied or
+freshly confirmed; emergency stop works without inference; credentials and sensitive arguments are
+redacted; Windows development tests and primary Ubuntu physical validation pass; documentation
+does not imply general autonomy.
+
+## Stage 04 — Developer Agent
+
+**Objective:** deliver project-aware engineering assistance and supported external-agent
+delegation within repository and maintainer boundaries.
+
+**Main deliverables:** Developer Agent responsibility profile; repository and project understanding;
+architecture, investigation, debugging, and testing workflows; development environment preparation;
+authorized command execution; initial supported Codex and Claude Code adapters.
+
+**Dependencies:** Stage 03 policy, tasks, projects, audit, secrets, constrained processes, and
+emergency controls.
+
+**Security requirements:** repository and command allowlists; sandbox and timeout boundaries;
+untrusted repository-instruction handling; explicit external data disclosure; result verification;
+no autonomous commits, pushes, merges, deployments, or protected-history changes.
+
+**Proposed sub-stages:** 04.1 project model and read-only analysis; 04.2 bounded local engineering
+tools; 04.3 test and environment workflows; 04.4 Codex delegation; 04.5 Claude Code delegation;
+04.6 adversarial and real-project validation.
+
+**Acceptance criteria:** Kosmos can explain project evidence and run an approved bounded workflow;
+delegation names recipient, data, scope, time, and cost boundary; external results are validated and
+audited; cancellation and partial failure are visible; maintainer Git and deployment authority is
+preserved.
+
+## Stage 05 — Memory, Knowledge, and Project Context
+
+**Objective:** add durable, user-controlled memory and evidence-based retrieval without confusing
+stored data with identity, authorization, or truth.
+
+**Main deliverables:** persistent conversational memory; Personal Knowledge Base; document
+understanding; semantic retrieval and RAG; project-specific context; historical incident schema;
+context-aware recommendations; provenance, correction, export, retention, and deletion controls.
+
+**Dependencies:** Stage 03 identity, policy, audit, secrets, projects, and tasks; Stage 04 project
+model for engineering context.
+
+**Security requirements:** access filtering before retrieval; encryption and local storage by
+default; purpose and project isolation; data minimization; source provenance and freshness;
+prompt-injection defenses; user correction and deletion; no memory-derived permission.
+
+**Proposed sub-stages:** 05.1 storage and lifecycle policy; 05.2 explicit conversational memory;
+05.3 documents and knowledge base; 05.4 semantic retrieval and RAG; 05.5 project and incident
+context; 05.6 privacy, quality, migration, and offline validation.
+
+**Acceptance criteria:** retrieval cannot cross access scope; every surfaced memory has provenance;
+users can inspect, correct, export, and delete eligible data; injection tests cannot convert content
+into authority; recommendations identify evidence and uncertainty; offline local operation passes.
+
+## Stage 06 — Proactive Intelligence and Monitoring
+
+**Objective:** turn authorized events into useful observation, recommendations, schedules, and
+routines without granting events execution authority.
+
+**Main deliverables:** typed in-process Event Bus; Task Scheduler; monitoring adapters and Sentinel
+role; daily briefing; notification intelligence; security, backup, dependency, production, and
+development monitoring; Docker, Kubernetes, AWS, PostgreSQL, RabbitMQ, logs, REST metrics, Spring
+Boot Actuator, and CI/CD evidence; incident investigation; calendar, reminders, meeting-assistant
+foundation; Focus and Gaming modes.
+
+**Dependencies:** Stage 03 policy/tasks/audit/emergency; Stage 04 engineering investigation; Stage
+05 historical and project context. Provider-specific remote adapters may wait for Stage 08.
+
+**Security requirements:** production starts read-only with isolated credentials; event provenance,
+deduplication, and rate limits; no event-based authorization; recording and participant consent;
+log redaction and injection resistance; reversible modes; explicit notification privacy.
+
+**Proposed sub-stages:** 06.1 events and scheduling; 06.2 local and development monitoring; 06.3
+production read-only adapters; 06.4 investigation and historical correlation; 06.5 briefings,
+notifications, calendar, and routines; 06.6 reliability, load, security, and operational validation.
+
+**Acceptance criteria:** missed, duplicate, delayed, and malicious events behave deterministically;
+production credentials cannot mutate state; alerts link to evidence and separate fact from
+inference; schedules retain explicit authorization and timezone behavior; outages yield bounded
+partial results; representative monitoring is validated without exposing secrets.
 
 ## Stage 07 — Desktop Experience
 
-Planned PySide6, Qt Quick, and QML Control Center, Overlay, system tray, and approved visual
-identity. All candidate technologies require their applicable technical and licensing review.
+**Objective:** make Kosmos's unified identity, state, tasks, evidence, permissions, and emergency
+controls continuously understandable without centering a conventional chat UI.
 
-## Stage 08 — Web Intelligence & External Integrations
+**Main deliverables:** PySide6 and Qt Quick Control Center, Overlay, and system tray; task and agent
+activity; permission and delegation surfaces; progress, evidence, and degraded-state visibility;
+approved procedural motion and branding; accessible interaction and localization foundations.
 
-Planned internet research, grounded answers, Google Gemini API, and other optional external
-integrations.
+**Dependencies:** stable Stage 03 task, policy, audit, and emergency contracts; Stage 06 activity and
+notification semantics; approved branding artifacts and licensing review.
 
-## Stage 09 — Multimodal Intelligence
+**Security requirements:** accurate permission summaries; authentication for sensitive settings;
+privacy-safe lock-screen, shared-display, and absence behavior; no visual element grants authority;
+emergency controls remain accessible; sensitive content is redacted by context.
 
-Planned image processing, computer vision, and multimodal interaction.
+**Proposed sub-stages:** 07.1 desktop shell and state model; 07.2 Control Center; 07.3 Overlay and
+tray; 07.4 permissions, tasks, and evidence; 07.5 approved motion integration; 07.6 accessibility,
+performance, packaging, licensing, and physical validation.
 
-## Stage 10 — Cross-platform & Ecosystem
+**Acceptance criteria:** visual state matches authoritative runtime state; approvals show exact
+effects; cancellation is reachable; approved asset hashes and behavior remain unchanged; the UI is
+usable with keyboard and accessibility support; target Ubuntu rendering and resource use are
+measured; no primary conventional chat redesign is introduced.
 
-Planned expansion of runtime compatibility, extensibility, and ecosystem support.
+## Stage 08 — Web Intelligence and External Integrations
+
+**Objective:** add grounded web research and optional external providers through transparent,
+replaceable, policy-controlled adapters.
+
+**Main deliverables:** Researcher and Coordinator roles; web search, fetch, extract, and research;
+source evaluation and citations; optional remote LLMs; external AI and image/video delegation;
+artifact retrieval; supported API, CLI, protocol, and browser adapters; GitHub, Azure DevOps, AWS,
+calendar, CI/CD, and other approved provider integrations.
+
+**Dependencies:** Stage 03 policy/audit/secrets; Stage 04 delegation patterns; Stage 05 provenance
+and retrieval; Stage 06 integration consumers; Stage 07 disclosure and permission surfaces.
+
+**Security requirements:** explicit destination and data authorization; no silent fallback;
+provider terms, retention, licensing, and cost controls; scoped credentials; malicious-content and
+prompt-injection isolation; browser sandboxing; artifact validation; local core remains useful when
+offline.
+
+**Proposed sub-stages:** 08.1 external adapter and disclosure contract; 08.2 web retrieval and source
+evaluation; 08.3 remote inference and agent delegation; 08.4 artifact and media delegation; 08.5
+developer, infrastructure, and personal integrations; 08.6 privacy, cost, offline, and adversarial
+validation.
+
+**Acceptance criteria:** every external request identifies destination and disclosed data; citations
+remain traceable; injected content cannot request tools or secrets; quotas and failures degrade
+cleanly; artifacts retain provenance; no paid service is required for core behavior; terms and
+licenses are recorded before incorporation.
+
+## Stage 09 — Multimodal Intelligence, Perception, and Authentication
+
+**Objective:** add consented visual and environmental context plus optional strong authentication
+without treating observation as identity or authority.
+
+**Main deliverables:** Observer role; screen and screenshot awareness; OCR and accessibility
+context; camera environmental awareness; object and gesture recognition; Presence Engine and
+absence-aware behavior; facial enrollment and authentication; liveness and anti-spoofing; optional
+additional authentication for sensitive operations.
+
+**Dependencies:** Stage 03 identity/policy/audit/emergency; Stage 05 data lifecycle; Stage 06 events
+and notifications; Stage 07 indicators and privacy UI; Stage 08 only for explicitly authorized
+remote perception.
+
+**Security requirements:** visible and revocable sensing consent; local processing by default;
+camera and screen minimization; retention disabled by default; app/region exclusions; protected
+biometric templates; liveness testing; failure limits and non-biometric fallback; fresh policy
+evaluation for every sensitive operation.
+
+**Proposed sub-stages:** 09.1 consent and capture boundaries; 09.2 screen, accessibility, and OCR;
+09.3 environmental objects and gestures; 09.4 presence states and notification behavior; 09.5
+facial authentication and liveness; 09.6 privacy, spoofing, bias, hardware, and physical validation.
+
+**Acceptance criteria:** sensing state is always visible; presence expires and never authenticates;
+absence behavior protects sensitive content; biometric enrollment, revocation, fallback, and
+anti-spoofing meet the approved threat model; remote transmission is separately authorized;
+physical validation covers representative lighting, devices, attacks, and failure modes.
+
+## Stage 10 — Skills, Ecosystem, and Cross-platform Expansion
+
+**Objective:** let users compose portable, reusable, authorized workflows and extend Kosmos without
+weakening central policy or local-first operation.
+
+**Main deliverables:** Skill Registry and declarative Skills; Workflow Engine; repeated-workflow
+suggestions; Home Assistant; authenticated remote access; custom integrations; mature task
+scheduling; OS adapters and packaging for approved platforms.
+
+**Dependencies:** stable contracts from Stages 03–09, especially policy, tasks, audit, secrets,
+events, UI permissions, integrations, and perception consent.
+
+**Security requirements:** signed or provenance-tracked Skill sources; schema and operation
+validation; step-level authorization; registration and permission approval; bounded timeouts,
+resources, retries, and compensation; encrypted remote access; smart-home safety; platform-specific
+permission review; emergency cancellation across workflows.
+
+**Proposed sub-stages:** 10.1 Skill schema and registry; 10.2 workflow execution and failure handling;
+10.3 suggestions and lifecycle; 10.4 Home Assistant and approved ecosystem adapters; 10.5
+authenticated remote access; 10.6 cross-platform parity, packaging, migration, and security
+validation.
+
+**Acceptance criteria:** a Skill cannot override policy; version or permission expansion requires
+approval; representative Skills execute with deterministic failure and audit behavior; remote and
+smart-home operations are scoped and revocable; supported-platform claims have physical evidence;
+local core functionality remains available without external subscriptions.
+
+## Traceability and related specifications
+
+The [Capabilities Roadmap](CAPABILITIES-ROADMAP.md) maps every approved capability to its purpose,
+dependencies, security considerations, and proposed stage. The [Product Vision](VISION.md),
+[Multi-Agent Architecture](MULTI-AGENT-ARCHITECTURE.md),
+[Autonomy and Permissions](AUTONOMY-AND-PERMISSIONS.md), and
+[Skills Specification](SKILLS-SPECIFICATION.md) define complementary product and architectural
+boundaries and do not alter current implementation status.
