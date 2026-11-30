@@ -18,6 +18,13 @@ and execution. External intelligence is optional and must never become a hidden 
 requirement. The detailed decisions are in the
 [Intelligence Architecture](INTELLIGENCE-ARCHITECTURE.md).
 
+The future product direction is consolidated in the [Product Vision](VISION.md). The
+[Multi-Agent Architecture](MULTI-AGENT-ARCHITECTURE.md),
+[Autonomy and Permissions](AUTONOMY-AND-PERMISSIONS.md),
+[Capabilities Roadmap](CAPABILITIES-ROADMAP.md), and
+[Skills Specification](SKILLS-SPECIFICATION.md) describe approved future scope and provisional
+design decisions. They do not make those capabilities available.
+
 Modules may later use `domain`, `application`, `infrastructure`, and `presentation` subdirectories,
 but only after implemented behavior demonstrates the need. Empty architectural layers are avoided.
 
@@ -75,6 +82,14 @@ Tests and future integrations can substitute implementations without changing th
 
 ## Architectural references
 
+- [Product Vision](VISION.md): approved long-term identity, experience, principles, and boundaries
+- [Multi-Agent Architecture](MULTI-AGENT-ARCHITECTURE.md): future unified specialized roles,
+  supervision, resources, and collaborative workflows
+- [Autonomy and Permissions](AUTONOMY-AND-PERMISSIONS.md): future deterministic authorization,
+  autonomy levels, identity, audit, and emergency controls
+- [Capabilities Roadmap](CAPABILITIES-ROADMAP.md): capability-purpose-dependency-security-stage
+  traceability matrix
+- [Skills Specification](SKILLS-SPECIFICATION.md): future declarative authorized workflows
 - [Core Foundation](core-foundation.md): implemented Stage 01.1 behavior
 - [Ollama Provider](ollama-provider.md): implemented Stage 01.2 adapter and pending real validation
 - [Conversation Engine](conversation-engine.md): implemented Stage 01.3 in-memory conversation

@@ -2,8 +2,8 @@
 
 Stage 02.1 establishes local PCM audio infrastructure without implementing speech synthesis,
 recognition, voice activity detection, wake words, voice orchestration, or continuous interaction.
-The feature branch is automatically validated; physical Windows and Ubuntu device validation and
-Git integration remain pending.
+The integrated implementation is automatically validated; physical Windows and Ubuntu device
+validation remains pending.
 
 ## Responsibilities and dependency direction
 
