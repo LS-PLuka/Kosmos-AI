@@ -43,6 +43,7 @@ kosmos-tts = "kosmos.voice.tts_cli:main"
 kosmos-stt = "kosmos.voice.stt_cli:main"
 kosmos-vad = "kosmos.voice.vad_cli:main"
 kosmos-wakeword = "kosmos.voice.wakeword_cli:main"
+kosmos-voice = "kosmos.voice.orchestration_cli:main"
 
 [dependency-groups]
 dev = [

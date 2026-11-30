@@ -48,6 +48,8 @@ def test_load_settings_consumes_supported_environment(tmp_path: Path) -> None:
             "KOSMOS_TTS_CONFIG_PATH": str(config),
             "KOSMOS_TTS_LENGTH_SCALE": "1.2",
             "KOSMOS_TTS_VOLUME": "0.8",
+            "KOSMOS_TTS_SYNTHESIS_VOLUME": "0.9",
+            "KOSMOS_TTS_OUTPUT_CHANNELS": "2",
             "KOSMOS_TTS_TIMEOUT_SECONDS": "10",
         }
     )
@@ -55,6 +57,8 @@ def test_load_settings_consumes_supported_environment(tmp_path: Path) -> None:
     assert settings.enabled
     assert settings.length_scale == 1.2
     assert settings.volume == 0.8
+    assert settings.synthesis_volume == 0.9
+    assert settings.output_channels == 2
     assert settings.timeout_seconds == 10
 
 
@@ -105,6 +109,8 @@ def test_voice_metadata_verifies_configured_checksum(tmp_path: Path) -> None:
         ("KOSMOS_TTS_BACKEND", "cloud"),
         ("KOSMOS_TTS_LENGTH_SCALE", "nan"),
         ("KOSMOS_TTS_VOLUME", "-1"),
+        ("KOSMOS_TTS_SYNTHESIS_VOLUME", "11"),
+        ("KOSMOS_TTS_OUTPUT_CHANNELS", "3"),
         ("KOSMOS_TTS_TIMEOUT_SECONDS", "0"),
     ],
 )

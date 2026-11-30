@@ -52,6 +52,7 @@ class PiperExternalProcessSynthesizer:
         try:
             self._resolve_executable()
             self._settings.load_voice_metadata()
+            self._validate_config_path()
         except SpeechSynthesisError:
             return False
 
@@ -150,19 +151,30 @@ class PiperExternalProcessSynthesizer:
         config_path = self._settings.config_path
         if model_path is None or config_path is None:
             raise InvalidVoiceConfigurationError("Piper model and config paths must be configured")
+        self._validate_config_path()
 
         return (
             executable,
             "--model",
             str(model_path),
-            "--config",
-            str(config_path),
             "--output-raw",
             "--length-scale",
             str(request.settings.length_scale),
             "--volume",
             str(request.settings.volume),
         )
+
+    def _validate_config_path(self) -> None:
+        model_path = self._settings.model_path
+        config_path = self._settings.config_path
+        if model_path is None or config_path is None:
+            raise InvalidVoiceConfigurationError("Piper model and config paths must be configured")
+        expected_config_path = model_path.with_suffix(model_path.suffix + ".json")
+        if config_path.absolute() != expected_config_path.absolute():
+            raise InvalidVoiceConfigurationError(
+                "Piper 1.8 requires the validated config at MODEL.onnx.json; "
+                "copy it there explicitly and configure that exact path"
+            )
 
     async def _start_process(self, command: tuple[str, ...]) -> asyncio.subprocess.Process:
         try:

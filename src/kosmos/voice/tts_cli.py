@@ -17,7 +17,7 @@ from kosmos.voice.tts.models import (
     SpeechSynthesisSettings,
     SpeechVoice,
 )
-from kosmos.voice.tts.playback import play_synthesis
+from kosmos.voice.tts.output import apply_output_gain, mono_to_stereo
 from kosmos.voice.tts.text import prepare_text
 
 EXIT_OK = 0
@@ -68,7 +68,11 @@ async def run_command(arguments: argparse.Namespace, *, settings: TTSSettings) -
             voice_settings = load_voice_settings()
             playback = SoundDevicePlayback()
             try:
-                play_synthesis(result, playback, device=voice_settings.output_device)
+                output_audio = apply_output_gain(result.audio, settings.volume)
+                if settings.output_channels == 2:
+                    output_audio = mono_to_stereo(output_audio)
+                if not playback.play(output_audio, device=voice_settings.output_device):
+                    raise VoiceError("Synthesized audio playback was interrupted")
             finally:
                 playback.close()
             print("Playback complete.")
@@ -102,6 +106,8 @@ def _print_status(settings: TTSSettings) -> None:
     print(f"Configured sample rate: {metadata.audio_format.sample_rate if metadata else 'unknown'}")
     print("Execution device: CPU")
     print(f"Timeout: {settings.timeout_seconds:g} seconds")
+    print(f"Speech output gain: {settings.volume:g}")
+    print(f"Playback channels: {settings.output_channels}")
     print(f"Voice configuration valid: {_yes_no(configuration_valid)}")
     print("Real synthesis verified: no")
 
@@ -119,7 +125,7 @@ async def _synthesize(text: str, settings: TTSSettings) -> SpeechSynthesisResult
     request = SpeechSynthesisRequest(
         text=prepared,
         voice=SpeechVoice(settings.voice_identifier),
-        settings=SpeechSynthesisSettings(settings.length_scale, settings.volume),
+        settings=SpeechSynthesisSettings(settings.length_scale, settings.synthesis_volume),
     )
     synthesizer = PiperExternalProcessSynthesizer(settings)
     try:

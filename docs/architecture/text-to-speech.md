@@ -26,7 +26,7 @@ ABI3 wheels for Windows x86-64 and Linux x86-64/aarch64. Piper is installed sepa
 through its documented CLI with structured arguments:
 
 ```text
-piper --model MODEL --config CONFIG --output-raw --length-scale SCALE --volume VOLUME
+piper --model MODEL --output-raw --length-scale SCALE --volume VOLUME
 ```
 
 Prepared UTF-8 text is sent through stdin. `--output-raw` returns mono signed 16-bit PCM in the
@@ -57,11 +57,12 @@ voice and that fine-tune ancestry must be reviewed. Therefore Razo remains a pro
 evaluation asset and must not be redistributed with Kosmos until legal, provenance, and rights
 review is complete. Voice quality approval is also pending manual evaluation.
 
-The adapter accepts the original `config.json` through an explicit path, so renaming it to
-`pt-BR-razo-medium.onnx.json` is unnecessary. It validates the fields required to interpret Piper
-output: `audio.sample_rate`, `espeak.voice`, `num_speakers`, and `phoneme_id_map`. Optional configured
-SHA-256 values are checked before use. A local checksum proves file identity only; it does not prove
-origin, license, consent, or safety.
+Ubuntu validation showed Piper 1.8.0 discovering `pt-BR-razo-medium.onnx.json` even when an explicit
+`--config` path was supplied. Kosmos therefore requires the configured path to be that exact sibling
+and omits the ineffective argument. Kosmos never creates or changes the file; the maintainer must
+make an explicit local copy of the reviewed `config.json`. It validates the fields required to
+interpret Piper output and optional SHA-256 values before use. This guarantees that Kosmos validates
+the same configuration Piper discovers.
 
 ## Independent installation
 
@@ -123,13 +124,16 @@ download data, or access the network.
 | `KOSMOS_TTS_CONFIG_PATH` | unset | External Piper JSON path |
 | `KOSMOS_TTS_VOICE` | `razo` | Configured voice identifier |
 | `KOSMOS_TTS_LENGTH_SCALE` | `1.0` | Phoneme duration; lower is faster |
-| `KOSMOS_TTS_VOLUME` | `1.0` | Output sample multiplier |
+| `KOSMOS_TTS_VOLUME` | `0.5` | Backend-independent playback PCM gain, 0 through 1 |
+| `KOSMOS_TTS_SYNTHESIS_VOLUME` | `1.0` | Piper-specific synthesis volume |
+| `KOSMOS_TTS_OUTPUT_CHANNELS` | `1` | Explicit playback channels: mono or duplicated stereo |
 | `KOSMOS_TTS_TIMEOUT_SECONDS` | `60` | Total external-process deadline |
 | `KOSMOS_TTS_MODEL_SHA256` | unset | Optional expected model hash |
 | `KOSMOS_TTS_CONFIG_SHA256` | unset | Optional expected config hash |
 
 Length scale accepts 0.1 through 10.0, matching Piper's exposed UI range; 0.5 is approximately twice
-as fast and 2.0 twice as slow. Volume accepts 0 through 10. Timeout accepts 0.1 through 300 seconds.
+as fast and 2.0 twice as slow. Common output gain accepts 0 through 1; Piper synthesis volume accepts
+0 through 10. Timeout accepts 0.1 through 300 seconds.
 The adapter always uses CPU and never passes `--cuda`. Enabling TTS does not authorize microphone
 capture and does not alter `KOSMOS_VOICE_ENABLED`.
 
@@ -139,7 +143,8 @@ Windows CMD example:
 set KOSMOS_TTS_ENABLED=true
 set KOSMOS_TTS_PIPER_EXECUTABLE=%LOCALAPPDATA%\Kosmos\tts\piper-venv\Scripts\piper.exe
 set KOSMOS_TTS_MODEL_PATH=%LOCALAPPDATA%\Kosmos\tts\voices\razo\pt-BR-razo-medium.onnx
-set KOSMOS_TTS_CONFIG_PATH=%LOCALAPPDATA%\Kosmos\tts\voices\razo\config.json
+copy %LOCALAPPDATA%\Kosmos\tts\voices\razo\config.json %LOCALAPPDATA%\Kosmos\tts\voices\razo\pt-BR-razo-medium.onnx.json
+set KOSMOS_TTS_CONFIG_PATH=%LOCALAPPDATA%\Kosmos\tts\voices\razo\pt-BR-razo-medium.onnx.json
 set KOSMOS_TTS_MODEL_SHA256=91c815ae67edd7fbdd37925e3639a6c3dc5f57e58034223caac2a5ec5ecf548f
 ```
 

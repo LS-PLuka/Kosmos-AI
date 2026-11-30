@@ -30,7 +30,9 @@ class TTSSettings:
     config_path: Path | None = None
     voice_identifier: str = "razo"
     length_scale: float = 1.0
-    volume: float = 1.0
+    volume: float = 0.5
+    synthesis_volume: float = 1.0
+    output_channels: int = 1
     timeout_seconds: float = DEFAULT_TIMEOUT_SECONDS
     max_audio_bytes: int = MAX_SYNTHESIZED_AUDIO_BYTES
     max_stderr_bytes: int = DEFAULT_MAX_STDERR_BYTES
@@ -47,7 +49,10 @@ class TTSSettings:
                 "Voice identifier must contain 1 to 128 characters"
             )
         _bounded_number(self.length_scale, "Length scale", 0.1, 10.0)
-        _bounded_number(self.volume, "Volume", 0.0, 10.0)
+        _bounded_number(self.volume, "Speech output gain", 0.0, 1.0)
+        _bounded_number(self.synthesis_volume, "Piper synthesis volume", 0.0, 10.0)
+        if self.output_channels not in {1, 2}:
+            raise InvalidVoiceConfigurationError("TTS output channels must be 1 or 2")
         _bounded_number(self.timeout_seconds, "TTS timeout", 0.1, 300.0)
         _bounded_integer(self.max_audio_bytes, "Maximum audio bytes", MAX_SYNTHESIZED_AUDIO_BYTES)
         _bounded_integer(self.max_stderr_bytes, "Maximum stderr bytes", 1024 * 1024)
@@ -112,7 +117,13 @@ def load_tts_settings(environment: Mapping[str, str] | None = None) -> TTSSettin
         config_path=_path(values.get("KOSMOS_TTS_CONFIG_PATH")),
         voice_identifier=values.get("KOSMOS_TTS_VOICE", "razo").strip(),
         length_scale=_float(values.get("KOSMOS_TTS_LENGTH_SCALE", "1.0"), "Length scale"),
-        volume=_float(values.get("KOSMOS_TTS_VOLUME", "1.0"), "Volume"),
+        volume=_float(values.get("KOSMOS_TTS_VOLUME", "0.5"), "Speech output gain"),
+        synthesis_volume=_float(
+            values.get("KOSMOS_TTS_SYNTHESIS_VOLUME", "1.0"), "Piper synthesis volume"
+        ),
+        output_channels=_integer(
+            values.get("KOSMOS_TTS_OUTPUT_CHANNELS", "1"), "TTS output channels"
+        ),
         timeout_seconds=_float(
             values.get("KOSMOS_TTS_TIMEOUT_SECONDS", str(DEFAULT_TIMEOUT_SECONDS)), "TTS timeout"
         ),
@@ -152,6 +163,13 @@ def _float(value: str, name: str) -> float:
         return float(value)
     except ValueError:
         raise InvalidVoiceConfigurationError(f"{name} must be numeric") from None
+
+
+def _integer(value: str, name: str) -> int:
+    try:
+        return int(value)
+    except ValueError:
+        raise InvalidVoiceConfigurationError(f"{name} must be an integer") from None
 
 
 def _path(value: str | None) -> Path | None:

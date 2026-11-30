@@ -93,6 +93,8 @@ Tests and future integrations can substitute implementations without changing th
   deterministic segmentation, diagnostics, and pending real validation
 - [Wake Word Detection](wake-word-detection.md): Stage 02.5 direct ONNX pipeline, deterministic
   activation policy, diagnostics, and pending custom model and real validation
+- [Voice Orchestration](voice-orchestration.md): Stage 02.6 bounded voice/Core coordination,
+  transaction boundaries, output policy, diagnostics, and pending physical validation
 - [Core Orchestration](core-orchestration.md): Stage 01.6 coordination, limits, context, and metrics
 - [Development CLI](../development/development-cli.md): Stage 01.7 terminal composition and usage
 - [Model Benchmark and Validation](../development/model-benchmark.md): Stage 01.8 suites, evidence,

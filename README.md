@@ -127,11 +127,12 @@ memory, proactive intelligence, desktop, web/external integrations, multimodal i
 cross-platform ecosystem expansion.
 
 Stage 02.1 Voice Foundation, Stage 02.2 Text-to-Speech, Stage 02.3 Speech-to-Text, Stage 02.4 Voice
-Activity Detection, and Stage 02.5 Wake Word Detection are implemented on the Stage 02 feature
-branch with automated validation. No trained Kosmos classifier exists. Physical audio, real
-Piper/Razo synthesis, real Faster Whisper, Silero, and wake-word inference, voice quality,
-offline/performance/model selection, threshold calibration, Ubuntu validation, and Git integration
-remain pending. Stages 02.6–02.8 remain planned.
+Activity Detection, Stage 02.5 Wake Word Detection, and Stage 02.6 Voice Orchestration are
+implemented on the Stage 02 feature branch with automated validation. Ubuntu evidence confirms
+physical capture/playback and real Piper/Razo synthesis, but Razo is not approved as the final
+voice. No trained Kosmos classifier exists. Real Faster Whisper, Silero, wake-word and integrated
+pipeline validation, offline/performance/model selection, thresholds, Windows physical testing,
+and Git integration remain pending. Stages 02.7–02.8 remain planned.
 
 See the [official roadmap](docs/architecture/ROADMAP.md) for the complete staged plan and status.
 

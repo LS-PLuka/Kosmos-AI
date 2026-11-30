@@ -124,3 +124,11 @@ Record false acceptances, false rejections, timing, RTF, CPU, and memory without
 scores, transcripts, model files, device-private information, or local paths. Real wake-word,
 physical microphone, offline, performance, threshold, licensing, Windows, and Ubuntu validation
 remain pending.
+
+For the integrated bounded pipeline, source an explicit local environment file and run
+`kosmos-voice status` before `kosmos-voice interact --duration 5 --no-playback`. Only after capture,
+VAD, STT, Core, and synthesis results are reviewed should playback be enabled. On Ubuntu, optionally
+compare `KOSMOS_TTS_OUTPUT_CHANNELS=1` and `2` on the explicitly selected device. Record state and
+operation durations, but do not record raw PCM, transcripts, local paths, or private device names.
+The existing Ubuntu evidence validates capture/playback and Piper/Razo separately; it does not yet
+validate the complete physical pipeline, Faster Whisper, Silero, or wake-word inference.

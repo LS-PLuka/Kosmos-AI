@@ -7,6 +7,7 @@ import pytest
 
 from kosmos.voice.exceptions import (
     InvalidSynthesizedAudioError,
+    InvalidVoiceConfigurationError,
     SpeechSynthesisError,
     SynthesisTimeoutError,
     TTSBackendUnavailableError,
@@ -80,7 +81,7 @@ class FakeFactory:
 
 def _settings(tmp_path: Path, **overrides: object) -> TTSSettings:
     model = tmp_path / "voice.onnx"
-    config = tmp_path / "config.json"
+    config = tmp_path / "voice.onnx.json"
     model.write_bytes(b"model")
     config.write_text(
         json.dumps(
@@ -119,13 +120,34 @@ def test_piper_builds_structured_arguments_and_writes_utf8_stdin(tmp_path: Path)
     result = asyncio.run(synthesizer.synthesize(_request()))
 
     assert "--output-raw" in factory.arguments
-    assert factory.arguments[0] == str(Path(sys.executable).resolve())
+    assert factory.arguments[0] == str(Path(sys.executable))
+    assert "--config" not in factory.arguments
     assert factory.keywords["stdin"] == asyncio.subprocess.PIPE
     assert "shell" not in factory.keywords
     assert process.stdin.data == "Olá, senhor.\n".encode()
     assert result.audio.format.sample_rate == 22_050
     assert result.metrics.process_duration_seconds == 0.5
     assert result.metrics.real_time_factor == 0.5
+
+
+def test_piper_rejects_config_that_is_not_the_discovered_model_sibling(
+    tmp_path: Path,
+) -> None:
+    settings = _settings(tmp_path)
+    alternate = tmp_path / "config.json"
+    alternate.write_bytes(settings.config_path.read_bytes())  # type: ignore[union-attr]
+    incompatible = TTSSettings(
+        enabled=True,
+        executable=settings.executable,
+        model_path=settings.model_path,
+        config_path=alternate,
+    )
+    synthesizer = PiperExternalProcessSynthesizer(
+        incompatible, process_factory=FakeFactory(FakeProcess(b"\x00\x00"))
+    )
+
+    with pytest.raises(InvalidVoiceConfigurationError, match=r"MODEL\.onnx\.json"):
+        asyncio.run(synthesizer.synthesize(_request()))
 
 
 def test_piper_rejects_disabled_synthesis_without_starting_process(tmp_path: Path) -> None:

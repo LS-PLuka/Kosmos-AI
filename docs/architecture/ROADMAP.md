@@ -55,7 +55,9 @@ automated suite.
 - **02.5 — Wake Word Detection:** implemented on `feature/voice-foundation` with automated
   simulation; no trained Kosmos classifier exists, and real inference, microphone, offline,
   performance, threshold, Ubuntu, licensing, and Git validation remain pending
-- **02.6 — Voice Orchestration:** planned
+- **02.6 — Voice Orchestration:** implemented on `feature/voice-foundation` with automated
+  simulation; integrated physical pipeline, real STT/VAD/wake-word, offline, performance, audio
+  routing, Windows/Ubuntu, and Git validation remain pending
 - **02.7 — Real-Time Voice Interaction:** planned
 - **02.8 — Voice Benchmark & Validation:** planned
 
@@ -66,8 +68,10 @@ independently installed Piper process, and explicit TTS diagnostics. Stage 02.3 
 Faster Whisper recognition, immutable results, and explicit diagnostics. Stage 02.4 adds independent
 Silero ONNX inference contracts, lossless framing, deterministic segmentation, and VAD diagnostics.
 Stage 02.5 adds an independent openWakeWord-compatible ONNX pipeline, lossless 80 ms framing,
-deterministic activation policy, and diagnostics. It does not connect voice to Core or implement
-orchestration or real-time interaction.
+deterministic activation policy, and diagnostics. Stage 02.6 adds bounded manual coordination with
+Core, structured partial results, cooperative cancellation, conservative playback gain, optional
+explicit mono-to-stereo conversion, and integrated diagnostics. It does not implement real-time
+interaction.
 SoundDevice is incorporated only in the optional `voice` extra. Piper and Razo are not distributed;
 Razo remains provisional because provenance, rights, real synthesis, and voice quality are not yet
 fully validated. Faster Whisper and ONNX Runtime are optional and model files are external. The
