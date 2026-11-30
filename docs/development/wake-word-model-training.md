@@ -22,6 +22,8 @@ Training dependencies must remain outside the Kosmos runtime environment.
 ## Proposed procedure (not executed)
 
 1. Freeze one upstream training revision and reproduce its environment separately from Kosmos.
+   Runtime compatibility currently targets openWakeWord v0.6.0 commit `c8ef691`; this pins the
+   inference contract, not an approved training environment or classifier.
 2. Approve Brazilian Portuguese TTS sources and/or consented speakers representing pronunciation,
    speaking rate, distance, pitch, microphones, and acoustic conditions.
 3. Define hard negatives for Portuguese words and phrases that are acoustically close to Kosmos,
@@ -65,3 +67,10 @@ independently; a classifier manifest cannot license or verify them by implicatio
 Until these blockers are resolved, the correct status is: infrastructure and backend code
 implemented; custom model unavailable; training, real detection, offline behavior, performance,
 quality, and production readiness pending.
+
+The held-out evaluation must use the `wake_word_classifier` and
+`wake_word_activation_policy` scenarios described in [Voice Benchmark and
+Validation](voice-benchmark.md). Record positive and negative denominators and observation duration;
+never report false accepts per hour without the duration. The runtime configuration validator and
+ONNX adapter already reject absent files, checksum mismatches, incompatible names, shapes, dtypes,
+or providers. Passing those checks establishes artifact compatibility only, not classifier quality.

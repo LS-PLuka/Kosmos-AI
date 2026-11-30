@@ -44,6 +44,8 @@ def test_default_instruction_represents_identity_and_preferences() -> None:
     assert "personal AI assistant" in instruction
     assert "pt-BR" in instruction
     assert '"senhor"' in instruction
+    assert "masculine agreement" in instruction.casefold()
+    assert 'never say "a Kosmos"' in instruction
 
 
 @pytest.mark.parametrize(

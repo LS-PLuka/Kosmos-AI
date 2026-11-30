@@ -27,7 +27,7 @@ but only after implemented behavior demonstrates the need. Empty architectural l
 | --- | --- |
 | `core` | Foundations and Stage 01.6 bounded orchestration are integrated |
 | `intelligence` | Text inference, Ollama, conversation, personality, institutional knowledge, and Stage 01.5 tool calling are integrated; real model behavior remains pending |
-| `benchmarking` | Stage 01.8 scenario, evaluation, runner, and reporting infrastructure is implemented; real validation remains pending |
+| `benchmarking` | Stage 01.8 Core and Stage 02.8 voice scenario, metric, runner, and reporting infrastructure is implemented; real validation remains pending |
 | `cli` | Development-only runtime composition and terminal presentation are implemented |
 | `voice` | Stages 02.1–02.7 PCM through real-time interaction are implemented with automated simulation; real integrated voice validation remains pending |
 | `system` | Operating system, applications, files, and processes |
@@ -51,6 +51,8 @@ The remaining business-capability entries describe planned boundaries only. `cli
 [Wake Word Detection specification](wake-word-detection.md) for implemented behavior.
 The [Real-Time Voice Interaction specification](real-time-voice-interaction.md) defines continuous
 capture ownership, activation, endpointing, follow-up, interruption, and duplex limits.
+The [Voice Product Specification](voice-specification.md) preserves provider-independent acoustic
+requirements and documents the current Piper mapping without inventing unsupported controls.
 
 ## Architectural rules
 
@@ -99,10 +101,14 @@ Tests and future integrations can substitute implementations without changing th
   transaction boundaries, output policy, diagnostics, and pending physical validation
 - [Real-Time Voice Interaction](real-time-voice-interaction.md): Stage 02.7 continuous capture,
   framing, activation handoff, endpointing, follow-up, and conservative half-duplex policy
+- [Voice Product Specification](voice-specification.md): Stage 02.8 product voice, cadence,
+  provider capability, and pending approval boundaries
 - [Core Orchestration](core-orchestration.md): Stage 01.6 coordination, limits, context, and metrics
 - [Development CLI](../development/development-cli.md): Stage 01.7 terminal composition and usage
 - [Model Benchmark and Validation](../development/model-benchmark.md): Stage 01.8 suites, evidence,
   metrics, and reporting
+- [Voice Benchmark and Validation](../development/voice-benchmark.md): Stage 02.8 modes, suites,
+  objective metrics, reports, and evidence boundaries
 - [Ubuntu Core Engine Validation](../development/ubuntu-validation.md): maintainer-run validation
   and promotion checklist
 - [Effort Levels](effort-levels.md): supported and reserved Kosmos effort policies

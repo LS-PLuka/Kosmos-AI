@@ -22,6 +22,11 @@ Follow the three-artifact provenance, checksum, offline, threshold, and privacy 
 [Wake Word Detection specification](../architecture/wake-word-detection.md) before real detection.
 No trained Kosmos classifier is currently available.
 
+Stage 02.8 adds a side-effect-free benchmark catalog and deterministic objective metrics. See the
+[voice benchmark guide](voice-benchmark.md), [model comparison protocol](voice-model-evaluation.md),
+and [physical checklist](voice-validation-checklist.md). A simulated PASS validates benchmark
+software only and is not evidence for hardware, a real model, acoustic quality, or offline use.
+
 ## Install and inspect
 
 ```bash

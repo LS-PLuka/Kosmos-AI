@@ -61,7 +61,10 @@ automated suite.
 - **02.7 — Real-Time Voice Interaction:** implemented on `feature/voice-foundation` with automated
   simulation; physical continuous capture, real integrated inference, acoustic behavior, cadence,
   offline, performance, Windows/Ubuntu, and Git validation remain pending
-- **02.8 — Voice Benchmark & Validation:** planned
+- **02.8 — Voice Benchmark & Validation:** Phase A benchmark infrastructure, objective metrics,
+  scenario catalog, privacy-safe reports, CLI, and procedures implemented with automated
+  validation; real component, physical Ubuntu, acoustic, offline, performance, model-selection,
+  threshold, and product-experience validation remain pending
 
 Stage 02.1 provides backend-independent PCM models and ports, bounded capture and playback,
 SoundDevice/PortAudio discovery, optional installation, and explicit diagnostics. Stage 02.2 adds

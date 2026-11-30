@@ -38,6 +38,7 @@ wakeword = [
 [project.scripts]
 kosmos = "kosmos.cli.main:main"
 kosmos-benchmark = "kosmos.benchmarking.main:main"
+kosmos-voice-benchmark = "kosmos.benchmarking.voice.main:main"
 kosmos-audio = "kosmos.voice.cli:main"
 kosmos-tts = "kosmos.voice.tts_cli:main"
 kosmos-stt = "kosmos.voice.stt_cli:main"

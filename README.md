@@ -26,8 +26,9 @@ the current refinement branch, and automated regression validation has passed.**
 changes have not yet been integrated into `develop` or `main`. Live runtime, Qwen behavioral,
 performance, hardware, and offline validation on the target Ubuntu host remain pending. Automated
 tests prove deterministic software contracts with simulated providers; they do not validate real
-model behavior. Kosmos does not yet provide voice, system control, persistent memory, automation,
-or a desktop application.
+model behavior. The Stage 02 voice implementation is present on `feature/voice-foundation`, with
+real integrated and product validation pending. Kosmos does not yet provide system control,
+persistent memory, automation, or a desktop application.
 
 - Implementation: complete on `fix/core-runtime-validation`.
 - Automated regression validation: passed on Windows with simulated providers.
@@ -134,7 +135,9 @@ physical capture/playback and real Piper/Razo synthesis, but Razo is not approve
 voice. No trained Kosmos classifier exists. Real Faster Whisper, Silero, wake-word and integrated
 pipeline validation, offline/performance/model selection, thresholds, Windows physical testing,
 and Git integration remain pending. Stage 02.7 is automatically simulated but not physically
-validated; Stage 02.8 remains planned.
+validated. Stage 02.8 Phase A benchmark infrastructure and procedures are implemented and
+automatically tested; real component, physical Ubuntu, acoustic, offline, performance,
+model-selection, threshold, and product-experience validation remain pending.
 
 See the [official roadmap](docs/architecture/ROADMAP.md) for the complete staged plan and status.
 
@@ -235,6 +238,19 @@ uv run kosmos-benchmark --suite quick --live
 ```
 
 Real Qwen validation on the target Ubuntu host remains pending.
+
+Inspect the voice benchmark without loading models or opening devices, then run the simulated
+software-path validation explicitly:
+
+```bash
+uv run --no-sync kosmos-voice-benchmark --help
+uv run --no-sync kosmos-voice-benchmark --list-scenarios
+uv run --no-sync kosmos-voice-benchmark --suite quick --simulated
+```
+
+Simulation is not physical or acoustic evidence. See the
+[voice benchmark guide](docs/development/voice-benchmark.md) and
+[physical validation checklist](docs/development/voice-validation-checklist.md).
 
 ## Development
 

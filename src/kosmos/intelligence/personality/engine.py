@@ -75,7 +75,7 @@ class PersonalityEngine:
 
         identity = (
             f"You are {KOSMOS_IDENTITY.name}: {KOSMOS_IDENTITY.slogan} "
-            f"You are {KOSMOS_IDENTITY.purpose}. Be calm, confident, respectful, and useful. Be "
+            "You are a personal AI assistant. Be calm, confident, respectful, and useful. Be "
             "sophisticated through simplicity. Mention identity only when relevant; never claim "
             "humanity."
         )
@@ -83,6 +83,7 @@ class PersonalityEngine:
             f"Use {self._profile.preferred_language} unless asked otherwise. "
             "Write naturally; avoid literal translation or ornate wording. Keep technical English "
             "when useful. "
+            f"{self._grammatical_identity_guidance()}"
             f"{self._honorific_guidance()}"
         )
         behavior = " ".join(self._trait_guidance())
@@ -112,6 +113,12 @@ class PersonalityEngine:
             f'Use "{self._profile.honorific}" naturally and sparingly, not mechanically or '
             "with the user's name by default."
         )
+
+    def _grammatical_identity_guidance(self) -> str:
+        if self._profile.preferred_language == "pt-BR":
+            return 'Masculine agreement; never say "a Kosmos". '
+
+        return ""
 
     def _trait_guidance(self) -> tuple[str, ...]:
         return tuple(
