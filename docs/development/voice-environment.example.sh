@@ -1,0 +1,35 @@
+# Copy this file outside the repository, replace placeholders, and source it explicitly.
+# Kosmos does not discover or load this file automatically.
+
+export KOSMOS_VOICE_ENABLED=true
+export KOSMOS_VOICE_INPUT_DEVICE=INPUT_DEVICE_INDEX
+export KOSMOS_VOICE_OUTPUT_DEVICE=OUTPUT_DEVICE_INDEX
+export KOSMOS_VOICE_REALTIME_ENABLED=false
+export KOSMOS_VOICE_REALTIME_ACTIVATION=manual
+export KOSMOS_VOICE_INITIAL_SPEECH_TIMEOUT_SECONDS=10
+export KOSMOS_VOICE_FOLLOW_UP_ENABLED=false
+export KOSMOS_VOICE_FOLLOW_UP_TIMEOUT_SECONDS=5
+export KOSMOS_VOICE_WAKE_WORD_HANDOFF_SECONDS=0.5
+export KOSMOS_VOICE_POST_PLAYBACK_RECOVERY_SECONDS=0.25
+export KOSMOS_VOICE_ACOUSTIC_BARGE_IN_ENABLED=false
+
+export KOSMOS_VAD_ENABLED=true
+export KOSMOS_VAD_MODEL_PATH=/absolute/path/to/silero_vad.onnx
+export KOSMOS_VAD_MODEL_SHA256=REVIEWED_LOWERCASE_SHA256
+
+export KOSMOS_STT_ENABLED=true
+export KOSMOS_STT_MODEL_PATH=/absolute/path/to/local/faster-whisper-model
+export KOSMOS_STT_LANGUAGE=pt
+
+export KOSMOS_TTS_ENABLED=true
+export KOSMOS_TTS_PIPER_EXECUTABLE=/absolute/path/to/piper
+export KOSMOS_TTS_MODEL_PATH=/absolute/path/to/pt-BR-razo-medium.onnx
+export KOSMOS_TTS_CONFIG_PATH=/absolute/path/to/pt-BR-razo-medium.onnx.json
+export KOSMOS_TTS_MODEL_SHA256=REVIEWED_LOWERCASE_SHA256
+export KOSMOS_TTS_CONFIG_SHA256=LOCALLY_CALCULATED_LOWERCASE_SHA256
+export KOSMOS_TTS_LENGTH_SCALE=1.25
+export KOSMOS_TTS_VOLUME=1.0
+export KOSMOS_TTS_SYNTHESIS_VOLUME=1.0
+export KOSMOS_TTS_OUTPUT_CHANNELS=1
+
+export KOSMOS_OLLAMA_MODEL=qwen3.5:4b

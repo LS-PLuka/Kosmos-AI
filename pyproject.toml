@@ -18,9 +18,33 @@ dependencies = [
     "httpx>=0.28,<0.29",
 ]
 
+[project.optional-dependencies]
+voice = [
+    "sounddevice>=0.5.6,<0.6",
+]
+stt = [
+    "faster-whisper==1.2.1",
+    "numpy>=2.0,<3",
+]
+vad = [
+    "numpy>=2.0,<3",
+    "onnxruntime==1.32.0",
+]
+wakeword = [
+    "numpy>=2.0,<3",
+    "onnxruntime==1.32.0",
+]
+
 [project.scripts]
 kosmos = "kosmos.cli.main:main"
 kosmos-benchmark = "kosmos.benchmarking.main:main"
+kosmos-voice-benchmark = "kosmos.benchmarking.voice.main:main"
+kosmos-audio = "kosmos.voice.cli:main"
+kosmos-tts = "kosmos.voice.tts_cli:main"
+kosmos-stt = "kosmos.voice.stt_cli:main"
+kosmos-vad = "kosmos.voice.vad_cli:main"
+kosmos-wakeword = "kosmos.voice.wakeword_cli:main"
+kosmos-voice = "kosmos.voice.orchestration_cli:main"
 
 [dependency-groups]
 dev = [

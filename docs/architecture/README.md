@@ -27,9 +27,9 @@ but only after implemented behavior demonstrates the need. Empty architectural l
 | --- | --- |
 | `core` | Foundations and Stage 01.6 bounded orchestration are integrated |
 | `intelligence` | Text inference, Ollama, conversation, personality, institutional knowledge, and Stage 01.5 tool calling are integrated; real model behavior remains pending |
-| `benchmarking` | Stage 01.8 scenario, evaluation, runner, and reporting infrastructure is implemented; real validation remains pending |
+| `benchmarking` | Stage 01.8 Core and Stage 02.8 voice scenario, metric, runner, and reporting infrastructure is implemented; real validation remains pending |
 | `cli` | Development-only runtime composition and terminal presentation are implemented |
-| `voice` | Activation, capture, recognition, and speech synthesis |
+| `voice` | Stages 02.1–02.7 PCM through real-time interaction are implemented with automated simulation; real integrated voice validation remains pending |
 | `system` | Operating system, applications, files, and processes |
 | `developer` | Development agents, projects, sessions, and tasks |
 | `memory` | Context, persistent memory, and information retrieval |
@@ -43,7 +43,16 @@ but only after implemented behavior demonstrates the need. Empty architectural l
 
 The remaining business-capability entries describe planned boundaries only. `cli` and
 `benchmarking` are implemented support packages rather than future business domains. See the
-[Core Foundation specification](core-foundation.md) for the behavior currently available.
+[Core Foundation specification](core-foundation.md) and
+[Voice Foundation specification](voice-foundation.md) and
+[Text-to-Speech specification](text-to-speech.md), and
+[Speech-to-Text specification](speech-to-text.md), and
+[Voice Activity Detection specification](voice-activity-detection.md), and
+[Wake Word Detection specification](wake-word-detection.md) for implemented behavior.
+The [Real-Time Voice Interaction specification](real-time-voice-interaction.md) defines continuous
+capture ownership, activation, endpointing, follow-up, interruption, and duplex limits.
+The [Voice Product Specification](voice-specification.md) preserves provider-independent acoustic
+requirements and documents the current Piper mapping without inventing unsupported controls.
 
 ## Architectural rules
 
@@ -78,10 +87,28 @@ Tests and future integrations can substitute implementations without changing th
   roadmap boundary, and system-instruction composition
 - [Tool Calling and Tool Registry](tool-calling.md): Stage 01.5 contracts, validation,
   authorization, execution, pure tools, and native Ollama integration
+- [Voice Foundation](voice-foundation.md): Stage 02.1 PCM contracts, optional SoundDevice adapter,
+  explicit diagnostics, and pending physical validation
+- [Text-to-Speech](text-to-speech.md): Stage 02.2 contracts, deterministic text preparation,
+  external Piper adapter, diagnostics, licensing review, and pending real validation
+- [Speech-to-Text](speech-to-text.md): Stage 02.3 local model validation, Faster Whisper adapter,
+  bounded PCM recognition, diagnostics, concurrency, and pending real validation
+- [Voice Activity Detection](voice-activity-detection.md): Stage 02.4 Silero ONNX adapter, framing,
+  deterministic segmentation, diagnostics, and pending real validation
+- [Wake Word Detection](wake-word-detection.md): Stage 02.5 direct ONNX pipeline, deterministic
+  activation policy, diagnostics, and pending custom model and real validation
+- [Voice Orchestration](voice-orchestration.md): Stage 02.6 bounded voice/Core coordination,
+  transaction boundaries, output policy, diagnostics, and pending physical validation
+- [Real-Time Voice Interaction](real-time-voice-interaction.md): Stage 02.7 continuous capture,
+  framing, activation handoff, endpointing, follow-up, and conservative half-duplex policy
+- [Voice Product Specification](voice-specification.md): Stage 02.8 product voice, cadence,
+  provider capability, and pending approval boundaries
 - [Core Orchestration](core-orchestration.md): Stage 01.6 coordination, limits, context, and metrics
 - [Development CLI](../development/development-cli.md): Stage 01.7 terminal composition and usage
 - [Model Benchmark and Validation](../development/model-benchmark.md): Stage 01.8 suites, evidence,
   metrics, and reporting
+- [Voice Benchmark and Validation](../development/voice-benchmark.md): Stage 02.8 modes, suites,
+  objective metrics, reports, and evidence boundaries
 - [Ubuntu Core Engine Validation](../development/ubuntu-validation.md): maintainer-run validation
   and promotion checklist
 - [Effort Levels](effort-levels.md): supported and reserved Kosmos effort policies

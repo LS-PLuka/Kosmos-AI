@@ -41,13 +41,47 @@ automated suite.
 
 ## Stage 02 — Voice Engine
 
-Planned and ready to begin only after maintainer approval and refinement-branch integration. No
-Stage 02 implementation has started. Planned capabilities include voice activation, capture,
-recognition, and synthesis. Candidate technologies are
-openWakeWord, SoundDevice, Silero VAD, faster-whisper, Kokoro, and Piper. The Razo Brazilian
-Portuguese voice with Piper is the provisional priority for synthesis, subject to technical,
-provenance, rights, distribution, and license compatibility review. No voice runtime or model is
-incorporated by Stage 01.4.
+- **02.1 — Voice Foundation:** implemented on `feature/voice-foundation` with automated validation;
+  physical Windows and Ubuntu audio validation and Git integration remain pending
+- **02.2 — Text-to-Speech:** implemented on `feature/voice-foundation` with automated validation;
+  real Piper/Razo synthesis, physical playback, voice quality, licensing promotion, and Git
+  integration remain pending
+- **02.3 — Speech-to-Text:** implemented on `feature/voice-foundation` with automated simulation;
+  real recognition, microphone, offline, performance, model-selection, Ubuntu, and Git validation
+  remain pending
+- **02.4 — Voice Activity Detection:** implemented on `feature/voice-foundation` with automated
+  simulation; real Silero inference, microphone, offline, performance, threshold, Ubuntu, and Git
+  validation remain pending
+- **02.5 — Wake Word Detection:** implemented on `feature/voice-foundation` with automated
+  simulation; no trained Kosmos classifier exists, and real inference, microphone, offline,
+  performance, threshold, Ubuntu, licensing, and Git validation remain pending
+- **02.6 — Voice Orchestration:** implemented on `feature/voice-foundation` with automated
+  simulation; integrated physical pipeline, real STT/VAD/wake-word, offline, performance, audio
+  routing, Windows/Ubuntu, and Git validation remain pending
+- **02.7 — Real-Time Voice Interaction:** implemented on `feature/voice-foundation` with automated
+  simulation; physical continuous capture, real integrated inference, acoustic behavior, cadence,
+  offline, performance, Windows/Ubuntu, and Git validation remain pending
+- **02.8 — Voice Benchmark & Validation:** Phase A benchmark infrastructure, objective metrics,
+  scenario catalog, privacy-safe reports, CLI, and procedures implemented with automated
+  validation; real component, physical Ubuntu, acoustic, offline, performance, model-selection,
+  threshold, and product-experience validation remain pending
+
+Stage 02.1 provides backend-independent PCM models and ports, bounded capture and playback,
+SoundDevice/PortAudio discovery, optional installation, and explicit diagnostics. Stage 02.2 adds
+backend-independent synthesis contracts, deterministic text preparation, a bounded adapter for an
+independently installed Piper process, and explicit TTS diagnostics. Stage 02.3 adds bounded local
+Faster Whisper recognition, immutable results, and explicit diagnostics. Stage 02.4 adds independent
+Silero ONNX inference contracts, lossless framing, deterministic segmentation, and VAD diagnostics.
+Stage 02.5 adds an independent openWakeWord-compatible ONNX pipeline, lossless 80 ms framing,
+deterministic activation policy, and diagnostics. Stage 02.6 adds bounded manual coordination with
+Core, structured partial results, cooperative cancellation, conservative playback gain, optional
+explicit mono-to-stereo conversion, and integrated diagnostics. It does not implement real-time
+interaction.
+SoundDevice is incorporated only in the optional `voice` extra. Piper and Razo are not distributed;
+Razo remains provisional because provenance, rights, real synthesis, and voice quality are not yet
+fully validated. Faster Whisper and ONNX Runtime are optional and model files are external. The
+openWakeWord 0.6.0 package is not installed because its Linux TFLite dependency is incompatible
+with Python 3.12; Kosmos uses a minimal direct ONNX adapter based on its pinned pipeline revision.
 
 ## Stage 03 — System Control
 

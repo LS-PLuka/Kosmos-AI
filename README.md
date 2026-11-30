@@ -26,8 +26,9 @@ the current refinement branch, and automated regression validation has passed.**
 changes have not yet been integrated into `develop` or `main`. Live runtime, Qwen behavioral,
 performance, hardware, and offline validation on the target Ubuntu host remain pending. Automated
 tests prove deterministic software contracts with simulated providers; they do not validate real
-model behavior. Kosmos does not yet provide voice, system control, persistent memory, automation,
-or a desktop application.
+model behavior. The Stage 02 voice implementation is present on `feature/voice-foundation`, with
+real integrated and product validation pending. Kosmos does not yet provide system control,
+persistent memory, automation, or a desktop application.
 
 - Implementation: complete on `fix/core-runtime-validation`.
 - Automated regression validation: passed on Windows with simulated providers.
@@ -99,13 +100,17 @@ Currently configured:
 - Ruff for linting and formatting
 - Pytest for automated tests
 - HTTPX for asynchronous communication with the loopback-only Ollama API
+- optional SoundDevice/PortAudio support for explicit local PCM audio diagnostics
+- a standard-library external-process adapter for an independently installed Piper runtime
 - Python standard-library configuration, logging, dataclasses, and asynchronous provider contracts
 - GitHub Actions for continuous integration
 
 Ollama and Qwen 3.5 4B are external local-inference requirements and are not incorporated into the
-repository. Other planned technologies, subject to their applicable evaluation and licensing
-review, include Pydantic, SQLite, openWakeWord, Silero VAD, faster-whisper, SoundDevice, Kokoro or
-Piper with the provisional Razo Brazilian Portuguese voice candidate, psutil, Docker SDK, Codex
+repository. SoundDevice is available only through the optional `voice` extra; it is not imported by
+the Core Engine and never opens a device during import. Piper and the provisional Razo voice are
+external, optional, and not incorporated or downloaded by Kosmos. Other planned technologies,
+subject to their applicable evaluation and licensing review, include Pydantic, SQLite,
+openWakeWord, Silero VAD, faster-whisper, psutil, Docker SDK, Codex
 and Claude Code integrations, PySide6, Qt Quick/QML, SearXNG,
 Trafilatura, Beautiful Soup, Playwright, and the Google Gemini API.
 
@@ -122,6 +127,18 @@ validation remain pending. Later stages cover voice, authorized system control, 
 memory, proactive intelligence, desktop, web/external integrations, multimodal intelligence, and
 cross-platform ecosystem expansion.
 
+Stage 02.1 Voice Foundation, Stage 02.2 Text-to-Speech, Stage 02.3 Speech-to-Text, Stage 02.4 Voice
+Activity Detection, Stage 02.5 Wake Word Detection, Stage 02.6 Voice Orchestration, and Stage 02.7
+Real-Time Voice Interaction are
+implemented on the Stage 02 feature branch with automated validation. Ubuntu evidence confirms
+physical capture/playback and real Piper/Razo synthesis, but Razo is not approved as the final
+voice. No trained Kosmos classifier exists. Real Faster Whisper, Silero, wake-word and integrated
+pipeline validation, offline/performance/model selection, thresholds, Windows physical testing,
+and Git integration remain pending. Stage 02.7 is automatically simulated but not physically
+validated. Stage 02.8 Phase A benchmark infrastructure and procedures are implemented and
+automatically tested; real component, physical Ubuntu, acoustic, offline, performance,
+model-selection, threshold, and product-experience validation remain pending.
+
 See the [official roadmap](docs/architecture/ROADMAP.md) for the complete staged plan and status.
 
 ## Getting started
@@ -133,6 +150,76 @@ uv python install 3.12
 uv sync --frozen --dev
 uv run python -c "import kosmos; print(kosmos.__version__)"
 ```
+
+Install the optional Voice Foundation and inspect devices without starting capture:
+
+```bash
+uv sync --frozen --dev --extra voice
+uv run --no-sync kosmos-audio --help
+uv run --no-sync kosmos-audio devices
+uv run --no-sync kosmos-audio status
+```
+
+Microphone tests additionally require explicit `KOSMOS_VOICE_ENABLED=true`; see the
+[audio validation guide](docs/development/audio-validation.md). Installation alone is not consent
+to capture audio.
+
+Inspect the disabled-by-default TTS configuration without starting a process or device:
+
+```bash
+uv run --no-sync kosmos-tts --help
+uv run --no-sync kosmos-tts status
+```
+
+Piper and Razo require independent manual installation and review. See the
+[Text-to-Speech specification](docs/architecture/text-to-speech.md); no model or external runtime is
+installed by Kosmos.
+
+Install local STT dependencies without downloading a model and inspect the disabled configuration:
+
+```bash
+uv sync --frozen --dev --extra voice --extra stt
+uv run --no-sync kosmos-stt status
+```
+
+Model acquisition is an explicit maintainer action documented in the
+[Speech-to-Text specification](docs/architecture/speech-to-text.md). Runtime recognition accepts
+only a validated local model directory and never downloads automatically.
+
+Install independent VAD dependencies without downloading a model and inspect disabled settings:
+
+```bash
+uv sync --frozen --dev --extra vad
+uv run --no-sync kosmos-vad status
+```
+
+The [Voice Activity Detection specification](docs/architecture/voice-activity-detection.md)
+documents the pinned external Silero model, checksum procedure, PCM contract, segmentation, and
+pending real validation. VAD never enables microphone capture or STT automatically.
+
+Install independent wake-word dependencies without downloading models and inspect disabled
+settings:
+
+```bash
+uv sync --frozen --dev --extra wakeword
+uv run --no-sync kosmos-wakeword status
+```
+
+The [Wake Word Detection specification](docs/architecture/wake-word-detection.md) documents the
+local ONNX pipeline, activation policy, and pending custom model and real validation. Wake-word
+detection never authorizes an operation or starts the Core automatically.
+
+Inspect real-time configuration without opening a microphone, then explicitly enable and start a
+manual endpointed session only after reviewing every local component:
+
+```bash
+uv run --no-sync kosmos-voice status
+uv run --no-sync kosmos-voice realtime --activation manual --no-playback --metrics
+```
+
+The [Real-Time Voice Interaction specification](docs/architecture/real-time-voice-interaction.md)
+documents the separate enablement gate, continuous capture, half-duplex policy, follow-up,
+interruption, and outstanding physical validation.
 
 Run the development CLI after configuring a local Ollama installation and model:
 
@@ -151,6 +238,19 @@ uv run kosmos-benchmark --suite quick --live
 ```
 
 Real Qwen validation on the target Ubuntu host remains pending.
+
+Inspect the voice benchmark without loading models or opening devices, then run the simulated
+software-path validation explicitly:
+
+```bash
+uv run --no-sync kosmos-voice-benchmark --help
+uv run --no-sync kosmos-voice-benchmark --list-scenarios
+uv run --no-sync kosmos-voice-benchmark --suite quick --simulated
+```
+
+Simulation is not physical or acoustic evidence. See the
+[voice benchmark guide](docs/development/voice-benchmark.md) and
+[physical validation checklist](docs/development/voice-validation-checklist.md).
 
 ## Development
 
