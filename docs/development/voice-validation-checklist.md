@@ -52,6 +52,30 @@ selection is unknown. The custom Kosmos classifier does not yet exist and must r
 10. Sample resource contention in separate terminals, then execute a bounded repeated-interaction
     session. Record cleanup and memory trend; do not run an indefinite stress test.
 
+## Endpoint and STT physical comparison
+
+Use one consented, held-out recording set for every comparison. Include short commands, natural
+mid-sentence pauses, continuous speech near the maximum duration, quiet speech, and controlled
+background noise. Keep the microphone, position, system gain, capture format, corpus split, and
+machine load fixed. Record exact model revisions and environment values; store private audio and
+transcripts outside Git.
+
+1. Establish the current VAD settings as the baseline. Replay the same labeled recordings and record
+   onset error, endpoint delay, endpoint reason, retained pre/post-roll, unconfirmed candidates,
+   fixed-boundary contact, residual frames, and discontinuities.
+2. Compare one VAD parameter family at a time on the calibration split: speech/end thresholds,
+   minimum speech, minimum silence, pre-roll, then post-roll. Do not promote a value that improves
+   clipping at the cost of unacceptable false speech or misses. Confirm the candidate once on the
+   untouched test split.
+3. Run Faster Whisper Base and Small over the identical endpointed PCM, using CPU INT8, Portuguese,
+   beam size 1, four threads, the same cold/warm schedule, and the same concurrent-Ollama condition.
+   Compare raw/normalized WER and CER, empty results, trailing speech timestamp gaps, latency, RTF,
+   memory, and CPU. Do not infer missing words from timestamp gaps alone; review the consented
+   reference and audio when a gap or error differs.
+4. Repeat the selected VAD/model pair through bounded capture and real-time half-duplex interaction.
+   Report results separately and retain the existing defaults until the physical evidence and
+   maintainer review justify a configuration or model change.
+
 Resource observation commands:
 
 ```bash

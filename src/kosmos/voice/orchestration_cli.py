@@ -299,6 +299,9 @@ async def _run_realtime(
             print(f"Capture session duration: {result.metrics.capture_seconds:.3f} seconds")
             print(f"Captured blocks: {result.metrics.capture_blocks}")
             print(f"Audio discontinuities: {result.metrics.discontinuity_count}")
+            print(f"Recovery frames discarded: {result.metrics.recovery_discarded_frames}")
+            print(f"Unconfirmed speech candidates: {result.metrics.insufficient_speech_count}")
+            print(f"Residual VAD frames: {result.metrics.vad_residual_frames}")
         if result.state is RealTimeSessionState.CANCELLED:
             return EXIT_INTERRUPTED
         return EXIT_OK if len(result.interactions) == arguments.count else EXIT_ERROR
@@ -336,6 +339,20 @@ def _render_result(result: object) -> None:
         print(f"Kosmos: {result.response}")
     if result.failure:
         print(f"Failure: {result.failure}")
+    metrics = result.metrics
+    if metrics.utterance_end_reason is not None:
+        print(f"VAD endpoint: {metrics.utterance_end_reason.value}")
+        print(
+            "Speech boundaries: "
+            f"pre-roll={metrics.pre_roll_frames}, speech={metrics.speech_frames}, "
+            f"post-roll={metrics.post_roll_frames} frames"
+        )
+    if metrics.speech_reached_capture_boundary:
+        print("Capture diagnostic: speech reached the fixed capture boundary")
+    if metrics.insufficient_speech_confirmation:
+        print("VAD diagnostic: speech candidate ended before minimum confirmation")
+    if metrics.stt_trailing_speech_gap_seconds is not None:
+        print(f"STT trailing speech gap: {metrics.stt_trailing_speech_gap_seconds:.3f} seconds")
     print(f"Total duration: {result.metrics.total_seconds:.3f} seconds")
 
 

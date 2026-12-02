@@ -106,6 +106,44 @@ class ImmediateSegmenter:
         return SegmentationResult()
 
 
+class LongSpeechSegmenter:
+    def __init__(self, required_windows: int) -> None:
+        self.required_windows = required_windows
+        self.audio = bytearray()
+        self.window_count = 0
+
+    def reset(self) -> None:
+        self.audio.clear()
+        self.window_count = 0
+
+    def accept(self, window: object, _activity: object) -> SegmentationResult:
+        self.audio.extend(window.audio.data)
+        self.window_count += 1
+        events = ()
+        if self.window_count == 1:
+            events = (SpeechEvent(SpeechEventType.SPEECH_STARTED, 0, 1),)
+        if self.window_count < self.required_windows:
+            return SegmentationResult(events=events)
+
+        audio = AudioChunk(bytes(self.audio), FORMAT)
+        utterance = Utterance(
+            1,
+            audio,
+            0,
+            audio.frame_count,
+            0,
+            audio.frame_count,
+            UtteranceEndReason.MAX_DURATION,
+        )
+        return SegmentationResult(events=events, utterances=(utterance,))
+
+    def finish(self) -> SegmentationResult:
+        return SegmentationResult()
+
+    def discard(self) -> SegmentationResult:
+        return SegmentationResult()
+
+
 class FakePipeline:
     def __init__(self) -> None:
         self.requests: list[VoiceInteractionRequest] = []
@@ -246,6 +284,54 @@ def test_half_duplex_gating_discards_recovery_audio_before_follow_up() -> None:
     assert result.metrics.interaction_count == 2
     assert pipeline.capture_states == [False, False]
     assert segmenter.identifier == 2
+
+
+def test_recovery_discards_only_the_configured_prefix_of_a_crossing_block() -> None:
+    capture = FakeCapture([_packet(512), _packet(768)])
+    pipeline = FakePipeline()
+    session = RealTimeVoiceSession(
+        settings=RealTimeVoiceSettings(
+            enabled=True,
+            follow_up_enabled=True,
+            post_playback_recovery_seconds=0.016,
+        ),
+        capture=capture,
+        detector=FakeDetector(),
+        segmenter=ImmediateSegmenter(),
+        pipeline=pipeline,
+        input_format=FORMAT,
+        block_size=768,
+    )
+
+    result = asyncio.run(session.run(_request(), max_interactions=2))
+
+    assert result.metrics.interaction_count == 2
+    assert result.metrics.recovery_discarded_frames == 256
+    assert pipeline.requests[1].utterance is not None
+    assert pipeline.requests[1].utterance.audio.frame_count == 512
+
+
+def test_initial_speech_timeout_stops_counting_after_speech_confirmation() -> None:
+    window_count = 34
+    capture = FakeCapture([_packet(512, index * 512) for index in range(window_count)])
+    pipeline = FakePipeline()
+    session = RealTimeVoiceSession(
+        settings=RealTimeVoiceSettings(
+            enabled=True,
+            initial_speech_timeout_seconds=1.0,
+        ),
+        capture=capture,
+        detector=FakeDetector(),
+        segmenter=LongSpeechSegmenter(window_count),
+        pipeline=pipeline,
+        input_format=FORMAT,
+        block_size=512,
+    )
+
+    result = asyncio.run(session.run(_request()))
+
+    assert result.metrics.interaction_count == 1
+    assert result.metrics.captured_frames == window_count * 512
 
 
 def test_manual_interruption_is_idempotent_while_processing() -> None:

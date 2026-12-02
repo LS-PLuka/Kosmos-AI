@@ -24,7 +24,12 @@ from kosmos.voice.orchestration.models import (
     VoiceInteractionState,
     VoiceInteractionStatus,
 )
-from kosmos.voice.stt import SpeechRecognitionRequest, SpeechRecognitionStatus, SpeechRecognizer
+from kosmos.voice.stt import (
+    SpeechRecognitionRequest,
+    SpeechRecognitionResult,
+    SpeechRecognitionStatus,
+    SpeechRecognizer,
+)
 from kosmos.voice.tts import (
     SpeechSynthesisRequest,
     SpeechSynthesisSettings,
@@ -33,7 +38,14 @@ from kosmos.voice.tts import (
 )
 from kosmos.voice.tts.output import apply_output_gain, mono_to_stereo
 from kosmos.voice.tts.text import prepare_text
-from kosmos.voice.vad import AudioFramer, SpeechSegmenter, VoiceActivityDetector
+from kosmos.voice.vad import (
+    AudioFramer,
+    SpeechEventType,
+    SpeechSegmenter,
+    Utterance,
+    UtteranceEndReason,
+    VoiceActivityDetector,
+)
 
 StateObserver = Callable[[VoiceInteractionState], None]
 
@@ -112,7 +124,7 @@ class VoiceOrchestrator:
 
     async def _run(self, request: VoiceInteractionRequest) -> VoiceInteractionResult:
         started = self._clock()
-        durations: dict[str, float] = {}
+        durations: dict[str, object] = {}
         transcript = None
         response = None
         recognition = None
@@ -143,11 +155,14 @@ class VoiceOrchestrator:
                 )
                 durations["capture_seconds"] = self._clock() - stage
                 durations["audio_seconds"] = captured.duration_seconds
+                durations["captured_frames"] = captured.frame_count
+                durations["fixed_capture_boundary_reached"] = True
                 self._raise_if_cancelled()
 
                 self._transition(VoiceInteractionState.DETECTING_SPEECH)
                 stage = self._clock()
                 utterances = []
+                events = []
                 framer = AudioFramer()
                 self._detector.reset()
                 self._segmenter.reset()
@@ -155,19 +170,36 @@ class VoiceOrchestrator:
                     windows = (*framer.push(captured), *framer.finish())
                     for window in windows:
                         result = self._segmenter.accept(window, self._detector.evaluate(window))
+                        events.extend(result.events)
                         utterances.extend(result.utterances)
-                    utterances.extend(self._segmenter.finish().utterances)
+                    final = self._segmenter.finish()
+                    events.extend(final.events)
+                    utterances.extend(final.utterances)
                 except Exception:
                     self._segmenter.discard()
                     raise
                 durations["vad_seconds"] = self._clock() - stage
+                durations["vad_utterance_count"] = len(utterances)
+                discarded = tuple(
+                    event for event in events if event.type is SpeechEventType.UTTERANCE_DISCARDED
+                )
+                durations["vad_discarded_count"] = len(discarded)
                 self._raise_if_cancelled()
                 if not utterances:
+                    durations["insufficient_speech_confirmation"] = any(
+                        event.utterance_id is None for event in discarded
+                    )
                     return self._result(VoiceInteractionStatus.NO_SPEECH, started, durations)
                 utterance = utterances[0]
             else:
                 utterance = request.utterance
                 durations["audio_seconds"] = utterance.duration_seconds
+
+            _record_utterance_metrics(
+                durations,
+                utterance,
+                fixed_capture_boundary=request.utterance is None,
+            )
 
             self._transition(VoiceInteractionState.TRANSCRIBING)
             stage = self._clock()
@@ -175,6 +207,7 @@ class VoiceOrchestrator:
                 SpeechRecognitionRequest(utterance.audio)
             )
             durations["recognition_seconds"] = self._clock() - stage
+            _record_stt_metrics(durations, utterance, recognition)
             self._raise_if_cancelled()
             if recognition.status is not SpeechRecognitionStatus.TRANSCRIBED:
                 return self._result(
@@ -360,7 +393,7 @@ class VoiceOrchestrator:
         self,
         status: VoiceInteractionStatus,
         started: float,
-        durations: dict[str, float],
+        durations: dict[str, object],
         **values: object,
     ) -> VoiceInteractionResult:
         state = (
@@ -373,3 +406,36 @@ class VoiceOrchestrator:
         self._transition(state)
         metrics = VoiceInteractionMetrics(self._clock() - started, **durations)
         return VoiceInteractionResult(status=status, state=state, metrics=metrics, **values)
+
+
+def _record_utterance_metrics(
+    metrics: dict[str, object],
+    utterance: Utterance,
+    *,
+    fixed_capture_boundary: bool,
+) -> None:
+    metrics["utterance_frames"] = utterance.audio.frame_count
+    metrics["speech_frames"] = utterance.speech_end_frame - utterance.speech_start_frame
+    metrics["pre_roll_frames"] = utterance.speech_start_frame - utterance.start_frame
+    metrics["post_roll_frames"] = utterance.end_frame - utterance.speech_end_frame
+    metrics["utterance_end_reason"] = utterance.end_reason
+    metrics["speech_reached_capture_boundary"] = (
+        fixed_capture_boundary
+        and utterance.end_reason is UtteranceEndReason.STREAM_ENDED
+        and utterance.speech_end_frame == utterance.end_frame
+    )
+
+
+def _record_stt_metrics(
+    metrics: dict[str, object],
+    utterance: Utterance,
+    recognition: SpeechRecognitionResult,
+) -> None:
+    segments = recognition.segments
+    metrics["stt_segment_count"] = len(segments)
+    last_segment_end = segments[-1].end_seconds if segments else None
+    metrics["stt_last_segment_end_seconds"] = last_segment_end
+    speech_end_seconds = (utterance.speech_end_frame - utterance.start_frame) / 16_000
+    speech_start_seconds = (utterance.speech_start_frame - utterance.start_frame) / 16_000
+    compared_end = last_segment_end if last_segment_end is not None else speech_start_seconds
+    metrics["stt_trailing_speech_gap_seconds"] = max(0.0, speech_end_seconds - compared_end)

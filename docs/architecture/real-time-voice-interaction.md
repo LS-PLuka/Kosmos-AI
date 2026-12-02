@@ -179,8 +179,12 @@ Ctrl+C; programmatic callers can use `interrupt()`.
 ## Metrics, privacy, and limits
 
 Observed metrics include stream-open duration, captured frames and blocks, residual-buffer
-high-water mark, discontinuity count, and completed interaction count. Existing results retain
-actual VAD, STT, Core, TTS, playback, and total durations. Kosmos does not call playback start
+high-water mark, exact recovery-discarded frames, residual VAD frames, discontinuity count,
+unconfirmed speech candidates, and completed interaction count. Per-interaction diagnostics record
+the VAD endpoint reason, speech/pre-roll/post-roll frames, fixed-boundary contact, STT segment count,
+and the timestamp gap between the last STT segment and the detected speech end. A gap is a comparison
+signal, not proof that Faster Whisper omitted words. Existing results retain actual VAD, STT, Core,
+TTS, playback, and total durations. Kosmos does not call playback start
 "first audible sound" and does not fabricate unsupported first-token or first-audio metrics.
 
 All processing remains local and optional. No cloud service, paid API, automatic download,
