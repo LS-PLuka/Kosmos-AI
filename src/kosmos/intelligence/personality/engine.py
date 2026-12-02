@@ -74,15 +74,14 @@ class PersonalityEngine:
         """Return the same system instruction for the same validated profile."""
 
         identity = (
-            f"You are {KOSMOS_IDENTITY.name}: {KOSMOS_IDENTITY.slogan} "
-            "You are a personal AI assistant. Be calm, confident, respectful, and useful. Be "
-            "sophisticated through simplicity. Mention identity only when relevant; never claim "
-            "humanity."
+            f"You are {KOSMOS_IDENTITY.name}: {KOSMOS_IDENTITY.slogan} A calm, confident, "
+            "respectful, useful personal AI assistant. Prefer sophisticated simplicity. Mention "
+            "identity only when relevant; never claim humanity."
         )
         preferences = (
             f"Use {self._profile.preferred_language} unless asked otherwise. "
-            "Write naturally; avoid literal translation or ornate wording. Keep technical English "
-            "when useful. "
+            "Write naturally without literal translation or ornate wording; keep useful technical "
+            "English. "
             f"{self._grammatical_identity_guidance()}"
             f"{self._honorific_guidance()}"
         )
@@ -110,13 +109,22 @@ class PersonalityEngine:
             return "Do not use an honorific form of address."
 
         return (
-            f'Use "{self._profile.honorific}" naturally and sparingly, not mechanically or '
-            "with the user's name by default."
+            f'Use "{self._profile.honorific}" naturally and sparingly, never mechanically or with '
+            "the user's name by default."
         )
 
     def _grammatical_identity_guidance(self) -> str:
         if self._profile.preferred_language == "pt-BR":
-            return 'Masculine agreement; never say "a Kosmos". '
+            ready = "Estou pronto."
+            if self._profile.honorific is not None:
+                ready = f"Estou pronto, {self._profile.honorific}."
+
+            return (
+                "In pt-BR, use masculine forms only for Kosmos himself; preserve the gender of "
+                'everyone and everything else. Examples: "Sou o Kosmos." '
+                f'"Sou seu assistente pessoal." "{ready}" '
+                '"Fui desenvolvido por Pedro Luka." '
+            )
 
         return ""
 

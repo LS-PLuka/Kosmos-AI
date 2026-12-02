@@ -111,18 +111,16 @@ The builder emits six stable sections:
 Equal profiles produce equal strings. The builder uses no random values, timestamps, provider
 state, external templates, or caller-provided instruction fragments.
 
-The previous default instruction contained **1,990 characters**. The unchanged R1 personality
-component contains **1,982 characters**, a reduction of 8 characters (about 0.40%). The largest
-behavioral changes
-are selective proactivity, concise-by-default detail, natural language, rare low-risk dry irony,
-contextual handling of shared information, and explicit prohibition of unsupported operational
-claims. These changes reuse the existing budget instead of increasing it.
+Before Stage 02.8.C.1, the default personality component contained **1,985 characters**. The
+refined component contains **2,127 characters**, a net increase of 142 characters (about 7.15%).
+It adds four short positive pt-BR examples and scopes masculine grammar to Kosmos self-reference
+while preserving the gender of other entities and the grammar of other languages. Existing
+guidance was compacted without weakening the approved trait behavior.
 
-The R2 institutional component contains **611 characters**. The newline-composed system instruction
-contains **2,594 characters**, 612 more than R1 alone, and leaves **3,406 characters** of the
-former 6,000-character budget or **5,406 characters** of the R3 8,000-character `ContextPolicy`
-budget for the current message and eligible history. Character
-counts are deterministic engineering measures, not exact token counts.
+The institutional component remains **611 characters**. The newline-composed system instruction
+increased from **2,597** to **2,739 characters** and leaves **5,261 characters** of the 8,000-character
+`ContextPolicy` budget for the current message and eligible history. Character counts are
+deterministic engineering measures, not exact token counts.
 
 ## Conversation integration
 
@@ -146,6 +144,10 @@ stored separately from confirmed history, survives `clear_session()`, and remain
 sessions. Building it performs no inference, so a user turn still produces only the inference calls
 defined by the existing conversation and orchestration flows.
 
+Voice orchestration sends recognized text through the same `CoreOrchestrator` session and therefore
+receives this identical system instruction. The voice and real-time layers add no competing
+personality prompt; follow-up voice interactions reuse the same Core session.
+
 ## Security and operational honesty
 
 Only validated structured configuration enters the system instruction. Conversation messages,
@@ -162,10 +164,13 @@ validation and authorization remain unchanged.
 ## Testing and limitations
 
 Tests cover defaults, immutability, validation, deterministic construction, qualitative range
-distinction, proportionality, natural language, custom languages and honorifics, disabled
-honorifics, humor, sarcasm zero behavior, selective proactivity, permanent principles, contextual
-information versus authorization, operational honesty, prompt budget, complete inference,
-streaming, session isolation, and persistence across `clear_session()`.
+distinction, proportionality, natural language, masculine self-reference, gender scope, custom
+languages and honorifics, disabled honorifics, humor, sarcasm zero behavior, selective proactivity,
+permanent principles, contextual information versus authorization, operational honesty, prompt
+budget, complete inference, streaming, session isolation, and persistence across `clear_session()`.
+The versioned Core benchmark adds manual-review scenarios for masculine self-reference, creator
+attribution, preservation of a feminine entity, and identity in a requested non-Portuguese
+language.
 
 Fake providers validate request composition, not generated personality. R1 performs no real
 inference and changes no generation limit, `num_ctx`, model, provider, conversation policy, effort

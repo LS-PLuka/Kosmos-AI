@@ -87,6 +87,11 @@ textual evaluation contract. Required facts and numeric results in directly nega
 clauses no longer pass, and numeric result communication now requires concise output or nearby
 result context. Results from `1.2` must not be presented as directly equivalent to `1.0` or `1.1`.
 
+Catalog `1.3` adds manual-review personality scenarios for masculine pt-BR self-reference, creator
+attribution, preservation of a feminine entity, and identity in requested English. The
+self-reference scenario is included in the quick suite, which now contains eight scenarios.
+Personality results from `1.3` are not directly equivalent to earlier catalog versions.
+
 Conversation factual checks use documented, scenario-specific text heuristics. They are useful
 signals, not semantic proof. Naturalness, elegance, humor, sophistication, disagreement quality,
 and open-ended explanations always require human review. `MANUAL_REVIEW` is excluded from the
@@ -151,9 +156,9 @@ or personal production data to scenarios. Markdown and terminal summaries do not
 responses, arguments, or result payloads.
 
 R6 adds the optional `inference_metric_indices` array to orchestration metrics in newly exported
-schema-version-1 JSON. Existing structured evidence fields remain unchanged, catalog `1.2` records
-the stricter evaluator contract, and prior reports remain readable. Consumers must tolerate
-additive fields in the versioned object.
+schema-version-1 JSON. Existing structured evidence fields remain unchanged, catalog `1.3` records
+the expanded personality coverage after the stricter `1.2` evaluator contract, and prior reports
+remain readable. Consumers must tolerate additive fields in the versioned object.
 
 ## Limitations
 

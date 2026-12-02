@@ -103,9 +103,9 @@ def test_complete_system_instruction_preserves_the_conversation_budget() -> None
     knowledge = KOSMOS_INSTITUTIONAL_KNOWLEDGE.build_instruction()
     complete = "\n".join((personality, knowledge))
 
-    assert len(personality) <= 2000
-    assert len(complete) <= 2600
-    assert 6000 - len(complete) >= 3400
+    assert len(personality) <= 2150
+    assert len(complete) <= 2800
+    assert 8000 - len(complete) >= 5200
 
 
 @pytest.mark.parametrize("forbidden", ["Ollama", "Qwen", "qwen3.5", "GPU", "api_key"])

@@ -811,6 +811,17 @@ def test_institutional_instruction_survives_clear_without_personal_user_memory()
     assert all("André" not in message.content for message in second_request.messages)
 
 
+def test_core_session_contains_masculine_identity_examples() -> None:
+    orchestrator = CoreOrchestrator(ScriptedProvider())
+
+    instruction = orchestrator.create_session().system_instruction
+
+    assert '"Sou o Kosmos."' in instruction
+    assert '"Sou seu assistente pessoal."' in instruction
+    assert '"Estou pronto, senhor."' in instruction
+    assert '"Fui desenvolvido por Pedro Luka."' in instruction
+
+
 @pytest.mark.parametrize(
     "effort",
     [EffortLevel.INSTANT, EffortLevel.LOW, EffortLevel.MEDIUM, EffortLevel.HIGH],

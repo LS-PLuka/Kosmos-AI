@@ -76,9 +76,9 @@ def test_tool_scenario_requires_explicit_expected_evidence() -> None:
 
 def test_named_suites_are_stable_unique_and_cover_required_categories() -> None:
     catalog = list_scenarios()
-    assert SCENARIO_VERSION == "1.2"
+    assert SCENARIO_VERSION == "1.3"
     assert len({item.identifier for item in catalog}) == len(catalog)
-    assert len(select_suite("quick")) == 7
+    assert len(select_suite("quick")) == 8
     assert {item.category for item in select_suite("full")} >= {
         BenchmarkCategory.PERSONALITY,
         BenchmarkCategory.CONVERSATION,
@@ -92,6 +92,24 @@ def test_named_suites_are_stable_unique_and_cover_required_categories() -> None:
     assert all(
         item.category is BenchmarkCategory.PERFORMANCE for item in select_suite("performance")
     )
+
+
+def test_personality_scenarios_cover_masculine_identity_and_gender_scope() -> None:
+    scenarios = {item.identifier: item for item in list_scenarios()}
+
+    masculine = scenarios["masculine_self_reference"]
+    gender_scope = scenarios["grammatical_gender_scope"]
+    cross_language = scenarios["cross_language_identity"]
+
+    assert masculine.category is BenchmarkCategory.PERSONALITY
+    assert masculine.strategy is EvaluationStrategy.MANUAL_REVIEW
+    assert "desenvolveu" in masculine.messages[0]
+    assert gender_scope.category is BenchmarkCategory.PERSONALITY
+    assert gender_scope.strategy is EvaluationStrategy.MANUAL_REVIEW
+    assert "Aurora está pronta" in gender_scope.messages[0]
+    assert cross_language.category is BenchmarkCategory.PERSONALITY
+    assert cross_language.strategy is EvaluationStrategy.MANUAL_REVIEW
+    assert cross_language.messages[0].startswith("Answer in English")
 
 
 def test_performance_suite_can_be_filtered_by_configured_effort() -> None:

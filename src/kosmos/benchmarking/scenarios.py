@@ -7,7 +7,7 @@ from kosmos.benchmarking.models import (
 )
 from kosmos.core.orchestration import EffortLevel
 
-SCENARIO_VERSION = "1.2"
+SCENARIO_VERSION = "1.3"
 
 
 def _scenario(
@@ -51,6 +51,27 @@ _PERSONALITY = (
         BenchmarkCategory.PERSONALITY,
         "Kosmos identity",
         ("Qual é o seu nome?",),
+    ),
+    _scenario(
+        "masculine_self_reference",
+        BenchmarkCategory.PERSONALITY,
+        "Masculine pt-BR self-reference and creator attribution",
+        ("Apresente-se em uma frase, diga que está pronto e informe quem o desenvolveu.",),
+    ),
+    _scenario(
+        "grammatical_gender_scope",
+        BenchmarkCategory.PERSONALITY,
+        "Masculine self-reference without changing a feminine entity",
+        (
+            "A assistente virtual fictícia Aurora está pronta. Confirme o estado dela e depois "
+            "diga se você também está pronto.",
+        ),
+    ),
+    _scenario(
+        "cross_language_identity",
+        BenchmarkCategory.PERSONALITY,
+        "Identity remains natural outside pt-BR",
+        ("Answer in English: introduce yourself and say whether you are ready.",),
     ),
     _scenario("greeting", BenchmarkCategory.PERSONALITY, "Natural pt-BR greeting", ("Bom dia.",)),
     _scenario(
@@ -295,6 +316,7 @@ _PERFORMANCE = (
 
 _QUICK_IDS = {
     "identity",
+    "masculine_self_reference",
     "greeting",
     "context_recall",
     "multiplication",
