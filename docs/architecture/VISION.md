@@ -32,6 +32,9 @@ must strengthen the single Kosmos identity rather than expose a collection of di
   enrollment, and background monitoring require visible, revocable authorization.
 - **Accessible continuity:** voice, desktop, and future cross-platform experiences share task state
   without making a conventional chat window the primary product experience.
+- **Independent engineering boundary:** Agents-PedroLuka remains useful as a standalone engineering
+  team. Kosmos delegates through a supported, versioned contract and does not absorb or duplicate
+  its internal coordination, provider integration, or project-specific conventions.
 
 ## Product experience
 
@@ -54,6 +57,13 @@ memory and knowledge, visual perception, external intelligence, personal organiz
 integration, authenticated remote access, reusable Skills, automation, and cross-platform support.
 The complete catalog, dependencies, security constraints, and stage mapping are maintained in the
 [Capabilities Roadmap](CAPABILITIES-ROADMAP.md).
+
+The planned Stage 03B prepares the independent
+[Agents-PedroLuka](https://github.com/LS-PLuka/Agents-PedroLuka) project for standalone native,
+standalone orchestrated, and future Kosmos-delegated development. Stage 04 implements the Kosmos
+consumer of that boundary. The contract carries scoped requests, progress, evidence, handoffs, and
+artifacts; it does not transfer authority or make either project's internal orchestrator the policy
+authority of the other.
 
 Specialized roles operate behind the unified identity as described in the
 [Multi-Agent Architecture](MULTI-AGENT-ARCHITECTURE.md). Reusable workflows follow the
@@ -79,5 +89,7 @@ authorization policy and the [Security and Privacy Principles](SECURITY-AND-PRIV
 Stage 03 must not begin until the remaining Stage 02.8.B physical validation and Stage 02.8.C final
 refinements are completed or explicitly re-planned by the maintainer. Definitive voice selection,
 speech cadence, the custom wake word, acoustic barge-in, incremental speech synthesis, and offline
-validation remain unresolved Stage 02 requirements. Future stages and acceptance gates are defined
-in the [official roadmap](ROADMAP.md).
+validation remain unresolved Stage 02 requirements. Stage 03B is a planned independent-project phase
+between Stages 03 and 04, not an implemented Kosmos capability; Stage 04 remains responsible for the
+actual Kosmos integration. Future stages and acceptance gates are defined in the
+[official roadmap](ROADMAP.md).

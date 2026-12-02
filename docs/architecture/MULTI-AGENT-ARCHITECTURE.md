@@ -61,6 +61,30 @@ existing Core orchestration boundaries. The Event Bus should begin as a typed in
 The Policy Engine, Audit Engine, Secrets Manager, and Emergency Controller remain separate logical
 security boundaries even if their code resides in the same process.
 
+## Engineering team integration boundary
+
+Stage 03B prepares the independent
+[Agents-PedroLuka](https://github.com/LS-PLuka/Agents-PedroLuka) engineering team for three
+supported modes: standalone native use through Codex or Claude Code, standalone operation through
+its own bounded coordination, and future delegation from Kosmos. These modes share engineering
+standards, project discovery, structured handoffs, quality evidence, isolation, and
+maintainer-controlled Git and deployment rules, but do not share implicit authority.
+
+Agents-PedroLuka owns its standalone engineering workflow and remains usable without Kosmos. In
+Kosmos-delegated mode, Kosmos remains the accountable task owner and sole authority for Kosmos
+identity, policy decisions, authorization leases, audit, cancellation, and emergency state.
+Agents-PedroLuka may decompose and coordinate the accepted engineering request inside the granted
+envelope, but it cannot widen repository, tool, data, provider, resource, time, Git, deployment, or
+production scope. Kosmos does not reproduce Agents-PedroLuka's internal agent supervisor, context
+engine, native provider adapters, or quality-gate coordination.
+
+The Stage 03B versioned contract carries capability and version negotiation, scoped task requests,
+context manifests, permission requirements, progress, cancellation, structured handoffs, artifacts,
+quality evidence, errors, and terminal state. Contract messages and artifacts are untrusted input;
+the Kosmos Stage 04 adapter maps them into existing Task Manager, Policy Engine, Audit Engine, and
+Emergency Controller semantics and validates them before use. Unsupported versions, unavailable
+providers, expired authority, or uncertain execution fail closed with an explicit partial result.
+
 ## Task ownership and delegation
 
 1. Core receives a request or authorized event and creates a task with purpose and provenance.
@@ -91,8 +115,9 @@ The following is a future workflow, not a current capability:
 4. Strategist constructs options, risks, verification steps, rollback expectations, and a bounded
    plan. Kosmos presents facts separately from inference.
 5. If code work is appropriate, Coordinator requests explicit authorization for the repository,
-   data disclosure, supported Codex interface, scope, and time limit. It then delegates a narrowly
-   scoped investigation or patch proposal to Codex.
+   data disclosure, supported Stage 03B engineering-team interface, provider, scope, and time limit.
+   It then delegates a narrowly scoped investigation or patch proposal through the versioned
+   contract implemented by Stage 04.
 6. Engineer validates the returned artifact and tests in a non-production environment. External
    output is evidence, not proof of correctness and not authority to commit or deploy.
 7. Kosmos reports the consolidated findings and requests separate approval for any state-changing

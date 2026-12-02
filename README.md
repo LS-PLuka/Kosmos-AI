@@ -126,8 +126,9 @@ Tool Registry are integrated, with real personality and Qwen validation pending.
 Orchestration & Effort Levels is integrated and automatically tested. Stage 01.7 adds the
 development CLI. Stage 01.8 benchmark infrastructure is implemented. Refinements R1–R6 are
 integrated and automatically validated, while real model validation remains pending. Later stages
-cover authorized system control, developer agents, memory, proactive intelligence, desktop,
-web/external integrations, multimodal intelligence, Skills, and cross-platform expansion.
+cover authorized system control; the planned independent Agents-PedroLuka engineering-team
+foundation and its later Kosmos integration; memory; proactive intelligence; desktop; web/external
+integrations; multimodal intelligence; Skills; and cross-platform expansion.
 
 Stage 02.1 Voice Foundation, Stage 02.2 Text-to-Speech, Stage 02.3 Speech-to-Text, Stage 02.4 Voice
 Activity Detection, Stage 02.5 Wake Word Detection, Stage 02.6 Voice Orchestration, and Stage 02.7

@@ -25,6 +25,12 @@ performance, model and threshold selection, definitive voice selection, speech c
 wake word, acoustic barge-in, incremental speech synthesis, licensing promotion, and final product
 approval. Do not describe these requirements as validated or approved.
 
+Stage 03B — Engineering Team Foundation & Integration Readiness is approved as a planned phase for
+the independent Agents-PedroLuka project. It sits between Stages 03 and 04 without renumbering the
+roadmap. Stage 03B does not implement the Kosmos integration: Stage 04 will consume its supported,
+versioned boundary. Do not describe Stage 03B deliverables or Agents-PedroLuka integration as
+implemented, validated, distributed, or released until the corresponding evidence is integrated.
+
 ## Engineering principles
 
 - Prefer simple, cohesive, testable code and incremental delivery.
