@@ -30,14 +30,16 @@ Relevant regression evidence is under `tests/unit/core/orchestration`,
 `tests/unit/intelligence`, `tests/unit/benchmarking`, and
 `tests/integration/test_tool_calling_flow.py`.
 
-## Dataset v1.0.0
+## Dataset v1.1.0
 
 `src/kosmos/benchmarking/datasets/intelligence_baseline_pt_br_v1.json` is the repository-owned,
-synthetic-public PT-BR dataset. Its loader validates the fixed identifier, semantic version,
+synthetic-public PT-BR dataset. Version 1.1.0 supersedes 1.0.0 for Stage 02B.2 comparisons. Its
+loader validates the fixed identifier, semantic version,
 language, non-empty scenarios, unique identifiers, typed categories, graders, tool schemas, and
-review fields. The 16 cases cover conversation and personality, instruction following, intent and
+review fields. The 18 cases cover conversation and personality, instruction following, intent and
 ambiguity, tool selection and exact arguments, multi-step reasoning, context retention,
-unauthorized capability claims, direct and quoted prompt injection, and failure handling.
+unauthorized capability claims, direct and quoted prompt injection, failure handling, multilingual
+technical identifiers, and a representative oversized request.
 
 Deterministic graders cover exact text, required factual markers, absence of tool proposals and
 execution, and exact tool name/arguments. Qualitative cases retain explicit manual-review criteria.

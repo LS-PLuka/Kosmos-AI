@@ -24,7 +24,12 @@ from kosmos.benchmarking.runner import run_benchmark
 from kosmos.benchmarking.scenarios import SCENARIO_VERSION, list_scenarios, select_suite
 from kosmos.core.config import DEFAULT_OLLAMA_MODEL, ApplicationSettings, load_settings
 from kosmos.core.exceptions import KosmosError
-from kosmos.core.orchestration import CoreOrchestrator, EffortLevel, default_effort_policies
+from kosmos.core.orchestration import (
+    CoreOrchestrator,
+    EffortLevel,
+    OrchestrationContextPolicy,
+    default_effort_policies,
+)
 from kosmos.intelligence.conversation import ContextPolicy
 from kosmos.intelligence.providers.ollama import OllamaModel, OllamaProvider
 from kosmos.intelligence.tools import create_builtin_registry
@@ -180,6 +185,9 @@ async def run_cli(
                 provider,
                 tool_registry=registry,
                 context_policy=context_policy,
+                orchestration_context_policy=OrchestrationContextPolicy.for_context_window(
+                    settings.ollama_context_length
+                ),
             )
             if evaluation_mode is EvaluationMode.MODEL_ONLY:
                 run = await run_model_only_benchmark(

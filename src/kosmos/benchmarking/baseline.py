@@ -12,7 +12,7 @@ from kosmos.benchmarking.models import (
 from kosmos.core.orchestration import EffortLevel
 
 BASELINE_DATASET_ID = "intelligence_baseline_pt_br"
-BASELINE_DATASET_VERSION = "1.0.0"
+BASELINE_DATASET_VERSION = "1.1.0"
 _DATASET_PATH = Path(__file__).with_name("datasets") / "intelligence_baseline_pt_br_v1.json"
 
 

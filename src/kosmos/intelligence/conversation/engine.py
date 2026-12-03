@@ -10,6 +10,7 @@ from kosmos.core.exceptions import (
     SessionBusyError,
     SessionNotFoundError,
 )
+from kosmos.intelligence.context import ContextProfile
 from kosmos.intelligence.conversation.context import ContextPolicy
 from kosmos.intelligence.conversation.models import ContextSelectionMetrics, ConversationSession
 from kosmos.intelligence.models import (
@@ -28,6 +29,7 @@ class _ManagedSession:
     system_instruction: str | None
     messages: list[Message] = field(default_factory=list)
     is_busy: bool = False
+    context_profile: ContextProfile = ContextProfile.CONVERSATIONAL
 
     def snapshot(self) -> ConversationSession:
         return ConversationSession(
@@ -35,6 +37,7 @@ class _ManagedSession:
             system_instruction=self.system_instruction,
             messages=tuple(self.messages),
             is_busy=self.is_busy,
+            context_profile=self.context_profile,
         )
 
 
@@ -156,16 +159,24 @@ class ConversationEngine:
         self._context_policy = context_policy or ContextPolicy()
         self._sessions: dict[UUID, _ManagedSession] = {}
 
-    def create_session(self, *, system_instruction: str | None = None) -> ConversationSession:
+    def create_session(
+        self,
+        *,
+        system_instruction: str | None = None,
+        context_profile: ContextProfile = ContextProfile.CONVERSATIONAL,
+    ) -> ConversationSession:
         """Create and manage a new isolated session."""
 
         if system_instruction is not None:
             Message(MessageRole.SYSTEM, system_instruction)
+        if not isinstance(context_profile, ContextProfile):
+            raise TypeError("context_profile must be a ContextProfile")
 
         session_id = uuid4()
         session = _ManagedSession(
             session_id=session_id,
             system_instruction=system_instruction,
+            context_profile=context_profile,
         )
         self._sessions[session_id] = session
 
@@ -253,6 +264,7 @@ class ConversationEngine:
                 system_instruction=session.system_instruction,
                 history=session.messages,
                 current_message=user_message,
+                profile=session.context_profile,
             )
             if selection_observer is not None:
                 selection_observer(selection.metrics)
@@ -329,6 +341,7 @@ class ConversationEngine:
                 system_instruction=session.system_instruction,
                 history=session.messages,
                 current_message=user_message,
+                profile=session.context_profile,
             )
             request = InferenceRequest(
                 model=model,

@@ -3,7 +3,7 @@
 import asyncio
 import time
 from collections.abc import AsyncIterator, Iterable, Mapping
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import cast
 from uuid import UUID
 
@@ -31,6 +31,7 @@ from kosmos.core.orchestration.models import (
     OrchestrationResult,
     OrchestrationStatus,
 )
+from kosmos.intelligence.context import ContextProfile
 from kosmos.intelligence.conversation import (
     ContextPolicy,
     ContextSelectionMetrics,
@@ -156,13 +157,30 @@ class CoreOrchestrator:
 
         resolve_effort_policy(default_effort, self._policies)
 
-    def create_session(self) -> ConversationSession:
+    def create_session(
+        self,
+        *,
+        profile: ContextProfile = ContextProfile.CONVERSATIONAL,
+        task_instruction: str | None = None,
+    ) -> ConversationSession:
         """Create a session with deterministic behavioral and institutional instructions."""
 
-        personality = self._personality.build_system_instruction()
-        knowledge = KOSMOS_INSTITUTIONAL_KNOWLEDGE.build_instruction()
-        instruction = "\n".join((personality, knowledge))
-        return self._conversation.create_session(system_instruction=instruction)
+        if not isinstance(profile, ContextProfile):
+            raise TypeError("profile must be a ContextProfile")
+        if profile is ContextProfile.SPECIALIZED_INTERNAL:
+            if not isinstance(task_instruction, str) or not task_instruction.strip():
+                raise ValueError("specialized internal sessions require a task instruction")
+            instruction = task_instruction.strip()
+        else:
+            if task_instruction is not None:
+                raise ValueError("task_instruction is only valid for specialized internal sessions")
+            personality = self._personality.build_system_instruction()
+            knowledge = KOSMOS_INSTITUTIONAL_KNOWLEDGE.build_instruction()
+            instruction = "\n".join((personality, knowledge))
+        return self._conversation.create_session(
+            system_instruction=instruction,
+            context_profile=profile,
+        )
 
     def get_session(self, session_id: UUID) -> ConversationSession:
         """Return a read-only snapshot from the conversation source of truth."""
@@ -208,6 +226,7 @@ class CoreOrchestrator:
 
         started_at = time.monotonic()
         state = _MetricsState()
+        profile = self._conversation.get_session(session_id).context_profile
 
         def record_context_selection(metrics: ContextSelectionMetrics) -> None:
             state.conversation_context = metrics
@@ -216,7 +235,7 @@ class CoreOrchestrator:
             messages = self._apply_operational_guidance(messages, guidance)
 
             if not tools:
-                return await self._generate_text(messages, model, policy, state)
+                return await self._generate_text(messages, model, policy, state, profile)
 
             return await self._generate_with_tools(
                 messages,
@@ -225,6 +244,7 @@ class CoreOrchestrator:
                 tools,
                 execution_authorization,
                 state,
+                profile,
             )
 
         try:
@@ -363,10 +383,11 @@ class CoreOrchestrator:
             raise ValueError("streaming cannot be combined with structured tool calling")
 
         request_metrics: list[ContextRequestMetrics] = []
+        profile = self._conversation.get_session(session_id).context_profile
 
         def fit_messages(messages: tuple[Message, ...]) -> tuple[Message, ...]:
             guided = self._apply_operational_guidance(messages, guidance)
-            fitted, metrics = self._context.fit_text_messages(guided)
+            fitted, metrics = self._context.fit_text_messages(guided, profile)
             request_metrics.append(metrics)
             return fitted
 
@@ -386,8 +407,9 @@ class CoreOrchestrator:
         model: str,
         policy: EffortPolicy,
         state: _MetricsState,
+        profile: ContextProfile,
     ) -> str:
-        selected, context_metrics = self._context.fit_text_messages(messages)
+        selected, context_metrics = self._context.fit_text_messages(messages, profile)
         state.context_requests.append(context_metrics)
         request = InferenceRequest(model, selected, policy.thinking)
         state.inferences_started += 1
@@ -408,6 +430,7 @@ class CoreOrchestrator:
         tools: tuple[ToolDefinition, ...],
         authorization: ToolAuthorization,
         state: _MetricsState,
+        profile: ContextProfile,
     ) -> str:
         operational = tuple(
             ToolMessage(ToolMessageRole(message.role.value), message.content)
@@ -424,6 +447,7 @@ class CoreOrchestrator:
                     operational,
                     tools,
                     active_user_index,
+                    profile,
                 )
             )
             state.context_requests.append(context_metrics)
@@ -467,6 +491,7 @@ class CoreOrchestrator:
                     operational,
                     tools,
                     active_user_index,
+                    profile,
                 )
                 result = await executor.execute(call, authorization)
                 state.tool_results.append(result)
@@ -545,6 +570,11 @@ class CoreOrchestrator:
         if metrics is not None:
             state.inference_metrics.append(metrics)
             state.inference_metric_indices.append(state.inferences_completed)
+            if metrics.prompt_eval_count is not None and state.context_requests:
+                state.context_requests[-1] = replace(
+                    state.context_requests[-1],
+                    provider_reported_input_tokens=metrics.prompt_eval_count,
+                )
 
     @staticmethod
     def _record_tool_result(result: ToolResult, state: _MetricsState) -> None:

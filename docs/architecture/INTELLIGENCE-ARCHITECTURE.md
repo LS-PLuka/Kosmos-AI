@@ -20,9 +20,10 @@ branch. Live runtime, behavioral, performance, hardware, and offline validation 
 External agents and web intelligence still require separate roadmap stages.
 
 Stage 02B is the approved next intelligence phase. Stage 02B.1 implements the audit and paired
-evaluation foundation without changing production inference behavior; live Qwen and target-host
-baseline evidence remain pending. Later sub-stages evolve the existing Core Orchestrator and do
-not make persistent memory, RAG, specialized agents, system control, or MCP integrations available.
+evaluation foundation. Stage 02B.2 implements the provider-independent context foundation in the
+existing Conversation Engine and Core Orchestrator; live Qwen and target-host evidence remain
+pending. Later sub-stages do not make persistent memory, RAG, specialized agents, system control,
+or MCP integrations available.
 Current evidence is summarized in [Implementation Status](IMPLEMENTATION-STATUS.md).
 
 Stages 02.1–02.7 and Stage 02.8.A are integrated with automated validation. The initial
@@ -160,10 +161,11 @@ window is Ollama's token limit and is neither a character count nor storage.
 
 The default conversation selection budget is 8,000 content characters and ten previous complete
 turns. The integrated orchestration policy retains its 10,000-character serialized input budget
-after response reserve and additionally accounts for protocol framing, tool schemas, calls, and
-results. Both policies preserve the system instruction, current message, complete ordered turns,
-and active structured tool data. Removing a turn from selected context never removes it from
-confirmed session history.
+after a 2,000-character reserve and adds a conservative 3,072-estimated-token input budget after a
+1,024-token response reserve. It accounts for protocol framing, tool schemas, calls, and results.
+Both policies preserve the system instruction, current message, complete ordered turns, and active
+structured tool data. Removing a turn from selected context never removes it from confirmed
+session history.
 
 Long answers consume later context and can cause an entire recent turn plus older turns to be
 omitted. Shorter proportional R1 responses improve available capacity but R3 imposes no response
@@ -172,9 +174,10 @@ embedding, RAG, or promise that omitted information remains available to the mod
 context metrics expose counts and sizes without exposing content. See
 [Conversation Engine](conversation-engine.md) and [Core Orchestration](core-orchestration.md).
 
-Stage 02B extends this boundary with dynamic, task-specific construction, trust labeling, response
-reservation, measured token accounting where supported, and specialized internal prompts. Exact
-allocations remain an evaluation result, not an architectural constant. See
+Stage 02B.2 labels categories, priorities, and trust; separates a conversational profile from a
+narrow specialized-internal profile; and exposes content-free composition metrics. Preventive
+counts are explicitly inexact estimates. Provider-reported actual prompt tokens remain separate
+post-inference evidence. Exact allocations remain an evaluation result, not a behavioral claim. See
 [Context Engineering](CONTEXT-ENGINEERING.md).
 
 ## Structured inference and intent routing

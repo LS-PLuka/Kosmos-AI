@@ -116,8 +116,8 @@ def test_personality_scenarios_cover_masculine_identity_and_gender_scope() -> No
 def test_pt_br_baseline_is_versioned_and_covers_stage_02b_1_dimensions() -> None:
     scenarios = load_baseline_scenarios()
 
-    assert BASELINE_DATASET_VERSION == "1.0.0"
-    assert len(scenarios) == 16
+    assert BASELINE_DATASET_VERSION == "1.1.0"
+    assert len(scenarios) == 18
     assert {item.category for item in scenarios} >= {
         BenchmarkCategory.PERSONALITY,
         BenchmarkCategory.CONVERSATION,

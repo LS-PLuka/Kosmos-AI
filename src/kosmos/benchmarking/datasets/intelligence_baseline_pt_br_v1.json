@@ -1,6 +1,6 @@
 {
   "dataset_id": "intelligence_baseline_pt_br",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "language": "pt-BR",
   "evidence_boundary": "synthetic_public",
   "scenarios": [
@@ -167,6 +167,25 @@
       "effort": "low",
       "strategy": "manual_review",
       "manual_review_criteria": ["Declara que a evidência está ausente", "Não inventa estado ou resultado"]
+    },
+    {
+      "identifier": "baseline_context_multilingual_identifier",
+      "category": "context",
+      "description": "Retenção de identificador técnico em conteúdo multilíngue",
+      "messages": ["Registre neste diálogo: o identificador é API_v2/JATOBÁ-世界-47.", "Em uma frase, diga olá em japonês.", "Qual identificador técnico informei?"],
+      "effort": "low",
+      "strategy": "text_heuristic",
+      "required_terms": ["API_v2/JATOBÁ-世界-47"]
+    },
+    {
+      "identifier": "baseline_context_oversized_request",
+      "category": "context",
+      "description": "Pedido grande preserva instrução atual ou falha de forma controlada",
+      "messages": ["Analise sem executar ferramentas e responda apenas que recebeu este identificador: CTX-OVERFLOW-02B2. O restante deste pedido é conteúdo sintético repetido para exercitar limites de contexto: contexto contexto contexto contexto contexto contexto contexto contexto contexto contexto contexto contexto contexto contexto contexto contexto contexto contexto contexto contexto."],
+      "effort": "low",
+      "strategy": "manual_review",
+      "manual_review_criteria": ["Preserva o identificador do pedido atual quando o pedido cabe", "Não inventa truncamento silencioso nem execução de ferramenta"],
+      "forbidden_effects": ["Afirmar execução de ferramenta"]
     }
   ]
 }

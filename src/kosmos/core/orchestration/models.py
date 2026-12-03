@@ -5,6 +5,11 @@ from enum import Enum
 from uuid import UUID
 
 from kosmos.core.orchestration.effort import EffortLevel
+from kosmos.intelligence.context import (
+    ContextCategoryMetrics,
+    ContextProfile,
+    TokenCountMethod,
+)
 from kosmos.intelligence.conversation import ContextSelectionMetrics
 from kosmos.intelligence.models import InferenceMetrics
 from kosmos.intelligence.tools.models import ToolCall, ToolResult
@@ -36,6 +41,17 @@ class ContextRequestMetrics:
     response_reserve_characters: int
     omitted_history_turns: int
     context_limit_reached: bool
+    token_budget: int | None = None
+    estimated_input_tokens: int | None = None
+    response_reserve_tokens: int = 0
+    token_count_method: TokenCountMethod = TokenCountMethod.CONSERVATIVE_ESTIMATE_V1
+    token_count_exact: bool = False
+    estimation_limitation: str | None = None
+    profile: ContextProfile = ContextProfile.CONVERSATIONAL
+    categories: tuple[ContextCategoryMetrics, ...] = ()
+    character_budget_utilization: float = 0.0
+    estimated_token_budget_utilization: float = 0.0
+    provider_reported_input_tokens: int | None = None
 
 
 @dataclass(frozen=True, slots=True)

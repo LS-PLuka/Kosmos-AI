@@ -2,10 +2,10 @@
 
 ## Status and scope
 
-This document defines the Stage 02B direction for dynamic, task-specific context construction. It
-extends the implemented Stage 01 character-budgeted selection without claiming token-aware
-construction, summarization, memory, or retrieval is implemented. Persistent memory and RAG belong
-to Stage 05.
+This document defines the implemented Stage 02B.2 foundation for dynamic, task-specific context
+construction. It evolves the Stage 01 conversation selector and Core fitting policy; it does not
+introduce a competing orchestration layer. Persistent memory, embeddings, retrieval, RAG, and
+automatic summarization remain unimplemented and belong to later approved scope.
 
 ## Context contract
 
@@ -36,19 +36,51 @@ not move into the trusted instruction tier.
 No context source grants authorization. The executor obtains effective permission independently
 from identity, capability, tool, target, environment, risk, and a current authorization decision.
 
+## Implemented categories and profiles
+
+Every selected source is measured under a stable category, priority, and trust boundary. Mandatory
+instructions and the current request are mandatory; complete prior conversation turns are normal
+priority; applicable tool schemas are high priority; active structured calls and results are
+mandatory. Only versioned policy and deterministic registry definitions are trusted policy.
+Requests, history, model-produced calls, and real tool results remain untrusted data and grant no
+authority.
+
+The `conversational` profile includes deterministic personality and institutional instructions.
+The `specialized_internal` profile requires a narrow caller-supplied task instruction and omits
+conversational personality and unrelated institutional prose. Both use the same Conversation Engine,
+Core orchestrator, provider ports, fitting policy, cancellation, streaming, and evidence paths.
+
 ## Budgeting and compaction
 
-The implemented Conversation Engine selects at most ten prior complete turns and 8,000 content
-characters. Core applies a separate 10,000-character serialized-input budget after its response
-reserve and accounts for framing, tool schemas, calls, and results. These are conservative software
-limits, not token counts. Character-to-token ratios vary by language, JSON, model, and tokenizer;
-the limits cannot prove that an inference fits a provider window or that capacity is used well.
+The Conversation Engine retains its ten-turn and 8,000-content-character safeguards. Its broad
+16,384-token estimate with a 2,048-token response reserve prevents pathological direct use without
+pre-empting the integrated policy. Core is authoritative for provider requests: it retains the
+12,000-character total and 2,000-character response reserve while also applying a 4,096-token
+estimated total and a 1,024-token response reserve. Core estimates the fully serialized payload,
+including framing, tool schemas, calls, and results.
 
-Stage 02B may introduce provider-reported or measured token accounting, but exact allocations must
-be benchmarked rather than prescribed here. A context plan reserves response capacity, records the
-estimated or exact counting method, prioritizes required active state, and exposes content-free
-selection metrics. It also counts every additional correction or verification inference against
-the turn budget.
+The development CLI, live benchmark harness, and voice entry points derive that token window from
+the validated `ollama_context_length` setting. The reserve is the smaller of 1,024 tokens or one
+quarter of a smaller configured window. This configuration remains a Kosmos context contract; it
+does not expose an Ollama-specific tokenizer through business interfaces.
+
+Preventive estimation is `conservative_estimate_v1`: the larger of one token per three UTF-8 bytes
+or 1.5 times a lexical approximation that treats punctuation separately and chunks long terms.
+This is intentionally dependency-free and adds headroom for multilingual text, JSON, and technical
+identifiers, but it is not an exact tokenizer or a mathematical upper bound for every model.
+Character safeguards therefore remain active. If mandatory instructions, the current request, tool
+schemas, or an active structured exchange do not fit, Core returns a controlled context-limit
+outcome rather than truncating them. Only complete oldest confirmed turns may be omitted.
+
+Provider-reported `prompt_eval_count` is recorded after inference in `InferenceMetrics` as actual
+provider evidence. It is never substituted by the preventive estimate. Composition metrics expose
+the method, exactness flag, limitation, selected and omitted item counts, characters, estimated
+tokens, utilization inputs, profile, category, priority, and trust label without logging content.
+
+Exact preventive Qwen token counting is unavailable through the current provider-independent port.
+Ollama reports prompt usage only after a completed response; adding a model-specific tokenizer
+would add coupling and a mandatory dependency without current evidence. Default allocations remain
+provisional until paired live Qwen runs compare estimates with provider-reported counts.
 
 History compaction may first use deterministic removal of complete older turns. Optional summaries
 must be versioned, labeled as derived and fallible, retain source ranges, avoid secrets, and never
