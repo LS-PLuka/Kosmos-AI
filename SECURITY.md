@@ -26,4 +26,8 @@ of intent from execution, input validation, credential protection, integration i
 processing by default, transparent actions, privacy-conscious logs, user-controlled permissions,
 cancellable operations, and no silent external data transmission or destructive command execution.
 
-These are design requirements, not claims that a security subsystem is implemented in Stage 00.
+These are design requirements, not claims that the planned Stage 03 security subsystem is already
+implemented. Current evidence is maintained in
+[Implementation Status](docs/architecture/IMPLEMENTATION-STATUS.md), and the complete threat and
+authorization boundaries are in
+[Security and Privacy Principles](docs/architecture/SECURITY-AND-PRIVACY.md).

@@ -6,6 +6,13 @@ This is a future declarative architecture, not an implemented parser or runtime.
 a reusable workflow that Kosmos can validate, explain, authorize, execute, and audit. It is not an
 agent, plugin binary, shell script, or permission grant.
 
+Simple on-demand specialization may precede the general declarative runtime: a versioned internal
+procedure can define instructions, required capabilities, permissions, inputs, completion criteria,
+budgets, and bounded failure behavior and be invoked explicitly by the existing harness. This does
+not require a workflow language, registry service, scheduler, or general graph engine. Stage 10
+remains responsible for consolidating the broader Skill Registry, workflow execution, ecosystem,
+suggestion lifecycle, and cross-platform model.
+
 ## Design rules
 
 - Each Skill has a stable name and semantic version and is immutable once registered at a version.
@@ -19,6 +26,8 @@ agent, plugin binary, shell script, or permission grant.
 - Confirmation requirements may make policy stricter but can never weaken central policy.
 - Results distinguish observations, recommendations, attempted actions, completed actions, and
   verified outcomes with evidence references.
+- Completion criteria state the required artifacts, checks, evidence, and permitted partial
+  outcomes; model confidence alone cannot mark a Skill complete.
 - Registrations, version changes, trigger activation, and permission changes require user approval.
 
 The Skill Registry validates definitions and provenance. The Workflow Engine instantiates approved
@@ -26,6 +35,11 @@ versions. The Task Scheduler determines eligibility, the Task Manager owns lifec
 Engine authorizes every operation, and the Audit Engine records decisions and outcomes. The
 Emergency Controller may cancel any run. Agent roles may help plan or interpret a run but cannot
 alter the definition or effective authorization.
+
+Every invocation is bounded to a version, purpose, input and output schema, capability set,
+effective permissions, context scope, time and resource budget, and terminal condition. Missing
+capabilities, denied permissions, invalid outputs, cancellation, exhausted budgets, and partial
+completion remain explicit states rather than implicit retries or fallback.
 
 ## Declarative fields
 

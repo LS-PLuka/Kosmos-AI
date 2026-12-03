@@ -7,13 +7,24 @@ scope does not mean that a capability is implemented, available, validated, or a
 placement and component boundaries are provisional implementation decisions and may be refined by
 maintainer review without removing approved scope.
 
-Common dependencies are abbreviated below: **S3** is the Stage 03 policy, audit, task, emergency,
-and constrained-execution foundation; **E3B** is the independent Agents-PedroLuka engineering-team
+Common dependencies are abbreviated below: **H2B** is the Stage 02B intelligence harness; **S3** is
+the Stage 03 policy, audit, task, emergency, and constrained-execution foundation; **E3B** is the
+independent Agents-PedroLuka engineering-team
 and versioned-contract foundation; **M5** is Stage 05 access-scoped memory and retrieval; **E6** is
 the Stage 06 event and scheduling foundation; **D7** is the Stage 07 desktop permission and activity
 experience; **X8** is the Stage 08 external-integration boundary; and **V9** is the Stage 09
 consented perception boundary. All capabilities also depend on the central authorization model in
 [Autonomy and Permissions](AUTONOMY-AND-PERMISSIONS.md).
+
+## Intelligence engineering
+
+| Capability | Purpose | Principal dependencies | Security considerations | Stage |
+| --- | --- | --- | --- | --- |
+| Bounded agent harness | Evolve Core orchestration for multi-step tasks and controlled failure recovery | Existing Core orchestrator | Fixed budgets, cancellation, no competing policy authority | 02B |
+| Task-specific context | Select minimum relevant trusted and untrusted context | Conversation and orchestration context | Trust labels, minimization, no context-derived permission | 02B |
+| Structured inference and routing | Validate optional model structures and avoid unnecessary inference | Provider-independent capability | Schema validity is not truth or authorization | 02B |
+| Reliable tool selection | Discover and filter relevant native tools before authorization intersection | Registry, executor, provider capability | Real execution evidence, argument validation, replay policy | 02B |
+| Behavioral and task evals | Measure model and harness behavior separately from software tests | Existing benchmarking | Versioned PT-BR data, privacy-safe reports, no mandatory paid judge | 02B |
 
 ## System and workspace
 
@@ -137,6 +148,7 @@ review. A conventional chat interface is not the primary experience.
 
 | Stage | Approved capability groups |
 | --- | --- |
+| 02B | Bounded intelligence harness, context engineering, structured routing, tool reliability, effort strategies, traces, recovery, and comparative evals |
 | 03 | Deterministic policy, task and project foundations; constrained system control; diagnostics; emergency stop |
 | 03B | Independent Agents-PedroLuka audit, consolidation, context, coordination, isolation, quality gates, native Codex and Claude Code support, versioned contract, benchmarks, and stable release |
 | 04 | Kosmos Developer Agent and policy-controlled consumption of the Stage 03B integration contract |

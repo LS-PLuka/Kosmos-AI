@@ -223,3 +223,20 @@ There is no shell, file, process, application, device, credential, network, remo
 code tool. Results are untrusted data and do not become system instructions. Stage 01.6 owns
 integrated context budgeting and explicit orchestration without inferring authorization from
 personality text, user language, or model output.
+
+## Stage 02B evolution boundary
+
+The existing registry, executor, provider capability, schemas, and authorization objects remain the
+foundation. Stage 02B may add domain metadata and relevant-tool discovery so the model receives the
+smallest applicable catalog. Discovery never widens the effective intersection of registration,
+selection, risk eligibility, provider support, and explicit authorization.
+
+Invalid structured proposals may receive a bounded correction only before execution and within the
+same scope. Result verification is distinct from output serialization. Future effectful tools must
+declare idempotency, replay, freshness, retry, uncertain-outcome, compensation, and evidence policy
+appropriate to the operation. Pure computation may be safely repeated; a timed-out mutation is not
+replayed until software determines whether it occurred.
+
+MCP tools are adapters into this pipeline, not a parallel registry or authority. Server schemas and
+results remain untrusted and pass through native validation, authorization, execution, size, time,
+evidence, and audit boundaries. See [MCP Interoperability](MCP-INTEROPERABILITY.md).

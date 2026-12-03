@@ -20,6 +20,12 @@ inference infrastructure, load only relevant context, and cap parallel work by C
 deadline, and risk. The user sees Kosmos's consolidated result, task ownership, delegated activity,
 permission requests, and evidence rather than internal role chatter.
 
+Inference resources are shared by default. Selective routing loads a role profile only when its
+responsibility and capabilities are relevant; it does not keep one model instance per role. The
+Resource Manager and Inference Scheduler bound token, context, inference, CPU, GPU, RAM, VRAM,
+device, deadline, and concurrency use. Resource pressure may serialize or omit optional
+contributors but never expand permissions or trigger silent remote fallback.
+
 ## Approved roles
 
 | Provisional role | Approved responsibility | Principal boundaries |
@@ -85,6 +91,15 @@ the Kosmos Stage 04 adapter maps them into existing Task Manager, Policy Engine,
 Emergency Controller semantics and validates them before use. Unsupported versions, unavailable
 providers, expired authority, or uncertain execution fail closed with an explicit partial result.
 
+All ten approved Stage 03B sub-stages remain defined in the
+[Official Roadmap](ROADMAP.md). This architecture neither edits Agents-PedroLuka nor claims its
+audit, consolidation, context engine, coordination, isolation, quality gates, native integrations,
+contract, benchmarks, distribution, or stable release are implemented.
+
+An optional MCP client may be evaluated in Stage 04 as one transport adapter when a concrete
+integration needs it. MCP does not replace the Stage 03B contract or Kosmos tool and policy
+boundaries. See [MCP Interoperability](MCP-INTEROPERABILITY.md).
+
 ## Task ownership and delegation
 
 1. Core receives a request or authorized event and creates a task with purpose and provenance.
@@ -96,6 +111,12 @@ providers, expired authority, or uncertain execution fail closed with an explici
 6. The owner reconciles conflicts and presents a consolidated recommendation or approval request.
 7. The Workflow Engine executes only policy-approved operations. The Task Manager and Audit Engine
    preserve status and evidence; the Emergency Controller can cancel throughout.
+
+A structured handoff identifies contract version, accountable owner, sender and recipient, task
+purpose, context manifest with trust and provenance, requested capabilities, required permission,
+budgets and deadline, cancellation channel, expected output schema, evidence references,
+uncertainty, effects already attempted, and terminal state. The recipient validates the envelope
+and may return a narrower partial result; it cannot infer missing authority or widen scope.
 
 Parallel work is appropriate only for independent, bounded investigations. Mutating steps remain
 serialized when ordering, resource ownership, or reversibility requires it. Timeouts, partial

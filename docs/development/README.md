@@ -28,6 +28,10 @@ uv run pytest
 git diff --check
 ```
 
+Documentation-only changes run link, scope, and whitespace validation and avoid expensive runtime
+checks unless behavior or evidence changed. The canonical current baseline and evidence vocabulary
+are in [Implementation Status](../architecture/IMPLEMENTATION-STATUS.md).
+
 Use `uv run ruff format .` to apply formatting. Ruff is configured for Python 3.12 and a
 100-character line length. Pytest discovers tests under `tests` and treats unknown configuration or
 markers as errors.
@@ -84,6 +88,12 @@ separate implementation, physical, and product acceptance gates are in the
 benchmark tests use synthetic scalar evidence and never open audio hardware or load a model.
 The [Voice Foundation Closure](voice-foundation-closure.md) records the initial supported scope,
 Stage 02.8.C evidence reconciliation, explicit deferrals, and concise resume checklist.
+
+Stage 02B evaluation categories, PT-BR datasets, graders, comparative experiments, metrics, and
+privacy-preserving traces are specified in
+[Evaluation and Observability](../architecture/EVALUATION-AND-OBSERVABILITY.md). Existing Core and
+voice benchmark documents remain authoritative for their implemented infrastructure and evidence
+procedures.
 
 ## Package layout
 

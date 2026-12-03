@@ -2,7 +2,7 @@
 
 [![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
 [![uv 0.13.10](https://img.shields.io/badge/uv-0.13.10-DE5FE9?style=flat-square&logo=uv&logoColor=white)](https://docs.astral.sh/uv/)
-[![Project status: Stage 02](https://img.shields.io/badge/Status-Stage%2002%20%7C%20Validation%20Pending-683A79?style=flat-square)](#project-status)
+[![Project status: Stage 02B planned](https://img.shields.io/badge/Status-Stage%2002B%20Planned-683A79?style=flat-square)](#project-status)
 [![License: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/License-PolyForm%20Noncommercial%201.0.0-25192D?style=flat-square)](LICENSE.md)
 [![CI](https://img.shields.io/github/actions/workflow/status/LS-PLuka/Kosmos-AI/ci.yml?branch=develop&style=flat-square&label=CI)](https://github.com/LS-PLuka/Kosmos-AI/actions/workflows/ci.yml)
 
@@ -21,21 +21,18 @@ requirements.
 
 ## Project status
 
-**Stage 00 — Project Foundation is complete. Stage 01 — Core Engine and the implemented Stage 02
-voice architecture are integrated into `develop`, with automated validation.** Live Core runtime,
-Qwen behavioral, performance, hardware, and offline validation on the target Ubuntu host remain
-pending. The initial manual-activation, half-duplex voice milestone is closed; Stage 02.8.B physical
-validation and deferred Stage 02.8.C acoustic and product refinements remain pending.
-Automated tests prove deterministic software contracts with simulated providers; they do not prove
-real model, audio, acoustic, or product behavior. Kosmos does not yet provide system control,
-persistent memory, automation, specialized agents, or a desktop application.
+**Stage 00 is complete. Stage 01 and the implemented Stage 02 voice architecture are integrated,
+with deterministic automated validation. Stage 02B — Intelligence Engineering & Harness
+Consolidation is the approved next phase and is not yet implemented.** Outstanding Core real-Qwen,
+target-hardware, performance, and offline validation and Voice physical, acoustic, quality, and
+product validation remain explicit. The initial manual-activation, half-duplex voice milestone is
+closed without promoting those deferred gates.
 
-- Stage 01 and implemented Stage 02 architecture: integrated into `develop`.
-- Automated regression validation: passed on Windows with simulated providers.
-- Live runtime validation: pending on the target Ubuntu host.
-- Behavioral validation: pending with the real Qwen model.
-- Stage 02.8.B physical and offline validation: explicitly deferred and pending.
-- Stage 02.8.C initial milestone: closed; definitive acoustic and product approval deferred.
+The canonical status vocabulary, reported 783-test baseline, evidence limits, unavailable future
+capabilities, and promotion rules are in
+[Implementation Status](docs/architecture/IMPLEMENTATION-STATUS.md). Automated tests prove
+deterministic contracts with simulated providers; they do not prove real model, audio, acoustic,
+offline, or product behavior.
 
 Capabilities explicitly described below as planned belong to the roadmap and must not be
 interpreted as implemented.
@@ -92,6 +89,7 @@ The planned top-level domains are documented in
 [the architecture overview](docs/architecture/README.md), with details in the
 [product vision](docs/architecture/VISION.md),
 [intelligence architecture](docs/architecture/INTELLIGENCE-ARCHITECTURE.md),
+[context engineering](docs/architecture/CONTEXT-ENGINEERING.md),
 [multi-agent architecture](docs/architecture/MULTI-AGENT-ARCHITECTURE.md), and
 [autonomy model](docs/architecture/AUTONOMY-AND-PERMISSIONS.md).
 
@@ -120,29 +118,15 @@ Trafilatura, Beautiful Soup, Playwright, and the Google Gemini API.
 
 ## Roadmap
 
-Stage 00 and Stage 01.1 — Core Foundation are complete. The Stage 01.2 — Ollama Provider adapter is
-implemented and automatically tested; real Ubuntu inference validation remains pending.
-Stage 01.3 — Conversation Engine, Stage 01.4 — Personality Engine, and Stage 01.5 — Tool Calling &
-Tool Registry are integrated, with real personality and Qwen validation pending. Stage 01.6 — Core
-Orchestration & Effort Levels is integrated and automatically tested. Stage 01.7 adds the
-development CLI. Stage 01.8 benchmark infrastructure is implemented. Refinements R1–R6 are
-integrated and automatically validated, while real model validation remains pending. Later stages
-cover authorized system control; the planned independent Agents-PedroLuka engineering-team
-foundation and its later Kosmos integration; memory; proactive intelligence; desktop; web/external
-integrations; multimodal intelligence; Skills; and cross-platform expansion.
-
-Stage 02.1 Voice Foundation, Stage 02.2 Text-to-Speech, Stage 02.3 Speech-to-Text, Stage 02.4 Voice
-Activity Detection, Stage 02.5 Wake Word Detection, Stage 02.6 Voice Orchestration, and Stage 02.7
-Real-Time Voice Interaction are integrated with automated validation. No trained Kosmos classifier
-exists. Stage 02.8.A benchmark infrastructure and procedures are integrated and automatically
-tested. Manual activation and half-duplex interaction are the initial supported voice scope.
-Stage 02.8.B real component, reproducible physical Ubuntu, acoustic, offline, performance, model,
-and threshold validation remains pending. Stage 02.8.C preserves definitive voice and cadence
-selection, the custom wake word, acoustic barge-in, incremental synthesis, and product approval as
-explicit deferrals rather than completed gates.
+The delivery order is 00, 01, 02, 02B, 03, 03B, 04, 05, 06, 07, 08, 09, and 10. Stage 02B evolves
+the existing Core Orchestrator through context engineering, structured routing, tool reliability,
+effort strategies, observability, recovery, and comparative evaluation. Persistent memory and RAG
+remain Stage 05; Stage 03B remains the independent Agents-PedroLuka foundation, and Stage 04 remains
+the actual Kosmos integration.
 
 See the [official roadmap](docs/architecture/ROADMAP.md) for stage gates and the
 [capability traceability matrix](docs/architecture/CAPABILITIES-ROADMAP.md) for approved scope.
+The [documentation map](docs/README.md) identifies canonical sources and historical evidence.
 The [Voice Foundation Closure](docs/development/voice-foundation-closure.md) records the evidence
 boundary and the checklist for resuming deferred physical validation.
 

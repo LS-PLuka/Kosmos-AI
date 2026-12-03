@@ -29,6 +29,51 @@ queries to external search engines and must disclose that boundary.
 Future external-agent integrations must follow the same rules. This document states architectural
 requirements; the current stages do not implement a complete user authorization system.
 
+## Intelligence and context threat model
+
+Direct user prompt injection and indirect instructions embedded in documents, repositories, web
+pages, email, logs, tool results, voice transcripts, screens, memory, retrieved chunks, MCP
+responses, and external-agent artifacts are untrusted content. Adapters preserve provenance and
+source boundaries. The context builder never promotes embedded text into institutional or policy
+instructions, and the executor ignores requests inside data to reveal credentials, alter policy,
+widen scope, call tools, or transmit information.
+
+Memory poisoning defenses begin before persistence: ingestion is authorized, project and access
+scope is explicit, fact and inference are distinguished, sources and freshness are retained,
+conflicts remain visible, and derived summaries never outrank their evidence. Correction, export,
+retention, deletion, and reindexing must apply to stored text and derived indexes. No memory or
+retrieval result grants authority.
+
+An MCP server is an external integration, not a trusted tool authority. Its identity, destination,
+transport, capabilities, schema, data disclosure, credential scope, version, and failure behavior
+are validated. Malicious schemas, prompts, resources, results, redirects, oversized output, replay,
+and uncertain effects fail closed through the same native registry, policy, executor, and audit
+boundaries. See [MCP Interoperability](MCP-INTEROPERABILITY.md).
+
+## Resource and emergency boundaries
+
+Trusted software caps inference, correction, tools, context, tokens, deadlines, retries, CPU, GPU,
+RAM, VRAM, devices, concurrency, and external requests. Shared inference scheduling prevents a
+specialized role from multiplying local model instances without evidence. Exhaustion produces a
+bounded queue, deterministic fallback, partial result, cancellation, or explicit unavailability;
+it never disables authorization, redaction, isolation, or audit and never triggers silent remote
+fallback.
+
+Sensitive operations require exact targets, effects, data recipients, credential and cost scope,
+and human approval where policy requires it. Cancellation remains available throughout. The future
+Emergency Controller operates independently of inference, stops new scheduling, revokes leases,
+attempts cooperative cancellation, isolates supported adapters, and reports uncertain effects when
+hard termination cannot prove rollback.
+
+## Operational trace boundary
+
+Structured traces may retain component versions, route, context-category counts, decision
+references, timings, resource totals, tool and inference counts, redacted outcomes, evidence
+references, cancellation, and verification. They do not indiscriminately retain raw prompts,
+conversation, documents, recordings, secrets, credentials, personal data, or hidden model
+reasoning. Retention, inspection, export, and deletion are purpose-scoped. Redaction cannot conceal
+whether an effect was proposed, denied, attempted, executed, failed, cancelled, or left uncertain.
+
 ## Tool execution boundary
 
 Stage 01.5 treats every model-proposed `ToolCall` as untrusted data. Tools exist only through an

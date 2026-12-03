@@ -2,7 +2,8 @@
 
 Kosmos is delivered incrementally. Implemented software, completed integration, physical
 validation, product approval, and future scope are distinct states. Stages 01 and 02 are integrated
-into `develop`, but their stated real-world validation remains pending. Every Stage 03–10
+into `develop`, but their stated real-world validation remains pending. Stage 02B is the next
+approved intelligence-engineering phase. Every Stage 02B–10
 capability, including the inserted Stage 03B, is approved product scope and remains unimplemented
 unless a later version of this roadmap says otherwise. Sub-stage boundaries and component designs
 are provisional implementation decisions.
@@ -94,7 +95,73 @@ the initial voice scope. The deferred work remains a gate for full Stage 02 phys
 offline, and product approval and must not be described as validated. See the
 [Voice Foundation Closure](../development/voice-foundation-closure.md).
 
-## Cross-cutting delivery rules for Stages 03–10
+## Stage 02B — Intelligence Engineering & Harness Consolidation
+
+**Status:** approved next phase; not implemented by the documentation that defines it. Baseline
+evaluation starts in 02B.1 and continues after every material harness change.
+
+**Objective:** evolve the existing Core Orchestrator into a measurable, provider-independent agent
+harness that combines task-specific context, structured inference, reliable tool use, bounded
+effort strategies, failure recovery, and privacy-preserving evidence without introducing a second
+orchestrator or a general multi-agent runtime.
+
+**Dependencies:** integrated Stage 01 Core contracts and benchmark infrastructure; the re-planned
+Stage 02 voice boundary; current provider, conversation, registry, executor, effort, cancellation,
+and metrics contracts; the [Intelligence Architecture](INTELLIGENCE-ARCHITECTURE.md),
+[Context Engineering](CONTEXT-ENGINEERING.md), and
+[Evaluation and Observability](EVALUATION-AND-OBSERVABILITY.md) specifications.
+
+**Boundaries:** preserve the modular monolith, `LLMProvider` independence, existing registry and
+executor, functional effort defaults, local-first operation, and deterministic authorization and
+execution. Stage 02B does not implement persistent memory, full RAG, a complete multi-agent
+runtime, general system control, unrestricted planning, or a general workflow engine. It does not
+close outstanding Core real-model or Voice physical and acoustic validation.
+
+**Sub-stages and deliverables:**
+
+- **02B.1 — AI Architecture Audit & Baseline:** inventory current prompts, context, routes,
+  inference/tool loops, limits, metrics, failure states, model configuration, and test evidence;
+  establish versioned PT-BR model-only and existing-harness baselines without changing defaults.
+- **02B.2 — Context Engineering:** construct task-specific, trust-labeled context; separate
+  conversational and internal inference prompts; introduce measured token-aware planning and
+  response reservation where supported; evaluate deterministic compaction and optional bounded
+  summarization without persistent memory.
+- **02B.3 — Structured Outputs & Intent Routing:** add optional provider-independent structured
+  inference contracts, schema validation, ambiguity handling, bounded correction, and deterministic
+  routing for unambiguous supported operations.
+- **02B.4 — Tool Selection & Execution Reliability:** add domain discovery and relevant filtering,
+  preserve authorization intersection, improve argument and result evidence, and define bounded
+  correction, idempotency, replay, and uncertain-outcome behavior for each applicable tool class.
+- **02B.5 — Effort Policies & Inference Strategies:** evaluate context, thinking, planning,
+  retrieval readiness, inference count, tool, time, response, and verification strategies without
+  changing permission or enabling reserved levels without evidence.
+- **02B.6 — Observability & Failure Recovery:** add privacy-preserving structured traces, explicit
+  stop reasons, cancellation evidence, resource budgets, bounded retry or correction where safe,
+  and controlled partial and uncertain outcomes.
+- **02B.7 — Evals & Comparative Benchmarks:** maintain versioned PT-BR behavioral and task-success
+  datasets; compare model-only, existing harness, improved context/routing, and applicable
+  ablations; record accuracy, policy, latency, throughput, resource, and inference metrics.
+- **02B.8 — Intelligence Architecture Validation:** run applicable automated, adversarial,
+  real-Qwen, target-hardware, offline, performance, and manual personality evaluation; reconcile
+  documentation and obtain maintainer acceptance without promoting missing evidence.
+
+**Acceptance criteria:** the baseline and final reports identify software, model, artifact,
+quantization, context, dataset, provider, environment, evidence mode, and cold/warm state; routes,
+schemas, tool proposals, executed effects, authorization, and terminal states remain distinct;
+context construction preserves trust and required active data; every loop has inference, tool,
+time, context, resource, and cancellation bounds; model, retrieved, tool, and external content
+cannot grant authority; effort changes never expand permission; deterministic graders and real
+execution evidence cover applicable objective behavior; subjective PT-BR personality remains
+manually reviewed; target-hardware and offline claims have reproducible evidence; failures and
+limitations are visible; and no Stage 03, 03B, 04, or 05 capability is implied.
+
+**Explicit deferrals:** durable memory, embeddings, document ingestion, vector storage, RAG,
+general specialized-agent execution, broad MCP integration, workflow engines, autonomous system
+control, and unresolved Voice physical/acoustic work remain in their assigned stages. SQLite,
+FTS5, exact vector search, `sqlite-vec`, embedding models, and any additional provider capability
+remain candidates until separately evaluated and approved.
+
+## Cross-cutting delivery rules for Stages 02B–10
 
 Every stage must preserve the modular monolith, add dependencies only for a current need after
 licensing review, keep external processing optional and explicit, expose cancellation and audit
@@ -112,8 +179,9 @@ Audit Engine; Secrets Manager boundary; Emergency Controller; Task Manager and P
 foundations; constrained OS, application, file, process, resource, diagnostics, and workspace
 adapters.
 
-**Dependencies:** completed or explicitly re-planned Stage 02.8.B and 02.8.C; existing Core tool and
-orchestration boundaries; Security and Privacy Principles.
+**Dependencies:** completed or explicitly re-planned Stage 02.8.B and 02.8.C; accepted Stage 02B
+intelligence boundaries; existing Core tool and orchestration boundaries; Security and Privacy
+Principles.
 
 **Security requirements:** deny by default; least privilege; exact target and environment scoping;
 separation of intent, authentication, authorization, and execution; reversible operations where
@@ -252,20 +320,26 @@ deployment authority is preserved.
 **Objective:** add durable, user-controlled memory and evidence-based retrieval without confusing
 stored data with identity, authorization, or truth.
 
-**Main deliverables:** persistent conversational memory; Personal Knowledge Base; document
-understanding; semantic retrieval and RAG; project-specific context; historical incident schema;
-context-aware recommendations; provenance, correction, export, retention, and deletion controls.
+**Main deliverables:** working, semantic, episodic, and procedural memory categories backed by
+shared infrastructure where appropriate; persistent conversational memory; Personal Knowledge
+Base; authorized document ingestion; semantic retrieval and RAG; project-specific context;
+historical incident schema; context-aware recommendations; provenance, fact/inference distinction,
+conflict and freshness handling, inspection, correction, export, retention, and deletion controls.
 
 **Dependencies:** Stage 03 identity, policy, audit, secrets, projects, and tasks; Stage 04 project
 model for engineering context.
 
-**Security requirements:** access filtering before retrieval; encryption and local storage by
-default; purpose and project isolation; data minimization; source provenance and freshness;
-prompt-injection defenses; user correction and deletion; no memory-derived permission.
+**Security requirements:** authorized ingestion and access filtering before retrieval; encryption
+and local storage by default; purpose and project isolation; data minimization; source provenance,
+freshness, conflicts, and fact/inference labels; memory-poisoning and prompt-injection defenses;
+retention and sensitive-data controls; user inspection, correction, export, and deletion; no
+memory-derived permission.
 
 **Proposed sub-stages:** 05.1 storage and lifecycle policy; 05.2 explicit conversational memory;
-05.3 documents and knowledge base; 05.4 semantic retrieval and RAG; 05.5 project and incident
-context; 05.6 privacy, quality, migration, and offline validation.
+05.3 authorized extraction, normalization, chunking, documents, and knowledge base; 05.4 text,
+vector, optional hybrid retrieval, reranking, and grounded generation; 05.5 project and incident
+context; 05.6 privacy, poisoning, retrieval quality, migration, deletion, reindexing, resource
+contention, and offline validation.
 
 **Acceptance criteria:** retrieval cannot cross access scope; every surfaced memory has provenance;
 users can inspect, correct, export, and delete eligible data; injection tests cannot convert content
@@ -410,7 +484,13 @@ local core functionality remains available without external subscriptions.
 
 The [Capabilities Roadmap](CAPABILITIES-ROADMAP.md) maps every approved capability to its purpose,
 dependencies, security considerations, and proposed stage. The [Product Vision](VISION.md),
+[Implementation Status](IMPLEMENTATION-STATUS.md),
+[Intelligence Architecture](INTELLIGENCE-ARCHITECTURE.md),
+[Context Engineering](CONTEXT-ENGINEERING.md),
+[Memory and Knowledge Architecture](MEMORY-AND-KNOWLEDGE.md),
+[Evaluation and Observability](EVALUATION-AND-OBSERVABILITY.md),
 [Multi-Agent Architecture](MULTI-AGENT-ARCHITECTURE.md),
 [Autonomy and Permissions](AUTONOMY-AND-PERMISSIONS.md), and
 [Skills Specification](SKILLS-SPECIFICATION.md) define complementary product and architectural
-boundaries and do not alter current implementation status.
+boundaries and do not alter current implementation status. Significant cross-cutting rationale is
+recorded in the [Architecture Decision Records](decisions/README.md).
