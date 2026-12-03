@@ -3,8 +3,9 @@
 ## Status and purpose
 
 This document defines the evaluation system introduced by Stage 02B while preserving the existing
-Core and voice benchmark infrastructure. It does not claim that the proposed datasets or new
-behavioral baselines already exist. Current validation status is maintained in
+Core and voice benchmark infrastructure. Stage 02B.1 implements the first PT-BR dataset and paired
+model-only/existing-harness evaluation modes; no live behavioral result is claimed. Current
+validation status is maintained in
 [Implementation Status](IMPLEMENTATION-STATUS.md).
 
 ## Evaluation categories
@@ -38,6 +39,10 @@ arguments, policy decisions, citations, execution evidence, latency, and resourc
 rubrics remain valid for personality, clarity, ambiguity handling, and subjective quality.
 LLM-as-a-judge is optional, versioned, disclosed, calibrated against human review, and never the
 sole or mandatory paid evaluation mechanism.
+
+Dataset `intelligence_baseline_pt_br` version `1.0.0` contains synthetic-public cases and explicit
+manual rubrics. Its implemented scope and reproduction procedure are recorded in
+[Stage 02B.1 Intelligence Audit and Baseline](../development/intelligence-baseline.md).
 
 ## Comparative experiments
 

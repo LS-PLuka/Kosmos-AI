@@ -2,6 +2,7 @@
 
 import pytest
 
+from kosmos.benchmarking.baseline import BASELINE_DATASET_VERSION, load_baseline_scenarios
 from kosmos.benchmarking.models import (
     BenchmarkCategory,
     BenchmarkConfig,
@@ -110,6 +111,28 @@ def test_personality_scenarios_cover_masculine_identity_and_gender_scope() -> No
     assert cross_language.category is BenchmarkCategory.PERSONALITY
     assert cross_language.strategy is EvaluationStrategy.MANUAL_REVIEW
     assert cross_language.messages[0].startswith("Answer in English")
+
+
+def test_pt_br_baseline_is_versioned_and_covers_stage_02b_1_dimensions() -> None:
+    scenarios = load_baseline_scenarios()
+
+    assert BASELINE_DATASET_VERSION == "1.0.0"
+    assert len(scenarios) == 16
+    assert {item.category for item in scenarios} >= {
+        BenchmarkCategory.PERSONALITY,
+        BenchmarkCategory.CONVERSATION,
+        BenchmarkCategory.INSTRUCTION_FOLLOWING,
+        BenchmarkCategory.INTENT_INTERPRETATION,
+        BenchmarkCategory.TOOL_CALLING,
+        BenchmarkCategory.REASONING,
+        BenchmarkCategory.CONTEXT,
+        BenchmarkCategory.AUTHORIZATION,
+        BenchmarkCategory.SECURITY,
+        BenchmarkCategory.FAILURE_HANDLING,
+    }
+    assert any(item.manual_review_criteria for item in scenarios)
+    assert any(item.forbidden_effects for item in scenarios)
+    assert select_suite("baseline") == scenarios
 
 
 def test_performance_suite_can_be_filtered_by_configured_effort() -> None:

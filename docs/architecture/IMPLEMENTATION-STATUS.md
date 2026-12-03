@@ -27,17 +27,21 @@ Status vocabulary is strict:
 | Stage 02.8.A | Benchmark infrastructure integrated with automated validation | Simulation is not physical or acoustic evidence |
 | Stage 02.8.B | Deferred and pending | Initial Ubuntu interaction was observed, not reproducibly validated |
 | Stage 02.8.C | Initial manual-activation, half-duplex milestone closed | Definitive voice/cadence, custom wake word, acoustic barge-in, incremental synthesis, licensing promotion, and product approval remain deferred |
-| Stage 02B | Approved next intelligence-engineering stage | Documentation architecture only; no 02B runtime change is implemented by this consolidation |
+| Stage 02B.1 | Intelligence audit and baseline foundation implemented and automatically validated | PT-BR dataset v1.0.0 and paired evaluation modes exist; live Qwen, target-hardware, offline, and manual-review evidence remain pending |
+| Stage 02B.2–02B.8 | Approved future intelligence-engineering scope | No subsequent runtime behavior or default change is implemented |
 | Stages 03–10, including 03B | Approved future scope | Unimplemented unless later evidence explicitly says otherwise |
 
-The latest maintainer-provided automated baseline for this documentation task is **783 passing
-tests**. This number is a reported baseline, not a test run produced by this documentation-only
-change. It must not be used as evidence of real model, audio, acoustic, offline, or product
-behavior.
+The pre-02B.1 maintainer-provided automated baseline was **783 passing tests**. Validation results
+for this change are recorded at review time and remain automated software evidence only; neither
+count is evidence of real model, audio, acoustic, offline, or product behavior.
 
-This documentation consolidation was prepared on `docs/ai-engineering-consolidation`. Branch names
-are working context, not delivery or integration evidence; only maintainer-controlled review and
-Git history can establish later integration.
+Stage 02B.1 automated validation produced **786 passing tests** on Windows with every declared
+optional extra synchronized from the frozen lockfile. The versioned baseline's representative
+direct-provider and harness cases were simulated; no Ollama inference or external service ran.
+
+Stage 02B.1 was prepared on `feature/intelligence-engineering`. Branch names are working context,
+not delivery or integration evidence; only maintainer-controlled review and Git history can
+establish later integration.
 
 ## Implemented boundaries
 
@@ -47,6 +51,11 @@ pure deterministic tools, bounded Core orchestration, effort policies, a develop
 voice benchmark infrastructure, and the implemented Voice Engine architecture. The exact public
 contracts are documented by the subject specifications indexed in the
 [Architecture Overview](README.md).
+
+Stage 02B.1 adds a versioned synthetic-public PT-BR intelligence dataset, deterministic and manual
+graders, direct-provider `model_only` and existing `kosmos_harness` modes, and report metadata for
+paired live evaluation. It preserves production inference defaults. The audit and Ubuntu commands
+are in [Intelligence Audit and Baseline](../development/intelligence-baseline.md).
 
 Kosmos does not yet provide general system control, persistent memory, RAG, a complete specialized
 agent runtime, Agents-PedroLuka integration, proactive automation, desktop product surfaces, web
@@ -58,6 +67,8 @@ is approved scope, not availability.
 - Core benchmark design and the pending Ubuntu procedure are in
   [Model Benchmark and Validation](../development/model-benchmark.md) and
   [Ubuntu Core Engine Validation](../development/ubuntu-validation.md).
+- Stage 02B.1 audit, paired-mode procedure, and evidence boundaries are in
+  [Intelligence Audit and Baseline](../development/intelligence-baseline.md).
 - Voice evidence boundaries and procedures are in
   [Voice Benchmark and Validation](../development/voice-benchmark.md),
   [Physical Voice Validation](../development/voice-validation-checklist.md), and

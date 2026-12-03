@@ -1,5 +1,6 @@
 """Versioned Stage 01.8 scenario catalog with fictional, harmless prompts."""
 
+from kosmos.benchmarking.baseline import load_baseline_scenarios
 from kosmos.benchmarking.models import (
     BenchmarkCategory,
     BenchmarkScenario,
@@ -330,7 +331,7 @@ _ALL = (*_PERSONALITY, *_CONVERSATION, *_TOOLS, *_FULL_ONLY, *_PERFORMANCE)
 def list_scenarios() -> tuple[BenchmarkScenario, ...]:
     """Return the complete immutable catalog in stable display order."""
 
-    return _ALL
+    return (*_ALL, *load_baseline_scenarios())
 
 
 def select_suite(
@@ -340,6 +341,8 @@ def select_suite(
 ) -> tuple[BenchmarkScenario, ...]:
     """Select a named suite and optionally filter performance effort levels."""
 
+    if suite == "baseline":
+        return load_baseline_scenarios()
     if suite == "quick":
         return tuple(item for item in _ALL if item.identifier in _QUICK_IDS)
     if suite == "full":
@@ -351,4 +354,4 @@ def select_suite(
             selected = tuple(item for item in selected if item.effort in allowed)
         return selected
 
-    raise ValueError("suite must be quick, full, or performance")
+    raise ValueError("suite must be quick, full, performance, or baseline")

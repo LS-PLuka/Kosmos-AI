@@ -19,6 +19,7 @@ def render_terminal(run: BenchmarkRun) -> str:
         "",
         f"Model: {run.config.model}",
         f"Suite: {run.config.suite}",
+        f"Evaluation mode: {run.config.evaluation_mode.value}",
         f"Execution: {run.metadata.execution_mode.value}",
         "",
     ]
@@ -77,9 +78,13 @@ def render_markdown(run: BenchmarkRun) -> str:
         "",
         f"- Model: `{run.config.model}`",
         f"- Suite: `{run.config.suite}`",
+        f"- Evaluation mode: `{run.config.evaluation_mode.value}`",
         f"- Execution: `{run.metadata.execution_mode.value}`",
         f"- Started: `{run.metadata.started_at.isoformat()}`",
         f"- Scenario version: `{run.metadata.scenario_version}`",
+        f"- Model digest: `{run.metadata.model_digest or 'unavailable'}`",
+        f"- Quantization: `{run.metadata.quantization or 'unavailable'}`",
+        f"- Software revision: `{run.metadata.software_revision or 'unavailable'}`",
         "",
         "## Results",
         "",
@@ -134,7 +139,7 @@ def export_reports(run: BenchmarkRun, output_base: Path) -> tuple[Path, Path]:
 
 def _run_document(run: BenchmarkRun) -> dict[str, object]:
     return {
-        "schema_version": 1,
+        "schema_version": 2,
         "execution": run.metadata.execution_mode.value,
         "validation": "pending_maintainer_review",
         "config": {
@@ -142,6 +147,7 @@ def _run_document(run: BenchmarkRun) -> dict[str, object]:
             "model": run.config.model,
             "repetitions": run.config.repetitions,
             "warmup_runs": run.config.warmup_runs,
+            "evaluation_mode": run.config.evaluation_mode.value,
         },
         "metadata": {
             "kosmos_version": run.metadata.kosmos_version,
@@ -159,6 +165,10 @@ def _run_document(run: BenchmarkRun) -> dict[str, object]:
             "warmup_runs": run.metadata.warmup_runs,
             "scenario_version": run.metadata.scenario_version,
             "started_at": run.metadata.started_at.isoformat(),
+            "quantization": run.metadata.quantization,
+            "software_revision": run.metadata.software_revision,
+            "environment": dict(run.metadata.environment),
+            "resource_metrics": dict(run.metadata.resource_metrics),
         },
         "results": [_result_document(result) for result in run.results],
     }

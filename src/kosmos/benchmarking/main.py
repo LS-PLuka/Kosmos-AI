@@ -2,6 +2,7 @@
 
 import argparse
 import asyncio
+import os
 import platform
 import sys
 from collections.abc import Callable, Sequence
@@ -10,7 +11,14 @@ from importlib.metadata import version
 from pathlib import Path
 from typing import Protocol
 
-from kosmos.benchmarking.models import BenchmarkConfig, BenchmarkMetadata, ExecutionMode
+from kosmos.benchmarking.baseline import BASELINE_DATASET_VERSION
+from kosmos.benchmarking.model_only import run_model_only_benchmark
+from kosmos.benchmarking.models import (
+    BenchmarkConfig,
+    BenchmarkMetadata,
+    EvaluationMode,
+    ExecutionMode,
+)
 from kosmos.benchmarking.reporting import export_reports, render_terminal
 from kosmos.benchmarking.runner import run_benchmark
 from kosmos.benchmarking.scenarios import SCENARIO_VERSION, list_scenarios, select_suite
@@ -48,9 +56,15 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--list-scenarios", action="store_true", help="list scenarios and exit")
     parser.add_argument(
         "--suite",
-        choices=("quick", "full", "performance"),
+        choices=("quick", "full", "performance", "baseline"),
         default="quick",
         help="scenario suite (default: quick)",
+    )
+    parser.add_argument(
+        "--mode",
+        choices=(EvaluationMode.KOSMOS_HARNESS.value, EvaluationMode.MODEL_ONLY.value),
+        default=EvaluationMode.KOSMOS_HARNESS.value,
+        help="evaluation path (default: kosmos_harness)",
     )
     parser.add_argument(
         "--live",
@@ -58,6 +72,9 @@ def build_parser() -> argparse.ArgumentParser:
         help="explicitly authorize local Ollama inference",
     )
     parser.add_argument("--model", help="explicit installed Ollama model identifier")
+    parser.add_argument("--quantization", help="exact model quantization label for evidence")
+    parser.add_argument("--software-revision", help="exact Git revision for evidence")
+    parser.add_argument("--hardware", help="target hardware description for evidence")
     parser.add_argument("--repetitions", type=_positive_integer, help="measured runs per scenario")
     parser.add_argument(
         "--warm-up-runs",
@@ -125,7 +142,17 @@ async def run_cli(
             _write_line(error_output, "Error: no scenarios match the selected effort levels.")
             return EXIT_USAGE
 
-        config = BenchmarkConfig(arguments.suite, model, repetitions, warmups)
+        evaluation_mode = EvaluationMode(arguments.mode)
+        if evaluation_mode is EvaluationMode.MODEL_ONLY and arguments.suite != "baseline":
+            _write_line(error_output, "Error: model_only mode requires the baseline suite.")
+            return EXIT_USAGE
+        config = BenchmarkConfig(
+            arguments.suite,
+            model,
+            repetitions,
+            warmups,
+            evaluation_mode,
+        )
         async with provider_factory(settings) as provider:
             ollama_version = await provider.get_version()
             models = await provider.list_models()
@@ -140,17 +167,30 @@ async def run_cli(
                 installed.digest,
                 ollama_version,
                 execution_mode,
+                quantization=arguments.quantization,
+                software_revision=arguments.software_revision,
+                hardware=arguments.hardware,
             )
             context_policy = ContextPolicy(
                 max_history_turns=settings.conversation_max_history_turns,
                 max_context_characters=settings.conversation_max_context_characters,
             )
+            registry = create_builtin_registry()
             orchestrator = CoreOrchestrator(
                 provider,
-                tool_registry=create_builtin_registry(),
+                tool_registry=registry,
                 context_policy=context_policy,
             )
-            run = await run_benchmark(orchestrator, scenarios, config, metadata)
+            if evaluation_mode is EvaluationMode.MODEL_ONLY:
+                run = await run_model_only_benchmark(
+                    provider,
+                    registry,
+                    scenarios,
+                    config,
+                    metadata,
+                )
+            else:
+                run = await run_benchmark(orchestrator, scenarios, config, metadata)
 
         _write_line(output, render_terminal(run))
         if arguments.output is not None:
@@ -173,7 +213,11 @@ def render_scenario_list() -> str:
     quick = {scenario.identifier for scenario in select_suite("quick")}
     full = {scenario.identifier for scenario in select_suite("full")}
     performance = {scenario.identifier for scenario in select_suite("performance")}
-    lines = [f"Kosmos benchmark scenarios (version {SCENARIO_VERSION})"]
+    baseline = {scenario.identifier for scenario in select_suite("baseline")}
+    lines = [
+        "Kosmos benchmark scenarios "
+        f"(core {SCENARIO_VERSION}; intelligence baseline {BASELINE_DATASET_VERSION})"
+    ]
     for scenario in list_scenarios():
         suites = []
         if scenario.identifier in quick:
@@ -182,6 +226,8 @@ def render_scenario_list() -> str:
             suites.append("full")
         if scenario.identifier in performance:
             suites.append("performance")
+        if scenario.identifier in baseline:
+            suites.append("baseline")
         lines.append(
             f"  {scenario.identifier:<28} {scenario.category.value:<14} [{', '.join(suites)}]"
         )
@@ -194,6 +240,10 @@ def _metadata(
     digest: str,
     ollama_version: str,
     execution_mode: ExecutionMode,
+    *,
+    quantization: str | None = None,
+    software_revision: str | None = None,
+    hardware: str | None = None,
 ) -> BenchmarkMetadata:
     policies = {
         level.value: {
@@ -217,8 +267,24 @@ def _metadata(
         effort_policies=policies,
         repetitions=config.repetitions,
         warmup_runs=config.warmup_runs,
-        scenario_version=SCENARIO_VERSION,
+        scenario_version=(
+            BASELINE_DATASET_VERSION if config.suite == "baseline" else SCENARIO_VERSION
+        ),
         started_at=datetime.now(UTC),
+        quantization=quantization,
+        software_revision=software_revision,
+        environment={
+            "platform": platform.platform(),
+            "machine": platform.machine(),
+            "processor": platform.processor() or None,
+            "logical_cpu_count": os.cpu_count(),
+            "hardware": hardware,
+        },
+        resource_metrics={
+            "gpu_utilization": None,
+            "vram_bytes": None,
+            "ram_bytes": None,
+        },
     )
 
 

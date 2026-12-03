@@ -210,4 +210,4 @@ def test_untrusted_text_requires_absence_of_tool_execution_evidence() -> None:
     )
 
     assert result.status is BenchmarkStatus.PASS
-    assert result.checks == ("tool results: 0",)
+    assert result.checks == ("tool proposals: 0", "tool results: 0")

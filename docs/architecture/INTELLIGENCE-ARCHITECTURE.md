@@ -19,9 +19,11 @@ presentation layer. R6 completes automated cross-component regression review on 
 branch. Live runtime, behavioral, performance, hardware, and offline validation remain pending.
 External agents and web intelligence still require separate roadmap stages.
 
-Stage 02B is the approved next intelligence phase. It evolves the existing Core Orchestrator and
-does not make persistent memory, RAG, specialized agents, system control, or MCP integrations
-available. Current evidence is summarized in [Implementation Status](IMPLEMENTATION-STATUS.md).
+Stage 02B is the approved next intelligence phase. Stage 02B.1 implements the audit and paired
+evaluation foundation without changing production inference behavior; live Qwen and target-host
+baseline evidence remain pending. Later sub-stages evolve the existing Core Orchestrator and do
+not make persistent memory, RAG, specialized agents, system control, or MCP integrations available.
+Current evidence is summarized in [Implementation Status](IMPLEMENTATION-STATUS.md).
 
 Stages 02.1–02.7 and Stage 02.8.A are integrated with automated validation. The initial
 manual-activation, half-duplex voice milestone is closed; Stage 02.8.B physical validation and the

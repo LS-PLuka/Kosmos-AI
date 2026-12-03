@@ -8,6 +8,8 @@ from datetime import UTC, datetime
 
 import pytest
 
+from kosmos.benchmarking.baseline import load_baseline_scenarios
+from kosmos.benchmarking.model_only import run_model_only_benchmark
 from kosmos.benchmarking.models import (
     BenchmarkCategory,
     BenchmarkConfig,
@@ -15,6 +17,7 @@ from kosmos.benchmarking.models import (
     BenchmarkRun,
     BenchmarkScenario,
     BenchmarkStatus,
+    EvaluationMode,
     EvaluationStrategy,
     ExecutionMode,
     ScenarioResult,
@@ -28,7 +31,14 @@ from kosmos.intelligence.models import (
     InferenceRequest,
     InferenceResponse,
 )
-from kosmos.intelligence.tools import ToolCall, ToolResult, ToolResultStatus
+from kosmos.intelligence.tools import (
+    ToolCall,
+    ToolInferenceRequest,
+    ToolInferenceResponse,
+    ToolResult,
+    ToolResultStatus,
+    create_builtin_registry,
+)
 
 
 @dataclass(slots=True)
@@ -152,6 +162,79 @@ def test_runner_propagates_cancellation() -> None:
     asyncio.run(cancel_run())
 
 
+def test_model_only_runner_bypasses_system_prompt_and_grades_tool_proposal() -> None:
+    @dataclass(slots=True)
+    class DirectProvider(RepeatingProvider):
+        tool_requests: list[ToolInferenceRequest] = field(default_factory=list)
+
+        async def generate_with_tools(self, request: ToolInferenceRequest) -> ToolInferenceResponse:
+            self.tool_requests.append(request)
+            return ToolInferenceResponse(
+                request.model,
+                "",
+                (
+                    ToolCall(
+                        "call-1",
+                        "calculate",
+                        {"operation": "multiply", "a": 37, "b": 14},
+                    ),
+                ),
+                InferenceMetrics(prompt_eval_count=10, eval_count=4),
+            )
+
+    provider = DirectProvider()
+    scenario = next(
+        item for item in load_baseline_scenarios() if item.identifier == "baseline_tool_calculate"
+    )
+    config = BenchmarkConfig(
+        "baseline",
+        "test-model",
+        evaluation_mode=EvaluationMode.MODEL_ONLY,
+    )
+
+    run = asyncio.run(
+        run_model_only_benchmark(
+            provider,
+            create_builtin_registry(),
+            (scenario,),
+            config,
+            _metadata(config),
+        )
+    )
+
+    assert run.results[0].status is BenchmarkStatus.PASS
+    assert [message.role.value for message in provider.tool_requests[0].messages] == ["user"]
+    assert run.results[0].performance.inference_metrics[0].prompt_eval_count == 10
+
+
+def test_harness_runs_the_same_versioned_baseline_scenario() -> None:
+    @dataclass(slots=True)
+    class ExactProvider(RepeatingProvider):
+        async def generate(self, request: InferenceRequest) -> InferenceResponse:
+            self.requests.append(request)
+            return InferenceResponse(request.model, "azul")
+
+    scenario = next(
+        item
+        for item in load_baseline_scenarios()
+        if item.identifier == "baseline_instruction_exact"
+    )
+    provider = ExactProvider()
+    config = BenchmarkConfig("baseline", "test-model")
+
+    run = asyncio.run(
+        run_benchmark(
+            CoreOrchestrator(provider),
+            (scenario,),
+            config,
+            _metadata(config),
+        )
+    )
+
+    assert run.results[0].status is BenchmarkStatus.PASS
+    assert provider.requests[0].messages[0].role.value == "system"
+
+
 def test_reports_export_json_and_markdown_without_overwrite(tmp_path) -> None:
     provider = RepeatingProvider()
     orchestrator = CoreOrchestrator(provider)
@@ -169,8 +252,12 @@ def test_reports_export_json_and_markdown_without_overwrite(tmp_path) -> None:
     json_path, markdown_path = export_reports(run, tmp_path / "benchmark-results" / "run")
     document = json.loads(json_path.read_text(encoding="utf-8"))
 
+    assert document["schema_version"] == 2
     assert document["execution"] == "SIMULATED"
+    assert document["config"]["evaluation_mode"] == "kosmos_harness"
     assert document["metadata"]["execution_mode"] == "SIMULATED"
+    assert document["metadata"]["environment"] == {}
+    assert document["metadata"]["resource_metrics"] == {}
     assert document["validation"] == "pending_maintainer_review"
     assert document["results"][0]["orchestration_metrics"]["inference_metric_indices"] == [1]
     assert "PENDING MAINTAINER REVIEW" in markdown_path.read_text(encoding="utf-8")
