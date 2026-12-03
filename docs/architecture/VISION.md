@@ -86,10 +86,11 @@ authorization policy and the [Security and Privacy Principles](SECURITY-AND-PRIV
 
 ## Delivery boundary
 
-Stage 03 must not begin until the remaining Stage 02.8.B physical validation and Stage 02.8.C final
-refinements are completed or explicitly re-planned by the maintainer. Definitive voice selection,
-speech cadence, the custom wake word, acoustic barge-in, incremental speech synthesis, and offline
-validation remain unresolved Stage 02 requirements. Stage 03B is a planned independent-project phase
-between Stages 03 and 04, not an implemented Kosmos capability; Stage 04 remains responsible for the
-actual Kosmos integration. Future stages and acceptance gates are defined in the
-[official roadmap](ROADMAP.md).
+The maintainer explicitly re-planned the remaining Stage 02.8.B physical validation and deferred
+Stage 02.8.C product refinements so intelligence development can proceed. Manual activation and
+half-duplex interaction are the initial voice milestone; definitive voice and cadence selection,
+the custom wake word, acoustic barge-in, incremental synthesis, complete offline validation, and
+final product approval remain unresolved requirements rather than completed gates. Stage 03B is a
+planned independent-project phase between Stages 03 and 04, not an implemented Kosmos capability;
+Stage 04 remains responsible for the actual Kosmos integration. Future stages and acceptance gates
+are defined in the [official roadmap](ROADMAP.md).

@@ -5,8 +5,9 @@
 Stage 02.8 Phase A provides a versioned scenario catalog, explicit execution provenance,
 deterministic STT/PCM/wake-word metrics, bounded sampling, warm-up separation, privacy-safe JSON and
 Markdown reporting, and a safe CLI. Automated tests use synthetic values only. Ubuntu physical
-validation, model selection, calibration, acoustic review, offline proof, and final refinement are
-Phases B and C and remain pending.
+validation, model selection, calibration, acoustic review, offline proof, and final product
+refinement belong to Phases B and C. They are explicitly deferred from the closed initial
+manual-activation, half-duplex milestone and remain pending.
 
 `SIMULATED` validates benchmark flow, classification, aggregation, and reporting. `LIVE_COMPONENT`
 is reserved for an explicitly supplied real component/fixture executor. The default CLI does not

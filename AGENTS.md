@@ -19,11 +19,13 @@ is behaviorally validated or that later roadmap capabilities are available.
 Stage 02.1 Voice Foundation through Stage 02.7 Real-Time Voice Interaction and Stage 02.8.A
 benchmark infrastructure are integrated with automated validation. The Stage 02.5 ONNX backend
 infrastructure is implemented, but no trained Kosmos classifier is available. Stage 02.8.B physical
-validation and Stage 02.8.C final refinements remain pending, including real component and
-integrated inference, physical audio, acoustic behavior, voice quality, offline operation,
-performance, model and threshold selection, definitive voice selection, speech cadence, the custom
-wake word, acoustic barge-in, incremental speech synthesis, licensing promotion, and final product
-approval. Do not describe these requirements as validated or approved.
+validation and the deferred Stage 02.8.C acoustic and product refinements remain pending. The
+initial supported voice milestone is manual activation and half-duplex interaction, and its closure
+permits continued intelligence development. Real component and integrated inference, physical
+audio, acoustic behavior, voice quality, offline operation, performance, model and threshold
+selection, definitive voice and cadence selection, the custom wake word, acoustic barge-in,
+incremental synthesis, licensing promotion, and final product approval remain deferred. Do not
+describe these requirements as validated or approved.
 
 Stage 03B — Engineering Team Foundation & Integration Readiness is approved as a planned phase for
 the independent Agents-PedroLuka project. It sits between Stages 03 and 04 without renumbering the

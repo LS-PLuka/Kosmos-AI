@@ -19,10 +19,11 @@ presentation layer. R6 completes automated cross-component regression review on 
 branch. Live runtime, behavioral, performance, hardware, and offline validation remain pending.
 External agents and web intelligence still require separate roadmap stages.
 
-Stages 02.1–02.7 and Stage 02.8.A are integrated with automated validation. Stage 02.8.B physical
-validation and Stage 02.8.C final refinements remain pending. Voice activation, transcripts,
-speaker presence, and future visual observations remain untrusted context and never grant
-authority.
+Stages 02.1–02.7 and Stage 02.8.A are integrated with automated validation. The initial
+manual-activation, half-duplex voice milestone is closed; Stage 02.8.B physical validation and the
+deferred Stage 02.8.C acoustic and product refinements remain pending but no longer block continued
+intelligence development by maintainer decision. Voice activation, transcripts, speaker presence,
+and future visual observations remain untrusted context and never grant authority.
 
 ## Hybrid local-first orchestration
 

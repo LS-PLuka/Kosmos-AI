@@ -118,5 +118,8 @@ native pt-BR, masculine identity, controlled cadence, diction, pauses, volume, r
 wake-word reliability.
 
 Record each item as implemented, automatically tested, simulated, physically validated, manually
-approved, pending, or deferred. Stage 02 remains unapproved until all required physical and product
-items have evidence. Acoustic barge-in and incremental synthesis remain outstanding capabilities.
+approved, pending, or deferred. The initial manual-activation, half-duplex milestone is closed for
+continued intelligence development, but Stage 02 still lacks physical and product approval until
+the applicable deferred items have evidence. Acoustic barge-in and incremental synthesis remain
+outstanding capabilities. See the concise [Voice Foundation Closure resume
+checklist](voice-foundation-closure.md#resume-checklist) before restarting this procedure.

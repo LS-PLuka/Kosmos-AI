@@ -124,6 +124,8 @@ Tests and future integrations can substitute implementations without changing th
   metrics, and reporting
 - [Voice Benchmark and Validation](../development/voice-benchmark.md): Stage 02.8 modes, suites,
   objective metrics, reports, and evidence boundaries
+- [Voice Foundation Closure](../development/voice-foundation-closure.md): initial manual and
+  half-duplex scope, Stage 02.8.C status, explicit deferrals, and validation resume gate
 - [Ubuntu Core Engine Validation](../development/ubuntu-validation.md): maintainer-run validation
   and promotion checklist
 - [Effort Levels](effort-levels.md): supported and reserved Kosmos effort policies

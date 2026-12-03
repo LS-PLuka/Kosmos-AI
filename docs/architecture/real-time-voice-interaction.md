@@ -108,11 +108,11 @@ does not retry the Core turn. Cancellation remains cooperative during native STT
 operations: cancelling an asyncio waiter does not terminate a native thread, and ownership is not
 released until the worker returns. Piper cancellation kills and awaits its owned process.
 
-The default and only validated architecture is half-duplex. Continuous capture is stopped before
-STT/Core/TTS/playback and restarted only after processing. A configurable recovery interval discards
-newly captured frames after playback, then resets stateful processors. This is capture gating, not
-acoustic echo cancellation. It prevents controlled fake assistant audio from becoming an ordinary
-user turn, but physical speaker leakage still requires validation.
+The default and only automatically validated architecture is half-duplex. Continuous capture is
+stopped before STT/Core/TTS/playback and restarted only after processing. A configurable recovery
+interval discards newly captured frames after playback, then resets stateful processors. This is
+capture gating, not acoustic echo cancellation. It prevents controlled fake assistant audio from
+becoming an ordinary user turn, but physical speaker leakage still requires validation.
 
 `KOSMOS_VOICE_ACOUSTIC_BARGE_IN_ENABLED` exists as an explicit experimental gate and defaults to
 false. Enabling it currently returns a clear configuration error. Reliable acoustic barge-in needs

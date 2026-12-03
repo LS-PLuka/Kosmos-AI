@@ -82,6 +82,8 @@ Ubuntu procedure and
 separate implementation, physical, and product acceptance gates are in the
 [Stage 02 Physical Voice Validation Checklist](voice-validation-checklist.md). Automated voice
 benchmark tests use synthetic scalar evidence and never open audio hardware or load a model.
+The [Voice Foundation Closure](voice-foundation-closure.md) records the initial supported scope,
+Stage 02.8.C evidence reconciliation, explicit deferrals, and concise resume checklist.
 
 ## Package layout
 

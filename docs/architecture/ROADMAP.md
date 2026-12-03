@@ -63,11 +63,13 @@ offline validation remain pending and must not be inferred from the automated su
   scenario catalog, privacy-safe reports, CLI, and procedures implemented with automated
   validation and integrated
   - **02.8.A — Benchmark Infrastructure:** integrated
-  - **02.8.B — Physical Validation:** pending real component, physical Ubuntu, acoustic, offline,
-    performance, model-selection, and threshold evidence
-  - **02.8.C — Final Refinements:** pending evidence-driven corrections, definitive voice
-    selection, speech cadence approval, custom wake word, acoustic barge-in, incremental speech
-    synthesis, and final product-experience approval
+  - **02.8.B — Physical Validation:** explicitly deferred after initial maintainer-observed Ubuntu
+    interaction; real component, reproducible physical Ubuntu, acoustic, offline, performance,
+    model-selection, and threshold evidence remain pending
+  - **02.8.C — Final Refinements:** initial manual-activation, half-duplex milestone closed after
+    deterministic personality, endpoint, and evaluation-tooling refinements; definitive voice and
+    cadence selection, custom wake word, acoustic barge-in, incremental synthesis, complete
+    physical validation, and final product-experience approval are explicitly deferred
 
 Stage 02.1 provides backend-independent PCM models and ports, bounded capture and playback,
 SoundDevice/PortAudio discovery, optional installation, and explicit diagnostics. Stage 02.2 adds
@@ -86,8 +88,11 @@ fully validated. Faster Whisper and ONNX Runtime are optional and model files ar
 openWakeWord 0.6.0 package is not installed because its Linux TFLite dependency is incompatible
 with Python 3.12; Kosmos uses a minimal direct ONNX adapter based on its pinned pipeline revision.
 
-Stage 02.8.B and 02.8.C are gates before Stage 03 begins. The maintainer may re-plan their sequence,
-but unresolved work must not be silently transferred or described as validated.
+The maintainer explicitly re-planned the outstanding Stage 02.8.B and 02.8.C physical and product
+gates so intelligence development can proceed with manual activation and half-duplex interaction as
+the initial voice scope. The deferred work remains a gate for full Stage 02 physical, acoustic,
+offline, and product approval and must not be described as validated. See the
+[Voice Foundation Closure](../development/voice-foundation-closure.md).
 
 ## Cross-cutting delivery rules for Stages 03–10
 
