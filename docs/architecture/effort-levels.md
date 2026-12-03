@@ -34,6 +34,12 @@ bounded budgets differ, but no stronger internal thinking intensity is claimed.
 `UnsupportedEffortLevelError`; neither silently falls back to High. Expert delegation and automatic
 classification remain future work.
 
+Stage 02B keeps these functional defaults while evaluating broader strategies: context depth,
+response reservation, thinking, planning, future retrieval eligibility, inference count, tool
+proposals, verification, latency, and CPU/GPU/RAM budgets. Changes require versioned comparative
+evidence rather than intuition. `AUTO` cannot become an implicit permission escalation or silent
+provider selector, and `EXPERT` cannot imply external delegation without its own authorization.
+
 ## Validation and configuration
 
 `EffortPolicy` is immutable. It rejects booleans used as integers, negative or unlimited counts,
@@ -43,4 +49,9 @@ environment variables, or model output.
 
 Tool authorization is a separate intersection of registered, selected, explicitly allowed, and
 `PURE` definitions. Increasing effort never expands that intersection. Defaults are provisional
-engineering hypotheses; Stage 01.8 will measure real latency and quality before calibration.
+engineering hypotheses; Stage 02B comparative evaluation must measure real latency and quality
+before calibration.
+
+Evaluation follows [Evaluation and Observability](EVALUATION-AND-OBSERVABILITY.md). A report must
+record the exact effort policy and distinguish improvements caused by additional inference from
+those caused by context, routing, tools, or verification.

@@ -1,0 +1,72 @@
+# Evaluation and Observability
+
+## Status and purpose
+
+This document defines the evaluation system introduced by Stage 02B while preserving the existing
+Core and voice benchmark infrastructure. It does not claim that the proposed datasets or new
+behavioral baselines already exist. Current validation status is maintained in
+[Implementation Status](IMPLEMENTATION-STATUS.md).
+
+## Evaluation categories
+
+| Category | Question | Typical evidence |
+| --- | --- | --- |
+| Traditional software tests | Do deterministic contracts and regressions behave correctly? | Pytest assertions with fakes and controlled inputs |
+| Model behavioral evals | Does a named model/configuration follow the intended behavior? | Versioned cases, deterministic graders, and manual rubrics |
+| Agent task-success evals | Does the bounded harness complete representative multi-step tasks? | Outcome, tool, evidence, policy, and failure-state records |
+| Retrieval evals | Does access-scoped retrieval return relevant grounded evidence? | Recall@K, Precision@K, MRR, groundedness, and scope violations |
+| Performance benchmarks | Is the configuration viable on target hardware? | TTFT, throughput, p50/p95 latency, CPU, GPU, RAM, VRAM, and inference counts |
+
+Passing software tests does not validate model behavior. A valid schema does not establish factual
+correctness. A successful model answer does not prove tool execution. Simulated evidence does not
+prove real components, physical hardware, offline behavior, or product quality.
+
+## Datasets and graders
+
+Stage 02B begins a versioned, representative PT-BR dataset for intent interpretation, tool
+selection and arguments, instruction following, conversation and personality, ambiguity and
+failure, direct and indirect prompt injection, and authorization. Later versions add memory,
+retrieval, and multi-step execution only when those capabilities exist.
+
+Cases record purpose, input, trusted context, available tools, expected deterministic facts,
+allowed alternatives, forbidden effects, grader, and sensitivity. Synthetic and real-environment
+cases are labeled separately. Private conversations, credentials, recordings, and proprietary
+content are excluded unless specifically consented and protected outside the repository.
+
+Deterministic graders are preferred for schema validity, exact calculations, tool names and
+arguments, policy decisions, citations, execution evidence, latency, and resource limits. Manual
+rubrics remain valid for personality, clarity, ambiguity handling, and subjective quality.
+LLM-as-a-judge is optional, versioned, disclosed, calibrated against human review, and never the
+sole or mandatory paid evaluation mechanism.
+
+## Comparative experiments
+
+Use the same versioned task set to compare, when available:
+
+1. model-only baseline;
+2. model with the existing harness and tools;
+3. improved context construction and routing;
+4. memory and RAG after Stage 05 implementation; and
+5. Skills, workflows, and deterministic verification after their implementation.
+
+Ablations remove one change at a time where practical. Reports include task success, tool
+selection and argument accuracy, groundedness, policy violations, TTFT, throughput, p50/p95
+latency, CPU/GPU/RAM/VRAM, and inference count. Retrieval reports add Recall@K, Precision@K, and
+MRR. Results distinguish cold and warm execution and simulated, local-real, physical, offline, and
+subjective evidence.
+
+Every report registers the exact model and artifact revision, quantization, provider, context and
+effort configuration, dataset version, software revision, operating system, hardware, evidence
+mode, and relevant dependency versions. Failed, skipped, unavailable, and passed are distinct.
+
+## Operational traces
+
+Structured traces may record task and turn identifiers, component versions, route and stop reason,
+context category counts, inference and tool counts, timing, resource measurements, authorization
+decision references, redacted tool outcomes, evidence references, cancellation, and verification
+state. They do not indiscriminately store prompts, raw user content, secrets, credentials, private
+documents, recordings, or hidden model reasoning.
+
+Trace retention is purpose-limited and configurable. Redaction must not hide whether an operation
+was attempted, authorized, executed, failed, cancelled, or left uncertain. Observability is
+evidence for diagnosis and evaluation, not an authorization channel.

@@ -25,6 +25,10 @@ The future product direction is consolidated in the [Product Vision](VISION.md).
 [Skills Specification](SKILLS-SPECIFICATION.md) describe approved future scope and provisional
 design decisions. They do not make those capabilities available.
 
+The [Implementation Status](IMPLEMENTATION-STATUS.md) is the canonical current-evidence summary.
+The [Official Roadmap](ROADMAP.md) is canonical for sequence and acceptance gates. The repository
+[Documentation Map](../README.md) defines the remaining ownership boundaries.
+
 Modules may later use `domain`, `application`, `infrastructure`, and `presentation` subdirectories,
 but only after implemented behavior demonstrates the need. Empty architectural layers are avoided.
 
@@ -82,7 +86,17 @@ Tests and future integrations can substitute implementations without changing th
 
 ## Architectural references
 
+- [Implementation Status](IMPLEMENTATION-STATUS.md): canonical implemented, validated, reported,
+  pending, planned, and deferred states
 - [Product Vision](VISION.md): approved long-term identity, experience, principles, and boundaries
+- [Context Engineering](CONTEXT-ENGINEERING.md): task-specific context, trust, budgets, compaction,
+  and future retrieval input
+- [Memory and Knowledge Architecture](MEMORY-AND-KNOWLEDGE.md): Stage 05 memory categories,
+  lifecycle, RAG pipeline, and candidate technologies
+- [Evaluation and Observability](EVALUATION-AND-OBSERVABILITY.md): separate evaluation categories,
+  datasets, comparative experiments, metrics, and structured traces
+- [MCP Interoperability](MCP-INTEROPERABILITY.md): optional protocol adapter and native policy
+  boundaries
 - [Multi-Agent Architecture](MULTI-AGENT-ARCHITECTURE.md): future unified specialized roles,
   supervision, resources, and collaborative workflows
 - [Autonomy and Permissions](AUTONOMY-AND-PERMISSIONS.md): future deterministic authorization,
@@ -132,4 +146,6 @@ Tests and future integrations can substitute implementations without changing th
 - [Intelligence Architecture](INTELLIGENCE-ARCHITECTURE.md): hybrid intelligence, providers,
   effort levels, and planned web research
 - [Security and Privacy Principles](SECURITY-AND-PRIVACY.md): trust and authorization constraints
-- [Official Roadmap](ROADMAP.md): incremental delivery stages and implementation status
+- [Official Roadmap](ROADMAP.md): incremental delivery stages, dependencies, and acceptance gates
+- [Architecture Decision Records](decisions/README.md): accepted cross-cutting rationale and open
+  technology selections

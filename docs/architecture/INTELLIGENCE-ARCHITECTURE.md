@@ -19,6 +19,10 @@ presentation layer. R6 completes automated cross-component regression review on 
 branch. Live runtime, behavioral, performance, hardware, and offline validation remain pending.
 External agents and web intelligence still require separate roadmap stages.
 
+Stage 02B is the approved next intelligence phase. It evolves the existing Core Orchestrator and
+does not make persistent memory, RAG, specialized agents, system control, or MCP integrations
+available. Current evidence is summarized in [Implementation Status](IMPLEMENTATION-STATUS.md).
+
 Stages 02.1–02.7 and Stage 02.8.A are integrated with automated validation. The initial
 manual-activation, half-duplex voice milestone is closed; Stage 02.8.B physical validation and the
 deferred Stage 02.8.C acoustic and product refinements remain pending but no longer block continued
@@ -40,6 +44,33 @@ to the operating system or terminal. User intent, authorization, and execution r
 Exact calculations, counts, state checks, validation, authorization, and other deterministic work
 belong in Python. LLM output may propose an operation, but software validates its arguments and
 policy before any execution.
+
+## Agent harness
+
+Kosmos evolves the existing Core Orchestrator into the agent harness. It does not introduce a
+competing planner, supervisor, or framework. One bounded turn or task may interpret intent, choose
+a deterministic route or inference strategy, decompose a multi-step request, build task-specific
+context, request structured proposals, execute authorized tools, verify evidence, and communicate
+one accountable outcome.
+
+Every loop has explicit inference, tool, context, time, resource, and correction budgets. Terminal
+states include completion, clarification required, denial, context limit, inference limit, tool
+limit, timeout, cancellation, partial result, failed verification, and uncertain execution.
+Cancellation propagates through inference and cooperative tools; software records whether a side
+effect may already have occurred. Failure recovery is bounded and reason-specific: invalid model
+structure may receive a limited correction attempt, transient idempotent operations may be retried
+only under declared policy, and sensitive or uncertain effects are never blindly replayed.
+
+Operational evidence records selected route, trusted configuration, context-category counts,
+proposals, authorization decisions, real tool results, stop reason, timing, and verification state
+without indiscriminately storing raw private content or hidden model reasoning. Future memory and
+retrieval enter through an access-scoped context boundary defined for Stage 05.
+
+Probabilistic responsibilities are intent interpretation, ambiguity detection, decomposition,
+language understanding, relevance ranking, planning suggestions, and user communication.
+Deterministic responsibilities are state lookup, exact computation, schema validation,
+authorization, limits, execution, idempotency policy, evidence capture, cancellation state, and
+claims about completed effects.
 
 Voice activity and future transcripts are untrusted inputs, not authorization. Stage 02.4 keeps
 local VAD and deterministic segmentation outside the intelligence boundary and never invokes an
@@ -139,6 +170,31 @@ embedding, RAG, or promise that omitted information remains available to the mod
 context metrics expose counts and sizes without exposing content. See
 [Conversation Engine](conversation-engine.md) and [Core Orchestration](core-orchestration.md).
 
+Stage 02B extends this boundary with dynamic, task-specific construction, trust labeling, response
+reservation, measured token accounting where supported, and specialized internal prompts. Exact
+allocations remain an evaluation result, not an architectural constant. See
+[Context Engineering](CONTEXT-ENGINEERING.md).
+
+## Structured inference and intent routing
+
+Structured inference is an optional provider capability expressed in Kosmos concepts, not an
+Ollama-specific requirement and not a replacement for `LLMProvider`. A request pairs a versioned,
+bounded schema with task instructions and a declared invalid-output policy. Trusted software
+parses and validates types, required fields, enums, sizes, nesting, and semantic constraints before
+the result can influence routing or tools.
+
+Invalid output produces an explicit failure or at most a configured bounded correction that
+includes validation errors without widening scope. Ambiguous requests produce a clarification or a
+safe, reversible default only when policy defines one. A valid structure is still an untrusted
+model claim: it does not establish factual correctness, user identity, authorization, execution,
+or verification.
+
+Routing prefers deterministic handlers for unambiguous supported operations and avoids a model
+call when inference adds no value. Otherwise a model may classify or propose a route from the
+smallest relevant set. Software validates the selected capability, required inputs, tool
+availability, and policy before continuing. Free-form conversation remains available when a schema
+would add ceremony without reliability.
+
 ## Effort levels
 
 Effort levels are Kosmos Core abstractions, not native Qwen levels. The installed model exposes
@@ -154,6 +210,12 @@ deadline, and streaming policy.
 
 Effort never grants authority. High does not enable external research, delegation, or additional
 permissions. Low is the configurable default. See [Effort Levels](effort-levels.md).
+
+Stage 02B evaluates effort as an execution strategy spanning context depth, thinking mode,
+planning, future retrieval eligibility, inference count, tool proposals, response reserve,
+verification, deadline, and resource budget. Existing functional defaults remain unchanged until
+comparative evidence justifies a revision. Effort never selects a provider silently or expands
+permissions, data access, external disclosure, or tool risk.
 
 ## Tool-calling boundary
 
@@ -177,6 +239,17 @@ authorization, and provider capability. It neither changes the stored session in
 duplicates tool schemas. Deterministic software remains authoritative for arguments, execution,
 limits, and results; model prose is never execution evidence.
 
+Stage 02B preserves the registry, executor, provider capability, and authorization boundaries while
+evaluating domain-based discovery and relevant-tool filtering. Discovery narrows candidates; the
+effective set remains the intersection of registered, selected, risk-eligible, provider-supported,
+and explicitly authorized tools. Arguments and results are validated, and only executor evidence
+can support a claim that execution occurred.
+
+Correction, retry, idempotency, and replay policy are tool-specific. Pure deterministic calls may
+be safely recomputed; read and external operations require freshness and rate limits; mutating
+operations require idempotency keys or explicit no-replay behavior where applicable. An unknown
+outcome is reported as unknown and requires inspection before a new attempt.
+
 ## Future specialized-agent orchestration
 
 Kosmos is planned to expose one assistant identity while selectively routing bounded work to the
@@ -194,6 +267,13 @@ outcomes. External agents remain untrusted delegated workers and cannot authoriz
 
 See the [Multi-Agent Architecture](MULTI-AGENT-ARCHITECTURE.md) and
 [Autonomy and Permissions](AUTONOMY-AND-PERMISSIONS.md) for the future design boundaries.
+
+Agents are bounded responsibility profiles sharing inference and central policy, not necessarily
+models, processes, or services. Handoffs carry task scope, context manifest, permissions required,
+budgets, evidence, uncertainty, and terminal state. The accountable owner remains visible and
+cannot delegate authority. Stage 03B prepares the independent Agents-PedroLuka contract; Stage 04
+implements its Kosmos adapter and may evaluate an MCP client when justified. See
+[MCP Interoperability](MCP-INTEROPERABILITY.md).
 
 ## Optional external intelligence
 
@@ -232,3 +312,17 @@ content is untrusted and has no authority to approve operations. The design must
 injection, malicious external instructions, and personal-data exposure. Self-hosting a search
 frontend does not guarantee local-only processing because queries may still reach external search
 engines.
+
+## Evaluation and resource discipline
+
+Traditional tests, model behavioral evaluations, agent task-success evaluations, retrieval
+evaluations, and performance benchmarks answer different questions. Stage 02B establishes
+versioned PT-BR baselines and comparative experiments before changing defaults. Reports identify
+model, artifact, quantization, context, dataset, software, environment, cold/warm state, and
+simulated or real evidence. See [Evaluation and Observability](EVALUATION-AND-OBSERVABILITY.md).
+
+The harness budgets CPU, GPU, RAM, VRAM, tokens, time, and inference count for the target Ryzen 5
+5500, RTX 3050 6 GB, and 16 GB RAM system. Shared inference is scheduled rather than multiplied by
+role. When resources are unavailable, Kosmos reduces optional context or specialization, queues
+bounded work, uses a deterministic path, or returns a transparent degraded result; it does not
+weaken policy or silently move data to an external provider.

@@ -3,8 +3,9 @@
 ## Status and purpose
 
 This document defines the approved long-term product direction for Kosmos. It is a product vision,
-not a statement that future capabilities are implemented. Current implementation and validation
-status remain authoritative in the [official roadmap](ROADMAP.md).
+not a statement that future capabilities are implemented. Current evidence is authoritative in
+[Implementation Status](IMPLEMENTATION-STATUS.md); delivery sequence and gates remain authoritative
+in the [Official Roadmap](ROADMAP.md).
 
 Kosmos is a source-available, local-first personal intelligence system that acts as one coherent
 assistant. It is intended to perceive, understand, remember, reason, plan, execute, delegate,
@@ -92,5 +93,7 @@ half-duplex interaction are the initial voice milestone; definitive voice and ca
 the custom wake word, acoustic barge-in, incremental synthesis, complete offline validation, and
 final product approval remain unresolved requirements rather than completed gates. Stage 03B is a
 planned independent-project phase between Stages 03 and 04, not an implemented Kosmos capability;
-Stage 04 remains responsible for the actual Kosmos integration. Future stages and acceptance gates
-are defined in the [official roadmap](ROADMAP.md).
+Stage 04 remains responsible for the actual Kosmos integration. Stage 02B is the approved next
+phase for intelligence harness consolidation and does not implement persistent memory, full RAG,
+system control, or a complete multi-agent runtime. Future stages and acceptance gates are defined
+in the [official roadmap](ROADMAP.md).
