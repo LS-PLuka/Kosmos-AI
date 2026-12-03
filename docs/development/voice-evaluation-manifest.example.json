@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "engine": {
+    "executable": "/absolute/path/to/piper",
+    "sha256": "REPLACE_WITH_LOCALLY_CALCULATED_LOWERCASE_SHA256",
+    "version": "1.8.0"
+  },
+  "voices": [
+    {
+      "id": "razo",
+      "model_path": "/absolute/path/to/razo/pt-BR-razo-medium.onnx",
+      "config_path": "/absolute/path/to/razo/pt-BR-razo-medium.onnx.json",
+      "model_sha256": "91c815ae67edd7fbdd37925e3639a6c3dc5f57e58034223caac2a5ec5ecf548f",
+      "config_sha256": "REPLACE_WITH_LOCALLY_CALCULATED_LOWERCASE_SHA256",
+      "source_repository": "https://huggingface.co/Lucasllfs/Razo-piper-voice",
+      "source_revision": "9fd8930ed8da7a3edc086a0da8eec786d1ebce70",
+      "model_card_url": "https://huggingface.co/Lucasllfs/Razo-piper-voice/tree/9fd8930ed8da7a3edc086a0da8eec786d1ebce70"
+    },
+    {
+      "id": "cadu",
+      "model_path": "/absolute/path/to/cadu/pt_BR-cadu-medium.onnx",
+      "config_path": "/absolute/path/to/cadu/pt_BR-cadu-medium.onnx.json",
+      "model_sha256": "REPLACE_WITH_LOCALLY_CALCULATED_LOWERCASE_SHA256",
+      "config_sha256": "REPLACE_WITH_LOCALLY_CALCULATED_LOWERCASE_SHA256",
+      "source_repository": "https://huggingface.co/rhasspy/piper-voices",
+      "source_revision": "0ca208afc2a2ee102b1e961e72e0a7e4907be3d0",
+      "model_card_url": "https://huggingface.co/rhasspy/piper-voices/blob/0ca208afc2a2ee102b1e961e72e0a7e4907be3d0/pt/pt_BR/cadu/medium/MODEL_CARD"
+    },
+    {
+      "id": "faber",
+      "model_path": "/absolute/path/to/faber/pt_BR-faber-medium.onnx",
+      "config_path": "/absolute/path/to/faber/pt_BR-faber-medium.onnx.json",
+      "model_sha256": "REPLACE_WITH_LOCALLY_CALCULATED_LOWERCASE_SHA256",
+      "config_sha256": "REPLACE_WITH_LOCALLY_CALCULATED_LOWERCASE_SHA256",
+      "source_repository": "https://huggingface.co/rhasspy/piper-voices",
+      "source_revision": "0ca208afc2a2ee102b1e961e72e0a7e4907be3d0",
+      "model_card_url": "https://huggingface.co/rhasspy/piper-voices/blob/0ca208afc2a2ee102b1e961e72e0a7e4907be3d0/pt/pt_BR/faber/medium/MODEL_CARD"
+    },
+    {
+      "id": "jeff",
+      "model_path": "/absolute/path/to/jeff/pt_BR-jeff-medium.onnx",
+      "config_path": "/absolute/path/to/jeff/pt_BR-jeff-medium.onnx.json",
+      "model_sha256": "REPLACE_WITH_LOCALLY_CALCULATED_LOWERCASE_SHA256",
+      "config_sha256": "REPLACE_WITH_LOCALLY_CALCULATED_LOWERCASE_SHA256",
+      "source_repository": "https://huggingface.co/rhasspy/piper-voices",
+      "source_revision": "0ca208afc2a2ee102b1e961e72e0a7e4907be3d0",
+      "model_card_url": "https://huggingface.co/rhasspy/piper-voices/blob/0ca208afc2a2ee102b1e961e72e0a7e4907be3d0/pt/pt_BR/jeff/medium/MODEL_CARD"
+    }
+  ]
+}

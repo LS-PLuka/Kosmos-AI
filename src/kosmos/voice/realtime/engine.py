@@ -7,7 +7,7 @@ from collections import deque
 from collections.abc import Callable
 from dataclasses import replace
 
-from kosmos.voice.audio import AudioFormat, ContinuousAudioCapture
+from kosmos.voice.audio import AudioChunk, AudioFormat, CapturedAudioChunk, ContinuousAudioCapture
 from kosmos.voice.exceptions import AudioCaptureError, AudioConfigurationError, VoiceError
 from kosmos.voice.orchestration import (
     ActivationMode,
@@ -24,6 +24,7 @@ from kosmos.voice.realtime.models import (
 )
 from kosmos.voice.vad import (
     AudioWindow,
+    SegmentationResult,
     SpeechEventType,
     SpeechSegmenter,
     Utterance,
@@ -152,6 +153,8 @@ class RealTimeVoiceSession:
         self._captured_frames = 0
         self._capture_blocks = 0
         self._queue_high_water_mark = 0
+        self._recovery_discarded_frames = 0
+        self._insufficient_speech_count = 0
 
     @property
     def state(self) -> RealTimeSessionState:
@@ -198,9 +201,12 @@ class RealTimeVoiceSession:
                 self._captured_frames += captured.audio.frame_count
                 self._capture_blocks += 1
                 if recovery_frames:
-                    recovery_frames = max(0, recovery_frames - captured.audio.frame_count)
-                    self._distributor.discard(captured)
-                    continue
+                    discarded_frames = min(recovery_frames, captured.audio.frame_count)
+                    recovery_frames -= discarded_frames
+                    self._recovery_discarded_frames += discarded_frames
+                    captured = self._discard_recovery_prefix(captured, discarded_frames)
+                    if captured is None:
+                        continue
 
                 frames = self._distributor.push(captured)
                 self._queue_high_water_mark = max(
@@ -229,6 +235,8 @@ class RealTimeVoiceSession:
 
                 activation_frames += captured.audio.frame_count
                 if utterance is None:
+                    if self._state is RealTimeSessionState.CAPTURING_SPEECH:
+                        continue
                     timeout = (
                         self._settings.follow_up_timeout_seconds
                         if follow_up
@@ -236,7 +244,7 @@ class RealTimeVoiceSession:
                     )
                     if activation_frames < round(timeout * self._input_format.sample_rate):
                         continue
-                    self._segmenter.discard()
+                    self._record_segmentation(self._segmenter.discard())
                     if self._settings.activation_mode is ActivationMode.WAKE_WORD:
                         active = False
                         follow_up = False
@@ -311,6 +319,9 @@ class RealTimeVoiceSession:
                 queue_high_water_mark=self._queue_high_water_mark,
                 discontinuity_count=self._distributor.discontinuity_count,
                 interaction_count=len(interactions),
+                recovery_discarded_frames=self._recovery_discarded_frames,
+                insufficient_speech_count=self._insufficient_speech_count,
+                vad_residual_frames=self._distributor.vad_pending_frames,
             ),
             failure,
         )
@@ -343,6 +354,7 @@ class RealTimeVoiceSession:
         for window in windows:
             activity = await asyncio.to_thread(self._detector.evaluate, window)
             segmented = self._segmenter.accept(window, activity)
+            self._record_segmentation(segmented)
             if any(
                 event.type is SpeechEventType.SPEECH_STARTED for event in segmented.events
             ) and self._state in {
@@ -377,13 +389,37 @@ class RealTimeVoiceSession:
 
     def _reset_after_discontinuity(self) -> None:
         self._detector.reset()
-        self._segmenter.discard()
+        self._record_segmentation(self._segmenter.discard())
         if self._wake_word_detector is not None:
             self._wake_word_detector.reset()
         if self._activation_policy is not None:
             self._activation_policy.reset()
         if self._state is RealTimeSessionState.CAPTURING_SPEECH:
             self._transition(RealTimeSessionState.LISTENING)
+
+    def _discard_recovery_prefix(
+        self,
+        captured: CapturedAudioChunk,
+        frame_count: int,
+    ) -> CapturedAudioChunk | None:
+        byte_count = frame_count * captured.audio.format.bytes_per_frame
+        prefix = CapturedAudioChunk(
+            AudioChunk(captured.audio.data[:byte_count], captured.audio.format),
+            captured.start_frame,
+            captured.discontinuity,
+        )
+        self._distributor.discard(prefix)
+        if frame_count == captured.audio.frame_count:
+            return None
+
+        suffix = AudioChunk(captured.audio.data[byte_count:], captured.audio.format)
+        return CapturedAudioChunk(suffix, prefix.end_frame)
+
+    def _record_segmentation(self, result: SegmentationResult) -> None:
+        self._insufficient_speech_count += sum(
+            event.type is SpeechEventType.UTTERANCE_DISCARDED and event.utterance_id is None
+            for event in result.events
+        )
 
     async def _start_capture(self) -> None:
         await asyncio.to_thread(

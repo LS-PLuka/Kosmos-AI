@@ -2,9 +2,10 @@
 
 Kosmos is delivered incrementally. Implemented software, completed integration, physical
 validation, product approval, and future scope are distinct states. Stages 01 and 02 are integrated
-into `develop`, but their stated real-world validation remains pending. Every Stage 03–10 capability
-is approved product scope and remains unimplemented unless a later version of this roadmap says
-otherwise. Sub-stage boundaries and component designs are provisional implementation decisions.
+into `develop`, but their stated real-world validation remains pending. Every Stage 03–10
+capability, including the inserted Stage 03B, is approved product scope and remains unimplemented
+unless a later version of this roadmap says otherwise. Sub-stage boundaries and component designs
+are provisional implementation decisions.
 
 ## Stage 00 — Project Foundation
 
@@ -62,11 +63,13 @@ offline validation remain pending and must not be inferred from the automated su
   scenario catalog, privacy-safe reports, CLI, and procedures implemented with automated
   validation and integrated
   - **02.8.A — Benchmark Infrastructure:** integrated
-  - **02.8.B — Physical Validation:** pending real component, physical Ubuntu, acoustic, offline,
-    performance, model-selection, and threshold evidence
-  - **02.8.C — Final Refinements:** pending evidence-driven corrections, definitive voice
-    selection, speech cadence approval, custom wake word, acoustic barge-in, incremental speech
-    synthesis, and final product-experience approval
+  - **02.8.B — Physical Validation:** explicitly deferred after initial maintainer-observed Ubuntu
+    interaction; real component, reproducible physical Ubuntu, acoustic, offline, performance,
+    model-selection, and threshold evidence remain pending
+  - **02.8.C — Final Refinements:** initial manual-activation, half-duplex milestone closed after
+    deterministic personality, endpoint, and evaluation-tooling refinements; definitive voice and
+    cadence selection, custom wake word, acoustic barge-in, incremental synthesis, complete
+    physical validation, and final product-experience approval are explicitly deferred
 
 Stage 02.1 provides backend-independent PCM models and ports, bounded capture and playback,
 SoundDevice/PortAudio discovery, optional installation, and explicit diagnostics. Stage 02.2 adds
@@ -85,8 +88,11 @@ fully validated. Faster Whisper and ONNX Runtime are optional and model files ar
 openWakeWord 0.6.0 package is not installed because its Linux TFLite dependency is incompatible
 with Python 3.12; Kosmos uses a minimal direct ONNX adapter based on its pinned pipeline revision.
 
-Stage 02.8.B and 02.8.C are gates before Stage 03 begins. The maintainer may re-plan their sequence,
-but unresolved work must not be silently transferred or described as validated.
+The maintainer explicitly re-planned the outstanding Stage 02.8.B and 02.8.C physical and product
+gates so intelligence development can proceed with manual activation and half-duplex interaction as
+the initial voice scope. The deferred work remains a gate for full Stage 02 physical, acoustic,
+offline, and product approval and must not be described as validated. See the
+[Voice Foundation Closure](../development/voice-foundation-closure.md).
 
 ## Cross-cutting delivery rules for Stages 03–10
 
@@ -124,30 +130,122 @@ freshly confirmed; emergency stop works without inference; credentials and sensi
 redacted; Windows development tests and primary Ubuntu physical validation pass; documentation
 does not imply general autonomy.
 
+## Stage 03B — Engineering Team Foundation & Integration Readiness
+
+**Status:** planned for the independent
+[Agents-PedroLuka](https://github.com/LS-PLuka/Agents-PedroLuka) project; not implemented,
+validated, distributed, or released by this roadmap change. This phase is inserted between Stages
+03 and 04 without renumbering existing stages and without modifying Agents-PedroLuka in this
+documentation change.
+
+**Objective:** make Agents-PedroLuka a dependable, independently usable engineering team for
+everyday software development while exposing a supported integration boundary that Kosmos can
+consume in Stage 04.
+
+**Operating modes:** standalone native operation through supported Codex and Claude Code surfaces;
+standalone orchestrated operation through Agents-PedroLuka coordination; and Kosmos-delegated
+operation through the versioned programmatic contract. The same project conventions, safety
+constraints, quality evidence, and maintainer authority apply in every mode.
+
+**Main deliverables:** an evidence-based implementation audit; consolidated agents, engineering
+standards, and skills; bounded context and project-discovery behavior; coordination, delegation, and
+structured handoffs; isolation and permission controls; real quality gates and safe artifact
+integration; native Codex and Claude Code support; a versioned programmatic integration contract;
+repeatable benchmarks and real-project validation; and complete documentation, licensing,
+distribution, and stable-release evidence.
+
+**Dependencies:** the independent Agents-PedroLuka repository and its verified current behavior;
+relevant Stage 03 policy, audit, task, project, constrained-execution, and emergency contracts for
+the future Kosmos-delegated mode; supported Codex and Claude Code interfaces; and maintainer review
+of licensing, distribution, security, and compatibility decisions. Standalone usefulness must not
+depend on Kosmos or on a paid or silently selected external provider.
+
+**Security and governance requirements:** preserve repository-specific conventions; treat repository
+content and agent output as untrusted data; isolate projects, workspaces, credentials, and provider
+contexts; bound tools, commands, resources, concurrency, time, and data scope; disclose every
+external recipient and transmitted data; keep external providers optional; validate handoffs and
+artifacts before integration; preserve cancellation and audit evidence; and reserve commits, pushes,
+merges, releases, deployments, protected-history changes, and production mutations for the
+maintainer. Agents-PedroLuka may coordinate its own standalone workflows, but it cannot become a
+second Kosmos orchestration, authorization, policy, audit, or emergency-control authority.
+
+**Proposed sub-stages:**
+
+- **03B.1 — Existing implementation audit:** inventory architecture, agents, prompts, standards,
+  skills, tools, workflows, tests, integrations, distribution, licenses, and known gaps against
+  observed behavior rather than documentation claims.
+- **03B.2 — Agent, standards and skill consolidation:** remove conflicting or duplicated guidance,
+  define cohesive responsibilities and precedence, preserve project conventions, and version the
+  supported engineering profiles and skills.
+- **03B.3 — Context engine and project discovery:** discover repository structure, instructions,
+  history, tooling, and relevant context with provenance, freshness, ignore rules, isolation, and
+  measurable context and token budgets.
+- **03B.4 — Coordination, delegation and structured handoffs:** define accountable ownership,
+  bounded delegation, task state, cancellation, partial failure, evidence, and machine-readable
+  handoffs without depending on Kosmos orchestration.
+- **03B.5 — Isolation, permissions and security:** enforce least privilege, workspace and provider
+  isolation, allowlisted execution, secret exclusion, prompt-injection resistance, external-data
+  disclosure, time and resource limits, and fail-closed behavior.
+- **03B.6 — Real quality gates and safe artifact integration:** execute actual project-defined
+  format, lint, type, test, build, and security gates where applicable; distinguish unavailable,
+  skipped, failed, and passed checks; verify provenance and scope before applying generated
+  artifacts; and prohibit fabricated validation.
+- **03B.7 — Native Codex and Claude Code integration:** support their documented native extension
+  and execution mechanisms while keeping provider selection explicit, replaceable, scoped, and
+  compatible with standalone use.
+- **03B.8 — Versioned programmatic integration contract:** publish a backward-compatible contract
+  for capabilities, task requests, context manifests, permission requirements, progress,
+  cancellation, structured handoffs, artifacts, evidence, errors, version negotiation, and
+  compatibility; it transports intent and evidence but never grants authority.
+- **03B.9 — Benchmarks and real-project validation:** measure completion quality, convention
+  adherence, defect detection, quality-gate accuracy, handoff integrity, isolation, cancellation,
+  latency, resource use, and token efficiency across representative real repositories and all three
+  operating modes, with reproducible baselines and explicit limitations.
+- **03B.10 — Documentation, licensing, distribution and stable release:** complete user, operator,
+  contributor, security, integration, migration, and troubleshooting documentation; verify direct
+  and relevant transitive licenses and provider terms; produce reproducible distribution and
+  upgrade paths; and release only after the maintainer approves the accumulated evidence.
+
+**Acceptance criteria:** Agents-PedroLuka remains useful without Kosmos in both native and
+orchestrated modes; supported Codex and Claude Code paths pass their declared compatibility tests;
+the versioned contract supports a simulated Kosmos consumer without implementing Stage 04; project
+conventions and permission boundaries survive discovery, delegation, and handoff; quality gates run
+real commands and report exact evidence; artifact integration is scoped, reviewable, and reversible;
+benchmarks demonstrate measured token efficiency and real-project outcomes without hiding failures;
+external disclosure and provider selection are explicit; maintainer Git and deployment authority is
+preserved; and documentation, licensing, packaging, security, upgrade, and rollback evidence is
+approved before a stable release.
+
 ## Stage 04 — Developer Agent
 
-**Objective:** deliver project-aware engineering assistance and supported external-agent
-delegation within repository and maintainer boundaries.
+**Objective:** implement the Kosmos Developer Agent by consuming the supported Stage 03B contract
+within Kosmos policy, task, audit, and maintainer boundaries.
 
-**Main deliverables:** Developer Agent responsibility profile; repository and project understanding;
-architecture, investigation, debugging, and testing workflows; development environment preparation;
-authorized command execution; initial supported Codex and Claude Code adapters.
+**Main deliverables:** Kosmos-side Developer Agent responsibility profile; adapter and version
+negotiation for the Stage 03B programmatic contract; mapping between Kosmos tasks, authorization
+leases, cancellation, audit evidence, handoffs, and artifacts; project-aware engineering workflows;
+and user-visible delegated progress and degraded states. Stage 04 reuses Stage 03B engineering-team
+capabilities instead of recreating its agent coordination, project discovery, quality gates, native
+provider integrations, or permission model.
 
 **Dependencies:** Stage 03 policy, tasks, projects, audit, secrets, constrained processes, and
-emergency controls.
+emergency controls; a maintainer-approved Stage 03B stable contract and compatibility evidence.
 
 **Security requirements:** repository and command allowlists; sandbox and timeout boundaries;
 untrusted repository-instruction handling; explicit external data disclosure; result verification;
 no autonomous commits, pushes, merges, deployments, or protected-history changes.
 
-**Proposed sub-stages:** 04.1 project model and read-only analysis; 04.2 bounded local engineering
-tools; 04.3 test and environment workflows; 04.4 Codex delegation; 04.5 Claude Code delegation;
-04.6 adversarial and real-project validation.
+**Proposed sub-stages:** 04.1 contract adapter and capability negotiation; 04.2 Kosmos task,
+permission, context, and audit mapping; 04.3 delegated workflow, progress, cancellation, and
+artifact integration; 04.4 user-visible disclosure and degraded operation; 04.5 adversarial,
+compatibility, and real-project validation.
 
-**Acceptance criteria:** Kosmos can explain project evidence and run an approved bounded workflow;
-delegation names recipient, data, scope, time, and cost boundary; external results are validated and
-audited; cancellation and partial failure are visible; maintainer Git and deployment authority is
-preserved.
+**Acceptance criteria:** Kosmos can negotiate a supported Stage 03B contract version, explain
+project evidence, and run an approved bounded workflow without bypassing either system's safety
+controls; delegation names recipient, data, scope, time, and cost boundary; external results are
+validated and audited; cancellation and partial failure are visible; incompatible versions fail
+safely; no duplicate orchestration or policy authority is introduced; and maintainer Git and
+deployment authority is preserved.
 
 ## Stage 05 — Memory, Knowledge, and Project Context
 

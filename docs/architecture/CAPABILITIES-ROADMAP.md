@@ -8,11 +8,12 @@ placement and component boundaries are provisional implementation decisions and 
 maintainer review without removing approved scope.
 
 Common dependencies are abbreviated below: **S3** is the Stage 03 policy, audit, task, emergency,
-and constrained-execution foundation; **M5** is Stage 05 access-scoped memory and retrieval; **E6**
-is the Stage 06 event and scheduling foundation; **D7** is the Stage 07 desktop permission and
-activity experience; **X8** is the Stage 08 external-integration boundary; and **V9** is the Stage
-09 consented perception boundary. All capabilities also depend on the central authorization model
-in [Autonomy and Permissions](AUTONOMY-AND-PERMISSIONS.md).
+and constrained-execution foundation; **E3B** is the independent Agents-PedroLuka engineering-team
+and versioned-contract foundation; **M5** is Stage 05 access-scoped memory and retrieval; **E6** is
+the Stage 06 event and scheduling foundation; **D7** is the Stage 07 desktop permission and activity
+experience; **X8** is the Stage 08 external-integration boundary; and **V9** is the Stage 09
+consented perception boundary. All capabilities also depend on the central authorization model in
+[Autonomy and Permissions](AUTONOMY-AND-PERMISSIONS.md).
 
 ## System and workspace
 
@@ -33,14 +34,21 @@ in [Autonomy and Permissions](AUTONOMY-AND-PERMISSIONS.md).
 
 | Capability | Purpose | Principal dependencies | Security considerations | Stage |
 | --- | --- | --- | --- | --- |
-| Developer Agent | Investigate, plan, edit, and validate within an authorized project | S3; Project Registry | Repository scope, command policy, maintainer Git authority | 04 |
-| Codex delegation | Delegate bounded engineering work through supported CLI or app interfaces | S3; X8 boundary where remote | Explicit disclosure, supported interface, scoped data, audit | 04 |
-| Claude Code integration | Delegate bounded engineering work through a supported interface | S3; X8 boundary | Provider terms, authentication, data and cost consent | 04, hardened in 08 |
-| Repository and project understanding | Build evidence-based models of structure, history, and conventions | Project Registry | Treat repository text as untrusted; respect ignored/private data | 04 |
-| Code investigation, architecture analysis, and testing | Diagnose behavior and validate proposed changes | Developer Agent | Constrained commands, sandboxing, no fabricated results | 04 |
+| Independent engineering-team audit and consolidation | Establish observed baselines and cohesive agents, standards, and skills | Agents-PedroLuka repository; maintainer review | Preserve project conventions; claims require evidence | 03B.1–03B.2 |
+| Context engine and project discovery | Build scoped models of structure, history, instructions, tooling, and conventions | Project workspace; context budgets | Treat repository text as untrusted; respect ignored/private data; provenance and isolation | 03B.3 |
+| Engineering coordination and structured handoffs | Assign accountable work and exchange machine-readable state, evidence, and artifacts | Context engine; task contracts | Bounded delegation, cancellation, partial failure, no authority gain | 03B.4 |
+| Engineering isolation and permissions | Bound workspace, commands, providers, secrets, resources, and time | S3 semantics for delegated mode | Least privilege, explicit external disclosure, fail closed | 03B.5 |
+| Real quality gates and safe artifact integration | Execute applicable project checks and integrate reviewable outputs | Project tooling; handoff provenance | No fabricated validation; scoped, reversible artifact application | 03B.6 |
+| Native Codex and Claude Code operation | Support documented native engineering surfaces independently of Kosmos | Provider-supported interfaces | Explicit selection, scoped data, authentication, terms and cost consent | 03B.7 |
+| Versioned engineering integration contract | Exchange capabilities, requests, progress, cancellation, evidence, errors, and artifacts | E3B | Compatibility negotiation; messages grant no authority | 03B.8 |
+| Engineering benchmarks and real-project validation | Measure quality, safety, performance, handoffs, and token efficiency | Representative repositories; reproducible baselines | Privacy-safe evidence, disclosed limitations, no hidden failures | 03B.9 |
+| Engineering-team distribution and stable release | Document, license, package, migrate, and support Agents-PedroLuka | Completed Stage 03B evidence; maintainer approval | License and provider-term verification; reproducible distribution and rollback | 03B.10 |
+| Kosmos Developer Agent | Expose project-aware engineering assistance through Kosmos | S3; E3B; Project Registry | Repository scope, central policy, maintainer Git authority | 04 |
+| Kosmos engineering-team delegation | Consume the Stage 03B contract and reconcile progress, evidence, and artifacts | S3; E3B; X8 where remote | Explicit disclosure, version checks, scoped data, audit, no duplicate authority | 04 |
+| Code investigation, architecture analysis, and testing | Diagnose behavior through the integrated engineering team | Kosmos Developer Agent; E3B | Constrained commands, sandboxing, real quality evidence | 04 |
 | GitHub and Azure DevOps integration | Read work items, reviews, repositories, and pipeline state; prepare authorized actions | X8 | Scoped tokens, external transmission, mutation confirmation | 08 |
-| Development environment preparation | Check and prepare an approved reproducible workspace | S3; Project Registry; Skills | No silent install, license review, pinned scope, rollback | 04 |
-| Authorized workflow execution | Run bounded build, test, analysis, and maintenance workflows | S3; Developer Agent | Exact command policy, timeout, resources, audit | 04 |
+| Development environment preparation | Check and prepare an approved reproducible workspace | S3; E3B; Project Registry; Skills | No silent install, license review, pinned scope, rollback | 04 |
+| Authorized workflow execution | Run bounded build, test, analysis, and maintenance workflows | S3; E3B; Kosmos Developer Agent | Exact command policy, timeout, resources, audit | 04 |
 
 ## Proactive intelligence and monitoring
 
@@ -130,7 +138,8 @@ review. A conventional chat interface is not the primary experience.
 | Stage | Approved capability groups |
 | --- | --- |
 | 03 | Deterministic policy, task and project foundations; constrained system control; diagnostics; emergency stop |
-| 04 | Developer Agent, repository understanding, engineering workflows, Codex and Claude Code delegation foundations |
+| 03B | Independent Agents-PedroLuka audit, consolidation, context, coordination, isolation, quality gates, native Codex and Claude Code support, versioned contract, benchmarks, and stable release |
+| 04 | Kosmos Developer Agent and policy-controlled consumption of the Stage 03B integration contract |
 | 05 | Persistent memory, knowledge base, project context, documents, RAG, historical knowledge foundations |
 | 06 | Events, schedules, proactive monitoring, briefings, notifications, environments, infrastructure, meetings and routines |
 | 07 | Control Center, Overlay, tray, approved motion, and visible activity, progress, evidence, and permissions |

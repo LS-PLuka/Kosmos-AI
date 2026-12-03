@@ -35,7 +35,7 @@ selection is unknown. The custom Kosmos classifier does not yet exist and must r
 3. Synthesize the equal comparison corpus without playback for Razo, Cadu, Faber, and Jeff where
    independently approved and installed. Record exact revisions, hashes, process/audio durations,
    RTF, amplitude, and clipping. Then conduct the maintainer scorecard at Piper length scales
-   `1.00`, `1.15`, `1.25`, and `1.35`.
+   `1.00`, `1.05`, `1.10`, `1.15`, and the current `1.25` baseline.
 4. Transcribe the consented held-out corpus with Base and Small, separately. Record cold load, warm
    latency, RTF, WER/CER, empty rate, memory, CPU, and exact local model revision.
 5. Replay labeled VAD fixtures and calibrate thresholds/timings without using the test split.
@@ -51,6 +51,30 @@ selection is unknown. The custom Kosmos classifier does not yet exist and must r
    reference, STT/Core/TTS/playback timings, end-of-speech to playback-start latency, and total.
 10. Sample resource contention in separate terminals, then execute a bounded repeated-interaction
     session. Record cleanup and memory trend; do not run an indefinite stress test.
+
+## Endpoint and STT physical comparison
+
+Use one consented, held-out recording set for every comparison. Include short commands, natural
+mid-sentence pauses, continuous speech near the maximum duration, quiet speech, and controlled
+background noise. Keep the microphone, position, system gain, capture format, corpus split, and
+machine load fixed. Record exact model revisions and environment values; store private audio and
+transcripts outside Git.
+
+1. Establish the current VAD settings as the baseline. Replay the same labeled recordings and record
+   onset error, endpoint delay, endpoint reason, retained pre/post-roll, unconfirmed candidates,
+   fixed-boundary contact, residual frames, and discontinuities.
+2. Compare one VAD parameter family at a time on the calibration split: speech/end thresholds,
+   minimum speech, minimum silence, pre-roll, then post-roll. Do not promote a value that improves
+   clipping at the cost of unacceptable false speech or misses. Confirm the candidate once on the
+   untouched test split.
+3. Run Faster Whisper Base and Small over the identical endpointed PCM, using CPU INT8, Portuguese,
+   beam size 1, four threads, the same cold/warm schedule, and the same concurrent-Ollama condition.
+   Compare raw/normalized WER and CER, empty results, trailing speech timestamp gaps, latency, RTF,
+   memory, and CPU. Do not infer missing words from timestamp gaps alone; review the consented
+   reference and audio when a gap or error differs.
+4. Repeat the selected VAD/model pair through bounded capture and real-time half-duplex interaction.
+   Report results separately and retain the existing defaults until the physical evidence and
+   maintainer review justify a configuration or model change.
 
 Resource observation commands:
 
@@ -94,5 +118,8 @@ native pt-BR, masculine identity, controlled cadence, diction, pauses, volume, r
 wake-word reliability.
 
 Record each item as implemented, automatically tested, simulated, physically validated, manually
-approved, pending, or deferred. Stage 02 remains unapproved until all required physical and product
-items have evidence. Acoustic barge-in and incremental synthesis remain outstanding capabilities.
+approved, pending, or deferred. The initial manual-activation, half-duplex milestone is closed for
+continued intelligence development, but Stage 02 still lacks physical and product approval until
+the applicable deferred items have evidence. Acoustic barge-in and incremental synthesis remain
+outstanding capabilities. See the concise [Voice Foundation Closure resume
+checklist](voice-foundation-closure.md#resume-checklist) before restarting this procedure.

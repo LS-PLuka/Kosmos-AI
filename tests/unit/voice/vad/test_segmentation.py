@@ -61,6 +61,24 @@ def test_confirmed_speech_preserves_pre_roll_and_bounded_post_roll() -> None:
     ]
 
 
+def test_endpoint_waits_for_configured_post_roll_when_it_exceeds_confirmation() -> None:
+    settings = _settings(
+        min_speech_ms=32,
+        min_silence_ms=32,
+        pre_roll_ms=0,
+        post_roll_ms=64,
+    )
+    segmenter = DeterministicSpeechSegmenter(settings)
+
+    segmenter.accept(*_input(0, 0.8))
+    pending = segmenter.accept(*_input(1, 0.1))
+    completed = segmenter.accept(*_input(2, 0.1))
+
+    assert pending.utterances == ()
+    assert completed.utterances[0].speech_end_frame == 512
+    assert completed.utterances[0].end_frame == 1_536
+
+
 def test_short_pause_and_hysteresis_band_do_not_split_speech() -> None:
     segmenter = DeterministicSpeechSegmenter(_settings())
     segmenter.accept(*_input(0, 0.8))

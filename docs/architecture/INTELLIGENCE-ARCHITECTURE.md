@@ -19,10 +19,11 @@ presentation layer. R6 completes automated cross-component regression review on 
 branch. Live runtime, behavioral, performance, hardware, and offline validation remain pending.
 External agents and web intelligence still require separate roadmap stages.
 
-Stages 02.1–02.7 and Stage 02.8.A are integrated with automated validation. Stage 02.8.B physical
-validation and Stage 02.8.C final refinements remain pending. Voice activation, transcripts,
-speaker presence, and future visual observations remain untrusted context and never grant
-authority.
+Stages 02.1–02.7 and Stage 02.8.A are integrated with automated validation. The initial
+manual-activation, half-duplex voice milestone is closed; Stage 02.8.B physical validation and the
+deferred Stage 02.8.C acoustic and product refinements remain pending but no longer block continued
+intelligence development by maintainer decision. Voice activation, transcripts, speaker presence,
+and future visual observations remain untrusted context and never grant authority.
 
 ## Hybrid local-first orchestration
 
@@ -200,10 +201,10 @@ Remote intelligence must remain optional, replaceable, explicitly authorized, an
 
 - Google Gemini API is a planned complement for document analysis, complex information
   processing, and specific delegated tasks.
-- Codex is a planned specialized development agent for repository analysis, implementation,
-  testing, and technical review.
-- Claude Code is a planned specialized engineering agent for architecture review, code analysis,
-  and feature development.
+- Codex and Claude Code are planned native engineering surfaces for the independent
+  [Agents-PedroLuka](https://github.com/LS-PLuka/Agents-PedroLuka) project in Stage 03B. Kosmos will
+  not integrate them directly in that phase; Stage 04 will consume the supported, versioned
+  engineering-team contract under Kosmos policy and audit controls.
 - GroqCloud, OpenRouter, and other providers may be evaluated when technically justified.
 
 Kosmos must not assume unlimited free access, permanent model availability, or programmatic rights

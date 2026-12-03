@@ -5,8 +5,9 @@
 Stage 02.8 Phase A provides a versioned scenario catalog, explicit execution provenance,
 deterministic STT/PCM/wake-word metrics, bounded sampling, warm-up separation, privacy-safe JSON and
 Markdown reporting, and a safe CLI. Automated tests use synthetic values only. Ubuntu physical
-validation, model selection, calibration, acoustic review, offline proof, and final refinement are
-Phases B and C and remain pending.
+validation, model selection, calibration, acoustic review, offline proof, and final product
+refinement belong to Phases B and C. They are explicitly deferred from the closed initial
+manual-activation, half-duplex milestone and remain pending.
 
 `SIMULATED` validates benchmark flow, classification, aggregation, and reporting. `LIVE_COMPONENT`
 is reserved for an explicitly supplied real component/fixture executor. The default CLI does not
@@ -24,6 +25,8 @@ uv run --no-sync kosmos-voice-benchmark --suite components --simulated \
   --repetitions 3 --warm-up-runs 1 --output benchmark-results/voice-components-simulated
 uv run --no-sync kosmos-voice-benchmark --suite voice_quality --manual-review \
   --output benchmark-results/voice-quality-scorecard
+uv run --offline --no-sync kosmos-voice-evaluate \
+  --manifest ../kosmos-voice-evaluation.json --validate-only
 ```
 
 Scenario selection is bounded to its suite:
@@ -34,7 +37,10 @@ uv run --no-sync kosmos-voice-benchmark --suite components --simulated \
 ```
 
 Help and listing never import optional backends, load models, open a microphone, or play audio.
-Reports refuse overwrite. They contain scalar metrics and checks, not raw PCM or transcripts.
+Reports refuse overwrite. They contain scalar metrics and checks, not raw PCM or transcripts. The
+separate `kosmos-voice-evaluate` command is the explicitly authorized live Piper matrix. It
+validates local hashes first, never downloads or plays audio, and writes WAV evidence only to a new
+maintainer-selected directory outside Git.
 
 ## Suites and objective metrics
 

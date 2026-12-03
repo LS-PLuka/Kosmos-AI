@@ -27,6 +27,9 @@ class RealTimeSessionMetrics:
     queue_high_water_mark: int
     discontinuity_count: int
     interaction_count: int
+    recovery_discarded_frames: int
+    insufficient_speech_count: int
+    vad_residual_frames: int
 
 
 @dataclass(frozen=True, slots=True)

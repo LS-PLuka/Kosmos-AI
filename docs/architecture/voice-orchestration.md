@@ -24,6 +24,11 @@ through the existing segmenter, preserving pre-roll, post-roll, discontinuity ch
 utterance limits. Confirmed silence returns `no_speech`; it never reaches STT or Core. An empty or
 `no_transcription` recognition result also ends before a conversation turn is created.
 
+Metrics distinguish continuous silence from an unconfirmed speech candidate, record when confirmed
+speech reaches the fixed capture boundary, expose the endpoint reason and retained roll frames, and
+compare the last STT segment timestamp with the detected speech end. These scalar diagnostics retain
+neither PCM nor transcript content and cannot by themselves establish a transcription omission.
+
 ## Activation and sessions
 
 Manual activation is the implemented diagnostic path. Wake-word activation accepts only an

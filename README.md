@@ -24,7 +24,8 @@ requirements.
 **Stage 00 — Project Foundation is complete. Stage 01 — Core Engine and the implemented Stage 02
 voice architecture are integrated into `develop`, with automated validation.** Live Core runtime,
 Qwen behavioral, performance, hardware, and offline validation on the target Ubuntu host remain
-pending. Stage 02.8.B physical validation and Stage 02.8.C final refinements also remain pending.
+pending. The initial manual-activation, half-duplex voice milestone is closed; Stage 02.8.B physical
+validation and deferred Stage 02.8.C acoustic and product refinements remain pending.
 Automated tests prove deterministic software contracts with simulated providers; they do not prove
 real model, audio, acoustic, or product behavior. Kosmos does not yet provide system control,
 persistent memory, automation, specialized agents, or a desktop application.
@@ -33,8 +34,8 @@ persistent memory, automation, specialized agents, or a desktop application.
 - Automated regression validation: passed on Windows with simulated providers.
 - Live runtime validation: pending on the target Ubuntu host.
 - Behavioral validation: pending with the real Qwen model.
-- Stage 02.8.B physical and offline validation: pending.
-- Stage 02.8.C evidence-driven refinements and product approval: pending.
+- Stage 02.8.B physical and offline validation: explicitly deferred and pending.
+- Stage 02.8.C initial milestone: closed; definitive acoustic and product approval deferred.
 
 Capabilities explicitly described below as planned belong to the roadmap and must not be
 interpreted as implemented.
@@ -126,20 +127,24 @@ Tool Registry are integrated, with real personality and Qwen validation pending.
 Orchestration & Effort Levels is integrated and automatically tested. Stage 01.7 adds the
 development CLI. Stage 01.8 benchmark infrastructure is implemented. Refinements R1–R6 are
 integrated and automatically validated, while real model validation remains pending. Later stages
-cover authorized system control, developer agents, memory, proactive intelligence, desktop,
-web/external integrations, multimodal intelligence, Skills, and cross-platform expansion.
+cover authorized system control; the planned independent Agents-PedroLuka engineering-team
+foundation and its later Kosmos integration; memory; proactive intelligence; desktop; web/external
+integrations; multimodal intelligence; Skills; and cross-platform expansion.
 
 Stage 02.1 Voice Foundation, Stage 02.2 Text-to-Speech, Stage 02.3 Speech-to-Text, Stage 02.4 Voice
 Activity Detection, Stage 02.5 Wake Word Detection, Stage 02.6 Voice Orchestration, and Stage 02.7
 Real-Time Voice Interaction are integrated with automated validation. No trained Kosmos classifier
 exists. Stage 02.8.A benchmark infrastructure and procedures are integrated and automatically
-tested. Stage 02.8.B real component, physical Ubuntu, acoustic, offline, performance, model and
-threshold validation remains pending. Stage 02.8.C final refinements remain pending, including
-definitive voice selection, speech cadence, the custom wake word, acoustic barge-in, incremental
-speech synthesis, and product approval.
+tested. Manual activation and half-duplex interaction are the initial supported voice scope.
+Stage 02.8.B real component, reproducible physical Ubuntu, acoustic, offline, performance, model,
+and threshold validation remains pending. Stage 02.8.C preserves definitive voice and cadence
+selection, the custom wake word, acoustic barge-in, incremental synthesis, and product approval as
+explicit deferrals rather than completed gates.
 
 See the [official roadmap](docs/architecture/ROADMAP.md) for stage gates and the
 [capability traceability matrix](docs/architecture/CAPABILITIES-ROADMAP.md) for approved scope.
+The [Voice Foundation Closure](docs/development/voice-foundation-closure.md) records the evidence
+boundary and the checklist for resuming deferred physical validation.
 
 ## Getting started
 

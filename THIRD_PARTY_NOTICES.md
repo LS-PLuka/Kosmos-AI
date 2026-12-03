@@ -54,6 +54,20 @@ recording license, fine-tune ancestry, speaker consent, or voice rights. Kosmos 
 distribute the model. Local testing does not establish redistribution rights. The model must remain
 external and provisional until provenance, rights, and distribution review is complete.
 
+The external `rhasspy/piper-voices` Cadu, Faber, and Jeff medium pt-BR voices are evaluation-only
+candidates at pinned revision `0ca208afc2a2ee102b1e961e72e0a7e4907be3d0`. Their current model
+cards declare CC0 source datasets. Cadu and Jeff were retrained from the CC0 `rdh` base; Faber was
+retrained from the CC BY 4.0 `hifi_tts_92` base and carries its attribution chain. Piper grants no
+license over voice weights, and Kosmos does not download, incorporate, or distribute these files.
+Artifact SHA-256, complete rights review, physical quality, and target-hardware performance remain
+pending maintainer evidence.
+
+Sherpa-ONNX, Meta MMS-TTS Portuguese, and Coqui XTTS-v2 are research alternatives only and are not
+dependencies or implemented backends. Sherpa-ONNX declares Apache-2.0 for its engine; the reviewed
+MMS Portuguese weights declare CC BY-NC 4.0; XTTS-v2 declares the Coqui Public Model License and
+requires a separate terms, privacy, and voice-rights review. No artifact from these projects is
+incorporated into Kosmos.
+
 ## Python development tooling
 
 | Component | Purpose | License |

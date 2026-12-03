@@ -90,7 +90,11 @@ class DeterministicSpeechSegmenter:
                 self._silence_frames = 0
             elif low and self._possible_end is not None:
                 self._silence_frames += window.audio.frame_count
-                if self._silence_frames >= self._settings.min_silence_frames:
+                required_silence = max(
+                    self._settings.min_silence_frames,
+                    self._settings.post_roll_frames,
+                )
+                if self._silence_frames >= required_silence:
                     kept_end = min(
                         self._possible_end + self._settings.post_roll_frames,
                         self._audio_start + self._audio_frames,

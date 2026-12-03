@@ -46,6 +46,29 @@ Execution receives a short-lived, single-purpose authorization lease. Any materi
 target, data, cost, or effect change requires reevaluation. Scheduling, delegation, a Skill, or a
 previous successful action cannot reuse permission implicitly.
 
+## Delegated engineering authority
+
+Stage 03B plans a versioned boundary for the independent
+[Agents-PedroLuka](https://github.com/LS-PLuka/Agents-PedroLuka) project. Standalone native and
+standalone orchestrated use follow that project's explicit local configuration and permission
+model. Kosmos-delegated use begins only in Stage 04 and remains subject to the Kosmos authorization
+decision described above.
+
+For Kosmos-delegated work, the accepted task envelope identifies the repository and workspace,
+purpose, allowed tools and operations, provider and disclosed data, environment, resource and token
+budgets, deadline, quality gates, artifact policy, and cancellation channel. Agents-PedroLuka may
+coordinate work inside that envelope but cannot extend it, reuse it for another task, or translate
+its internal approval into Kosmos authorization. Kosmos remains the sole policy, audit, and
+emergency authority for its task; the integration contract is a transport boundary, not an
+authorization channel.
+
+Progress, handoffs, quality reports, and artifacts return as untrusted evidence. Kosmos validates
+contract version, provenance, declared effects, repository scope, quality-gate results, and artifact
+boundaries before accepting or applying them. Any expanded scope, new external recipient, material
+artifact effect, expired lease, or provider change requires a new deterministic decision and, when
+applicable, fresh confirmation. Unsupported versions, lost cancellation, or unverifiable results
+fail closed.
+
 ## Risk and confirmation
 
 Pure deterministic computation may run without confirmation. Read-only access still requires data
@@ -57,7 +80,8 @@ strongest applicable confirmation and may remain forbidden even at Level 4.
 
 Commits, pushes, merges, releases, deployments, protected-branch changes, and production mutation
 remain maintainer-controlled. Kosmos may prepare evidence and commands but does not infer approval
-from a general development request.
+from a general development request, a standalone Agents-PedroLuka permission, or a successful
+delegated engineering result.
 
 ## Identity, presence, and sensitive operations
 

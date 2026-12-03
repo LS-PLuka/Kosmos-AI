@@ -7,7 +7,7 @@ from kosmos.benchmarking.voice.models import (
     VoiceSuite,
 )
 
-VOICE_SCENARIO_VERSION = "1.0"
+VOICE_SCENARIO_VERSION = "1.1"
 _SIMULATED_AND_LIVE = (
     VoiceExecutionMode.SIMULATED,
     VoiceExecutionMode.LIVE_COMPONENT,
@@ -46,7 +46,7 @@ _SCENARIOS = (
     VoiceScenario(
         "tts_cadence_comparison",
         VoiceCategory.TTS,
-        "Compare Piper length scales 1.00, 1.15, 1.25, and 1.35 under equal text.",
+        "Compare Piper length scales 1.00, 1.05, 1.10, 1.15, and 1.25 under equal text.",
         (VoiceSuite.PERFORMANCE, VoiceSuite.VOICE_QUALITY),
         (VoiceExecutionMode.LIVE_COMPONENT, VoiceExecutionMode.MANUAL_REVIEW),
         manual_review=True,

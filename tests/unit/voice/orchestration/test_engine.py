@@ -30,8 +30,9 @@ from kosmos.voice.stt import (
     TranscriptionSegment,
 )
 from kosmos.voice.tts import SpeechSynthesisMetrics, SpeechSynthesisResult
-from kosmos.voice.vad import SegmentationResult, Utterance, UtteranceEndReason
+from kosmos.voice.vad import SegmentationResult, Utterance, UtteranceEndReason, VADSettings
 from kosmos.voice.vad.models import VoiceActivityResult
+from kosmos.voice.vad.segmentation import DeterministicSpeechSegmenter
 from kosmos.voice.wakeword.models import WakeWordDetection
 
 FORMAT = AudioFormat(16_000, 1)
@@ -97,9 +98,16 @@ class FakeSegmenter:
 
 
 class FakeRecognizer:
-    def __init__(self, text: str = "hello", *, fail: bool = False) -> None:
+    def __init__(
+        self,
+        text: str = "hello",
+        *,
+        fail: bool = False,
+        segment_end_ratio: float = 1.0,
+    ) -> None:
         self.text = text
         self.fail = fail
+        self.segment_end_ratio = segment_end_ratio
 
     async def recognize(self, request: object) -> SpeechRecognitionResult:
         if self.fail:
@@ -111,7 +119,15 @@ class FakeRecognizer:
             else SpeechRecognitionStatus.NO_TRANSCRIPTION
         )
         segments = (
-            (TranscriptionSegment(0.0, audio.duration_seconds, self.text, -0.1, 0.0),)
+            (
+                TranscriptionSegment(
+                    0.0,
+                    audio.duration_seconds * self.segment_end_ratio,
+                    self.text,
+                    -0.1,
+                    0.0,
+                ),
+            )
             if self.text.strip()
             else ()
         )
@@ -265,6 +281,41 @@ def test_no_speech_or_transcription_never_reaches_core() -> None:
     assert speech_result.status is VoiceInteractionStatus.NO_SPEECH
     assert text_result.status is VoiceInteractionStatus.NO_TRANSCRIPTION
     assert core.inputs == []
+
+
+def test_bounded_capture_reports_unconfirmed_speech_separately_from_silence() -> None:
+    segmenter = DeterministicSpeechSegmenter(VADSettings(min_speech_ms=160))
+    orchestrator, _, _ = _orchestrator(segmenter=segmenter)
+
+    result = asyncio.run(orchestrator.interact(_request()))
+
+    assert result.status is VoiceInteractionStatus.NO_SPEECH
+    assert result.metrics.captured_frames == PCM.frame_count
+    assert result.metrics.vad_discarded_count == 1
+    assert result.metrics.insufficient_speech_confirmation is True
+
+
+def test_bounded_capture_reports_speech_reaching_the_fixed_boundary() -> None:
+    segmenter = DeterministicSpeechSegmenter(VADSettings(min_speech_ms=32, pre_roll_ms=0))
+    orchestrator, _, _ = _orchestrator(segmenter=segmenter)
+
+    result = asyncio.run(orchestrator.interact(_request(play_audio=False)))
+
+    assert result.status is VoiceInteractionStatus.COMPLETED
+    assert result.metrics.utterance_end_reason is UtteranceEndReason.STREAM_ENDED
+    assert result.metrics.fixed_capture_boundary_reached is True
+    assert result.metrics.speech_reached_capture_boundary is True
+
+
+def test_stt_metrics_expose_trailing_speech_timestamp_gap_without_text_content() -> None:
+    recognizer = FakeRecognizer(segment_end_ratio=0.5)
+    orchestrator, _, _ = _orchestrator(recognizer=recognizer)
+
+    result = asyncio.run(orchestrator.interact(_request(play_audio=False)))
+
+    assert result.status is VoiceInteractionStatus.COMPLETED
+    assert result.metrics.stt_segment_count == 1
+    assert result.metrics.stt_trailing_speech_gap_seconds == PCM.duration_seconds / 2
 
 
 def test_recognition_and_core_failures_are_distinct() -> None:
