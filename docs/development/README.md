@@ -76,7 +76,9 @@ use fake providers and HTTPX `MockTransport`; they never require Ollama, a GPU, 
 
 Stage 02.8 voice benchmark modes, suites, metrics, and evidence boundaries are documented in
 [Voice Benchmark and Validation](voice-benchmark.md). Candidate research and the equal listening
-corpus are in [Voice Model Evaluation](voice-model-evaluation.md). The ordered Ubuntu procedure and
+corpus are in [Voice Model Evaluation](voice-model-evaluation.md), with the local manifest shape in
+[`voice-evaluation-manifest.example.json`](voice-evaluation-manifest.example.json). The ordered
+Ubuntu procedure and
 separate implementation, physical, and product acceptance gates are in the
 [Stage 02 Physical Voice Validation Checklist](voice-validation-checklist.md). Automated voice
 benchmark tests use synthetic scalar evidence and never open audio hardware or load a model.

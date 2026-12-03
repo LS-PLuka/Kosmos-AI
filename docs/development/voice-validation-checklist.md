@@ -35,7 +35,7 @@ selection is unknown. The custom Kosmos classifier does not yet exist and must r
 3. Synthesize the equal comparison corpus without playback for Razo, Cadu, Faber, and Jeff where
    independently approved and installed. Record exact revisions, hashes, process/audio durations,
    RTF, amplitude, and clipping. Then conduct the maintainer scorecard at Piper length scales
-   `1.00`, `1.15`, `1.25`, and `1.35`.
+   `1.00`, `1.05`, `1.10`, `1.15`, and the current `1.25` baseline.
 4. Transcribe the consented held-out corpus with Base and Small, separately. Record cold load, warm
    latency, RTF, WER/CER, empty rate, memory, CPU, and exact local model revision.
 5. Replay labeled VAD fixtures and calibrate thresholds/timings without using the test split.

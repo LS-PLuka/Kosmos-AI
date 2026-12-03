@@ -1,75 +1,122 @@
-# Voice Model Evaluation
+# Voice Model and Cadence Evaluation
 
 ## Decision boundary
 
-No definitive Kosmos voice has been selected. This document records research available on
-2026-11-30 and defines a reproducible listening procedure. Repository documentation and model
-cards can establish identity, file size, locale label, and stated license; only local measurement
-can establish speed and resource use, and only maintainer listening can establish accent, gender
-presentation, cadence, timbre, comfort, and product fit.
+No definitive Kosmos voice, synthesis engine, or cadence has been selected. This review was updated
+on 2026-12-03. Source pages can establish repository identity, revision, declared locale, model
+metadata, and stated dataset or code license. A local hash can establish that an acquired artifact
+is the recorded artifact. Neither source review nor synthetic metrics establishes naturalness,
+Brazilian authenticity, perceived gender, pronunciation, cadence, comfort, or product fit; those
+remain physical maintainer judgments.
 
-## Candidates to audition
+The current Razo voice and `KOSMOS_TTS_LENGTH_SCALE=1.25` remain unchanged baselines. The evaluation
+tool never downloads a model, plays audio, changes configuration defaults, selects a winner, or
+invokes a network service.
 
-The first comparison should use Piper `pt_BR-cadu-medium`, `pt_BR-faber-medium`, and
-`pt_BR-jeff-medium`. The official Piper catalog identifies each as Brazilian Portuguese,
-single-speaker, medium-quality ONNX, approximately 63.2 MB, suitable for local inference. Piper's
-current commercial-use documentation lists these three recording datasets as CC0, but the exact
-downloaded `MODEL_CARD`, complete training chain, engine license, revision, SHA-256, and
-redistribution plan must still be reviewed. The current Piper engine is GPL-3.0-or-later and is
-kept as a separately installed process.
+## Controlled Piper candidates
 
-Official sources:
+The first physical comparison is Razo against `pt_BR-cadu-medium`, `pt_BR-faber-medium`, and
+`pt_BR-jeff-medium`. All four use the existing external Piper boundary. The official candidate
+cards declare pt-BR, one speaker, medium quality, 22,050 Hz, and Piper 1.5 or newer compatibility.
+The approximately 63 MB ONNX candidates remain suitable for CPU/offline measurement, but target
+hardware performance and concurrent Ollama impact are not yet measured.
 
-- Piper engine and maintenance status: <https://github.com/OHF-Voice/piper1-gpl>
-- supported locales and voice warnings: <https://github.com/OHF-Voice/piper1-gpl/blob/main/docs/VOICES.md>
-- engine and voice licensing guidance: <https://github.com/OHF-Voice/piper1-gpl/blob/main/docs/LICENSING.md>
-- recording-chain review: <https://github.com/OHF-Voice/piper1-gpl/blob/main/docs/COMMERCIAL_USE.md>
-- versioned voice catalog and sizes: <https://huggingface.co/rhasspy/piper-voices/blob/main/voices.json>
+The upstream Piper voice history changed in November 2026. Do not evaluate an unpinned `main` copy
+or reuse an old hash under the same file name:
 
-These candidates have low integration complexity because the existing external-process adapter
-already accepts Piper ONNX plus adjacent JSON metadata, supports CPU/offline execution, and maps
-Piper `length_scale`. Their apparent gender, Brazilian authenticity, quality, and suitability are
-unknown until listening. Samples in the official repository are discovery aids, not approval.
+| Voice | Pinned source | Verified provenance and license facts | Pending before synthesis or distribution |
+| --- | --- | --- | --- |
+| Razo baseline | `Lucasllfs/Razo-piper-voice` revision `9fd8930ed8da7a3edc086a0da8eec786d1ebce70` | repository declares MIT; ONNX page publishes SHA-256 `91c815ae67edd7fbdd37925e3639a6c3dc5f57e58034223caac2a5ec5ecf548f`; card declares pt-BR, one masculine speaker and 22,050 Hz | config SHA-256 must be calculated locally; dataset source, recording license, complete base chain, consent, voice rights, and redistribution remain unresolved |
+| Cadu | `rhasspy/piper-voices` revision `0ca208afc2a2ee102b1e961e72e0a7e4907be3d0` | current card declares a CC0 voice dataset and fine-tuning from the CC0 `rdh` base; Piper commercial-use review lists this exact medium voice | record SHA-256 for the ONNX and JSON actually acquired; preserve the pinned `MODEL_CARD`; model-weight and generated-audio legal conclusions are not granted by Piper |
+| Faber | same pinned revision | current card declares a CC0 voice dataset and fine-tuning from `hifi_tts_92`, whose recordings are CC BY 4.0; Piper commercial-use review lists this exact medium voice | record both local SHA-256 values; preserve both attribution chain and `MODEL_CARD`; complete redistribution review remains pending |
+| Jeff | same pinned revision | current card declares a CC0 voice dataset and fine-tuning from the CC0 `rdh` base; Piper commercial-use review lists this exact medium voice | record both local SHA-256 values and preserve `MODEL_CARD`; complete redistribution review remains pending |
 
-Secondary research candidates are not currently recommended for integration:
+The candidate revision is after the Cadu/Jeff retrain (`cf910fb...`), the Faber retrain
+(`2f358b6...`), and the candidate JSON metadata update (`0ca208a...`). Hashes published or recorded
+for the older Lessac-derived files do not identify these retrained artifacts. The checked-in
+manifest example therefore intentionally leaves candidate hashes as placeholders. Physical work
+must stop until the maintainer calculates and records the SHA-256 of every local ONNX and adjacent
+JSON file.
 
-| Model | Verified facts | Blocking uncertainty |
-| --- | --- | --- |
-| `facebook/mms-tts-por` | Portuguese MMS VITS, local weights around 145 MB, CC BY-NC 4.0 model card | `por` does not establish Brazilian Portuguese, masculine identity is unverified, PyTorch integration is materially heavier, and speed/control are unmeasured |
-| Coqui `XTTS-v2` | model card lists Portuguese among 17 languages, 24 kHz, offline-capable code, Coqui Public Model License | model card does not establish native pt-BR quality, voice cloning is unnecessary and adds consent/privacy risk, target-hardware resource fit and rate control are unverified |
+Primary sources:
 
-Sources: <https://huggingface.co/facebook/mms-tts-por> and
-<https://huggingface.co/coqui/XTTS-v2>. Neither candidate should be downloaded or integrated
-without a separate dependency, license, resource, and privacy approval. No mandatory cloud or paid
-candidate is eligible for the core backend.
+- Piper engine release: <https://github.com/OHF-Voice/piper1-gpl/releases/tag/v1.8.0>
+- voice model and licensing guidance: <https://github.com/OHF-Voice/piper1-gpl/blob/main/docs/LICENSING.md>
+- reviewed recording chains: <https://github.com/OHF-Voice/piper1-gpl/blob/main/docs/COMMERCIAL_USE.md>
+- candidate retrain: <https://huggingface.co/rhasspy/piper-voices/commit/cf910fb59f1d79ab3b625a63993a108751c6c25d>
+- Faber retrain: <https://huggingface.co/rhasspy/piper-voices/commit/2f358b6>
+- candidate metadata revision: <https://huggingface.co/rhasspy/piper-voices/commit/0ca208afc2a2ee102b1e961e72e0a7e4907be3d0>
+- Razo pinned tree: <https://huggingface.co/Lucasllfs/Razo-piper-voice/tree/9fd8930ed8da7a3edc086a0da8eec786d1ebce70>
 
-## Equal comparison corpus
+Piper is GPL-3.0-or-later and remains separately installed. Piper explicitly states that it grants
+no license over voice weights and that whether weights derive from recordings is unsettled. Dataset
+license, engine license, weight rights, speaker/voice rights, generated-audio rights, and Kosmos
+distribution compatibility are separate reviews.
 
-Every engine and configuration receives exactly the same source text. Provider-specific
-pronunciation preprocessing must be recorded and must not silently change meaning.
+## Corpus and cadence matrix
 
-1. `Bom dia, senhor. Estou à sua disposição.`
-2. `Sou Kosmos, seu assistente pessoal. Estou aqui para facilitar as coisas.`
-3. `Identifiquei uma possível falha na conexão com o banco de dados. Recomendo verificar os logs da aplicação.`
-4. `Não seria minha primeira escolha, senhor. Acredito que temos uma alternativa melhor.`
-5. `Funcionou de primeira. Um acontecimento relativamente raro na engenharia de software.`
-6. `Atenção, senhor. Recomendo interromper essa operação imediatamente.`
-7. `Ainda não tenho informações suficientes para confirmar essa hipótese.`
-8. `Analisei as informações disponíveis. Primeiro, precisamos confirmar a origem da falha. Depois disso, podemos comparar as alternativas com calma e escolher a opção mais segura, sem interromper os serviços que continuam funcionando.`
-9. `Em 30 de novembro de 2026, a API em Python consultou PostgreSQL, Docker, Kubernetes, GitHub, Spring Boot, Java e AWS. A CPU permaneceu disponível, enquanto a GPU processou 3.142 itens.`
+The versioned `pt_br_voice_cadence_v1` corpus is stored in
+`src/kosmos/benchmarking/voice/tts_corpus.json`. Its ten equal-text items cover conversational
+answers, uncertainty, technical terms, diagnostics, dates, decimals, versions, punctuation,
+contrast, dry humor, and a longer reasoning sentence. Every candidate receives the exact UTF-8
+source text without candidate-specific substitutions.
 
-## Cadence matrix and scorecard
+Every Piper voice is synthesized at length scales `1.00`, `1.05`, `1.10`, `1.15`, and `1.25`.
+Piper synthesis volume and backend-independent output gain stay at `1.0`; output remains mono at
+the model sample rate. The runner records the corpus hash, engine and artifact hashes, source
+revisions, process duration, audio duration, RTF, approximate text-based WPM, sample rate, peak,
+clipped samples, and clipping ratio. WPM is a comparison aid, not an acoustic cadence judgment.
 
-For every Piper candidate, synthesize all texts at length scales `1.00`, `1.15`, `1.25`, and
-`1.35`, with both gains at `1.0`. Record process duration, audio duration, RTF, sample rate, peak,
-clipping, and approximate text-based words per minute. WPM is only a comparison aid and does not
-measure pauses, rhythm, phonemes, or perceived cadence.
+The blank scorecard requests 1–5 maintainer scores for pt-BR authenticity, pronunciation,
+naturalness, cadence, pauses, listening comfort, and Kosmos fit, plus notes. Scores are never
+prepopulated or aggregated automatically. Listen at a fixed comfortable system level, use the same
+output device and machine load, alternate candidates to reduce order fatigue, and take breaks.
 
-The maintainer assigns 1–5 scores for Brazilian Portuguese authenticity, pronunciation, clarity,
-naturalness, cadence, speaking speed, pauses, timbre, expressiveness, listening comfort, and
-overall Kosmos compatibility. Add free-form observations and a final preference rank. Never
-prepopulate subjective scores. Compare equivalent texts and conditions; do not aggregate candidates
-with missing samples into a misleading ranking.
+## Evaluation tooling
 
-The first audition order is Cadu, Faber, and Jeff, with Razo retained only as the known provisional
-baseline. This is a comparison recommendation, not a voice selection.
+Copy `docs/development/voice-evaluation-manifest.example.json` outside the repository. Replace every
+placeholder with the reviewed absolute path, full immutable revision, and locally calculated
+lowercase SHA-256. The JSON config must be adjacent to its ONNX as `MODEL.onnx.json`, matching the
+Piper 1.8 behavior already enforced by the adapter.
+
+Validation reads and hashes local files but does not synthesize or play audio:
+
+```bash
+uv run --offline --no-sync kosmos-voice-evaluate \
+  --manifest ../kosmos-voice-evaluation.json --validate-only
+```
+
+The explicit synthesis command creates a new output directory and refuses overwrite:
+
+```bash
+uv run --offline --no-sync kosmos-voice-evaluate \
+  --manifest ../kosmos-voice-evaluation.json \
+  --authorize-synthesis \
+  --output ../kosmos-voice-evaluation-results
+```
+
+It produces 200 WAV files (4 voices × 5 scales × 10 texts), `evaluation.json`, and a blank
+`scorecard.csv`. It does not play them. Keep results outside Git: audio and local paths may be
+private, and the generated files can be large. Run one controlled matrix with Ollama idle, then a
+second matrix while the approved local LLM benchmark runs; record CPU, RSS, GPU/VRAM if present,
+temperature/throttling, and elapsed time separately because the tool does not claim OS-level
+resource attribution.
+
+## Alternative local neural engines
+
+No alternative is ready for integration. This is a research queue, not an implementation plan:
+
+| Engine/model | Verified facts | Hardware and compatibility assessment | Current disposition |
+| --- | --- | --- | --- |
+| `sherpa-onnx` with converted Piper VITS | Apache-2.0 engine, offline ONNX runtime, documents Piper model conversion and supports CPU/embedded platforms | could reduce runtime/distribution friction, but uses the same voice model and cannot by itself improve naturalness; conversion equivalence, hashes, cadence controls, Python 3.12 packaging, memory, and concurrent Ollama behavior are unverified | runtime experiment only after the Piper voice audition, not a voice candidate |
+| Meta `facebook/mms-tts-por` | VITS, generic Portuguese `por`, 36.3 million parameters, local Transformers/PyTorch inference, CC BY-NC 4.0 | no pt-BR or masculine-product identity is established; heavier Python/runtime footprint than current ONNX process and CPU/GPU contention are unmeasured | not shortlisted; license and locale fit are weak |
+| Coqui XTTS-v2 | documentation lists Portuguese, local inference, 24 kHz output, CPML model license, terms acceptance, and voice-cloning capability | substantially larger PyTorch stack and likely greater CPU/GPU/RAM contention; documentation does not establish native pt-BR quality; cloning is unnecessary and prohibited for identifiable people in this evaluation | not shortlisted; licensing, resource fit, and privacy review required first |
+
+Sources: <https://github.com/k2-fsa/sherpa-onnx>,
+<https://github.com/k2-fsa/sherpa/blob/master/docs/source/onnx/tts/piper.rst>,
+<https://huggingface.co/facebook/mms-tts-por>, and
+<https://github.com/coqui-ai/TTS/blob/dev/docs/source/models/xtts.md>.
+
+The provisional shortlist is therefore Cadu, Faber, and Jeff on Piper 1.8.0, with Razo only as the
+known baseline. No ordering implies quality. Promotion requires the complete physical scorecard,
+objective target-hardware evidence, license/provenance approval, and a separate maintainer decision.

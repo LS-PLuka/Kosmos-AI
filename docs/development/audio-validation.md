@@ -153,7 +153,8 @@ On Windows PowerShell use `$env:KOSMOS_VOICE_REALTIME_ENABLED = "true"` and the 
 automatic onset and endpoint behavior, silence timeout, Ctrl+C cleanup, discontinuities, and Core
 context before enabling playback. Then evaluate half-duplex capture gating, post-playback recovery,
 self-transcription, follow-up expiration, and the provisional `KOSMOS_TTS_LENGTH_SCALE=1.25` against
-at least the explicit alternatives `1.0`, `1.15`, and `1.35`. Keep volume at neutral `1.0` during
+the explicit alternatives `1.00`, `1.05`, `1.10`, and `1.15` against the current `1.25` baseline.
+Keep volume at neutral `1.0` during
 cadence comparison unless attenuation is independently required.
 
 Wake-word real-time validation must wait for a genuinely trained and reviewed Kosmos classifier.

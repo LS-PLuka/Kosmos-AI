@@ -31,7 +31,7 @@ gain or rate transform.
 ## Current provider mapping
 
 The current Piper adapter exposes `length_scale` and synthesis volume. Product cadence maps
-provisionally to `KOSMOS_TTS_LENGTH_SCALE`; `1.00`, `1.15`, `1.25`, and `1.35` must be compared
+provisionally to `KOSMOS_TTS_LENGTH_SCALE`; `1.00`, `1.05`, `1.10`, `1.15`, and `1.25` must be compared
 using the same corpus. The values are meaningful only within Piper and are not transferable to
 another engine. `KOSMOS_TTS_VOLUME` is the output-policy gain, while
 `KOSMOS_TTS_SYNTHESIS_VOLUME` is Piper's synthesis control. They must not be treated as one control

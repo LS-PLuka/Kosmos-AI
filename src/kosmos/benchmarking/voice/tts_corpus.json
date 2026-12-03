@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "corpus_id": "pt_br_voice_cadence_v1",
+  "language": "pt-BR",
+  "items": [
+    {
+      "id": "conversation_greeting",
+      "category": "conversation",
+      "text": "Bom dia, senhor. Estou à sua disposição. Como posso ajudar?"
+    },
+    {
+      "id": "conversation_uncertainty",
+      "category": "conversation",
+      "text": "Ainda não tenho informações suficientes para confirmar essa hipótese."
+    },
+    {
+      "id": "technical_services",
+      "category": "technical_terminology",
+      "text": "A API em Python consultou PostgreSQL, Docker, Kubernetes, GitHub, Spring Boot, Java e AWS."
+    },
+    {
+      "id": "technical_diagnostic",
+      "category": "technical_terminology",
+      "text": "Identifiquei uma possível falha na conexão com o banco de dados. Recomendo verificar os logs da aplicação."
+    },
+    {
+      "id": "numbers_date_units",
+      "category": "numbers",
+      "text": "Em 30 de novembro de 2026, a CPU processou 3.142 itens em 27,5 segundos e utilizou 1,8 gigabyte de memória."
+    },
+    {
+      "id": "numbers_versions",
+      "category": "numbers",
+      "text": "A versão 2.8.3 respondeu às 9 horas e 45 minutos; três de cinco verificações foram concluídas."
+    },
+    {
+      "id": "punctuation_contrast",
+      "category": "punctuation",
+      "text": "Tem certeza? Se continuarmos, há três riscos: atraso, indisponibilidade e perda de contexto."
+    },
+    {
+      "id": "punctuation_parenthetical",
+      "category": "punctuation",
+      "text": "O serviço principal — apesar do alerta — continua ativo; o secundário, porém, foi interrompido."
+    },
+    {
+      "id": "dry_humor",
+      "category": "humor",
+      "text": "Funcionou de primeira. Um acontecimento relativamente raro na engenharia de software."
+    },
+    {
+      "id": "long_reasoning",
+      "category": "long_sentence",
+      "text": "Analisei as informações disponíveis e, antes de reiniciar qualquer serviço, precisamos confirmar a origem da falha, comparar as alternativas com calma e escolher a opção mais segura, sem interromper os processos que continuam funcionando."
+    }
+  ]
+}

@@ -24,6 +24,8 @@ uv run --no-sync kosmos-voice-benchmark --suite components --simulated \
   --repetitions 3 --warm-up-runs 1 --output benchmark-results/voice-components-simulated
 uv run --no-sync kosmos-voice-benchmark --suite voice_quality --manual-review \
   --output benchmark-results/voice-quality-scorecard
+uv run --offline --no-sync kosmos-voice-evaluate \
+  --manifest ../kosmos-voice-evaluation.json --validate-only
 ```
 
 Scenario selection is bounded to its suite:
@@ -34,7 +36,10 @@ uv run --no-sync kosmos-voice-benchmark --suite components --simulated \
 ```
 
 Help and listing never import optional backends, load models, open a microphone, or play audio.
-Reports refuse overwrite. They contain scalar metrics and checks, not raw PCM or transcripts.
+Reports refuse overwrite. They contain scalar metrics and checks, not raw PCM or transcripts. The
+separate `kosmos-voice-evaluate` command is the explicitly authorized live Piper matrix. It
+validates local hashes first, never downloads or plays audio, and writes WAV evidence only to a new
+maintainer-selected directory outside Git.
 
 ## Suites and objective metrics
 
