@@ -7,7 +7,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import replace
 
 from kosmos.core.config import DEFAULT_OLLAMA_MODEL, ApplicationSettings, load_settings
-from kosmos.core.orchestration import CoreOrchestrator, EffortLevel
+from kosmos.core.orchestration import CoreOrchestrator, EffortLevel, OrchestrationContextPolicy
 from kosmos.intelligence.providers.ollama import OllamaProvider
 from kosmos.voice.audio import AudioFormat
 from kosmos.voice.audio.adapters.sounddevice import (
@@ -133,7 +133,12 @@ async def run_command(arguments: argparse.Namespace) -> int:
     detector = SileroVoiceActivityDetector(vad)
     recognizer = FasterWhisperRecognizer(stt)
     synthesizer = PiperExternalProcessSynthesizer(tts)
-    orchestrator = CoreOrchestrator(provider)
+    orchestrator = CoreOrchestrator(
+        provider,
+        orchestration_context_policy=OrchestrationContextPolicy.for_context_window(
+            core.ollama_context_length
+        ),
+    )
     session = orchestrator.create_session()
     pipeline = VoiceOrchestrator(
         capture=capture,
@@ -239,7 +244,12 @@ async def _run_realtime(
     segmenter = DeterministicSpeechSegmenter(vad)
     recognizer = FasterWhisperRecognizer(stt)
     synthesizer = PiperExternalProcessSynthesizer(tts)
-    orchestrator = CoreOrchestrator(provider)
+    orchestrator = CoreOrchestrator(
+        provider,
+        orchestration_context_policy=OrchestrationContextPolicy.for_context_window(
+            core.ollama_context_length
+        ),
+    )
     core_session = orchestrator.create_session()
     pipeline = VoiceOrchestrator(
         capture=bounded_capture,

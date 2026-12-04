@@ -20,8 +20,10 @@ from kosmos.core.orchestration import (
     CoreOrchestrator,
     EffortLevel,
     EffortPolicy,
+    FailureClass,
     OrchestrationContextPolicy,
     OrchestrationStatus,
+    TraceOutcome,
 )
 from kosmos.intelligence.conversation import ContextPolicy
 from kosmos.intelligence.models import (
@@ -36,10 +38,13 @@ from kosmos.intelligence.personality import (
     PersonalityEngine,
     PersonalityProfile,
 )
+from kosmos.intelligence.routing import IntentRouter
+from kosmos.intelligence.structured import StructuredInferenceRequest, StructuredInferenceResponse
 from kosmos.intelligence.tools import (
     ToolAuthorization,
     ToolCall,
     ToolDefinition,
+    ToolDomain,
     ToolInferenceRequest,
     ToolInferenceResponse,
     ToolRegistry,
@@ -77,6 +82,19 @@ class ScriptedProvider:
             yield chunk
 
 
+@dataclass(slots=True)
+class StructuredToolProvider(ScriptedProvider):
+    structured_responses: list[StructuredInferenceResponse] = field(default_factory=list)
+    structured_requests: list[StructuredInferenceRequest] = field(default_factory=list)
+
+    async def generate_structured(
+        self,
+        request: StructuredInferenceRequest,
+    ) -> StructuredInferenceResponse:
+        self.structured_requests.append(request)
+        return self.structured_responses.pop(0)
+
+
 def test_default_low_direct_response_uses_text_inference_and_commits_turn() -> None:
     provider = ScriptedProvider(text_responses=[InferenceResponse("test-model", "Olá, senhor.")])
     orchestrator = CoreOrchestrator(provider)
@@ -102,6 +120,31 @@ def test_default_low_direct_response_uses_text_inference_and_commits_turn() -> N
         MessageRole.ASSISTANT,
     ]
     assert confirmed.is_busy is False
+    trace = result.metrics.trace
+    assert trace is not None
+    assert trace.session_id == session.session_id
+    assert trace.turn_id != session.session_id
+    assert trace.failure_class is FailureClass.NONE
+    assert [event.outcome for event in trace.events] == [
+        TraceOutcome.ATTEMPTED,
+        TraceOutcome.COMPLETED,
+    ]
+    assert all(not hasattr(event, "content") for event in trace.events)
+
+
+def test_invalid_provider_response_is_traceable_without_retry() -> None:
+    provider = ScriptedProvider(text_responses=[InferenceResponse("test-model", "ok")])
+    provider.text_responses[0] = object()  # type: ignore[list-item]
+    orchestrator = CoreOrchestrator(provider)
+    session = orchestrator.create_session()
+
+    result = asyncio.run(orchestrator.generate(session.session_id, "request", model="test-model"))
+
+    assert result.status is OrchestrationStatus.INVALID_RESPONSE
+    assert len(provider.text_requests) == 1
+    assert result.metrics.trace is not None
+    assert result.metrics.trace.failure_class is FailureClass.RECOVERABLE
+    assert result.metrics.trace.events[-1].outcome is TraceOutcome.FAILED
 
 
 @pytest.mark.parametrize(
@@ -768,22 +811,146 @@ def test_stream_preserves_chunks_and_commits_only_on_completion() -> None:
     orchestrator = CoreOrchestrator(provider)
     session = orchestrator.create_session()
 
-    async def consume() -> list[str]:
+    async def consume() -> tuple[list[str], object]:
         stream = orchestrator.stream(
             session.session_id,
             "Olá.",
             model="test-model",
             effort=EffortLevel.INSTANT,
         )
-        return [chunk.content async for chunk in stream]
+        chunks = [chunk.content async for chunk in stream]
+        return chunks, stream.trace
 
-    chunks = asyncio.run(consume())
+    chunks, trace = asyncio.run(consume())
 
     assert chunks == ["Olá, ", "senhor."]
+    assert trace.session_id == session.session_id
+    assert trace.stop_reason is OrchestrationStatus.COMPLETED
+    assert trace.events[0].operation == "text_streaming"
+    assert trace.events[0].outcome.value == "completed"
+    assert trace.events[0].duration_seconds >= 0
     assert KOSMOS_INSTITUTIONAL_KNOWLEDGE.build_instruction() in (
         provider.text_requests[0].messages[0].content
     )
     assert orchestrator.get_session(session.session_id).messages[-1].content == "Olá, senhor."
+
+
+def test_stream_early_close_exposes_interrupted_trace_without_committing() -> None:
+    provider = ScriptedProvider(chunks=(InferenceChunk("test-model", "partial"),))
+    orchestrator = CoreOrchestrator(provider)
+    session = orchestrator.create_session()
+
+    async def consume() -> object:
+        stream = orchestrator.stream(session.session_id, "question", model="test-model")
+        await anext(stream)
+        await stream.aclose()
+        return stream.trace
+
+    trace = asyncio.run(consume())
+
+    assert trace.session_id == session.session_id
+    assert trace.stop_reason is OrchestrationStatus.PARTIAL_RESULT
+    assert trace.events[0].outcome.value == "skipped"
+    assert orchestrator.get_session(session.session_id).messages == ()
+
+
+@pytest.mark.parametrize(
+    ("error", "status"),
+    [
+        (ProviderTimeoutError("private provider detail"), OrchestrationStatus.PROVIDER_TIMEOUT),
+        (
+            InvalidProviderResponseError("private response detail"),
+            OrchestrationStatus.INVALID_RESPONSE,
+        ),
+    ],
+)
+def test_stream_provider_failure_is_traced_without_private_content(
+    error: Exception,
+    status: OrchestrationStatus,
+) -> None:
+    class FailingProvider(ScriptedProvider):
+        async def stream(self, request: InferenceRequest) -> AsyncIterator[InferenceChunk]:
+            self.text_requests.append(request)
+            yield InferenceChunk("test-model", "private partial response")
+            raise error
+
+    orchestrator = CoreOrchestrator(FailingProvider())
+    session = orchestrator.create_session()
+
+    async def consume() -> object:
+        stream = orchestrator.stream(session.session_id, "private prompt", model="test-model")
+        with pytest.raises(type(error)):
+            async for _ in stream:
+                pass
+        assert orchestrator.get_session(session.session_id).messages == ()
+        return stream.trace
+
+    trace = asyncio.run(consume())
+    assert trace.stop_reason is status
+    assert trace.events[-1].outcome is TraceOutcome.FAILED
+    assert "private" not in repr(trace)
+
+
+def test_stream_deadline_timeout_exposes_trace_without_committing() -> None:
+    class SlowProvider(ScriptedProvider):
+        async def stream(self, request: InferenceRequest) -> AsyncIterator[InferenceChunk]:
+            self.text_requests.append(request)
+            await asyncio.sleep(0.05)
+            yield InferenceChunk("test-model", "late response", done=True)
+
+    policies = {EffortLevel.INSTANT: EffortPolicy(EffortLevel.INSTANT, False, False, 1, 0, 0.001)}
+    orchestrator = CoreOrchestrator(
+        SlowProvider(),
+        effort_policies=policies,
+        default_effort=EffortLevel.INSTANT,
+    )
+    session = orchestrator.create_session()
+
+    async def consume() -> object:
+        stream = orchestrator.stream(
+            session.session_id, "private prompt", model="test-model", effort=EffortLevel.INSTANT
+        )
+        with pytest.raises(TimeoutError):
+            await anext(stream)
+        return stream.trace
+
+    trace = asyncio.run(consume())
+    assert trace.stop_reason is OrchestrationStatus.TIMEOUT
+    assert trace.events[-1].outcome is TraceOutcome.FAILED
+    assert orchestrator.get_session(session.session_id).messages == ()
+
+
+def test_stream_cancellation_exposes_trace_and_propagates_cancellation() -> None:
+    class BlockingProvider(ScriptedProvider):
+        def __init__(self) -> None:
+            super().__init__()
+            self.started = asyncio.Event()
+
+        async def stream(self, request: InferenceRequest) -> AsyncIterator[InferenceChunk]:
+            self.text_requests.append(request)
+            self.started.set()
+            await asyncio.Event().wait()
+            yield InferenceChunk("test-model", "unreachable", done=True)
+
+    provider = BlockingProvider()
+    orchestrator = CoreOrchestrator(provider)
+    session = orchestrator.create_session()
+
+    async def consume() -> object:
+        stream = orchestrator.stream(session.session_id, "question", model="test-model")
+        task = asyncio.create_task(anext(stream))
+        await provider.started.wait()
+        task.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await task
+        assert orchestrator.get_session(session.session_id).messages == ()
+        assert orchestrator.get_session(session.session_id).is_busy is False
+        return stream.trace
+
+    trace = asyncio.run(consume())
+    assert trace.stop_reason is OrchestrationStatus.PARTIAL_RESULT
+    assert trace.failure_class is FailureClass.CANCELLATION
+    assert trace.events[-1].failure_class is FailureClass.CANCELLATION
 
 
 def test_institutional_instruction_survives_clear_without_personal_user_memory() -> None:
@@ -991,3 +1158,202 @@ def test_total_timeout_releases_session_without_committing() -> None:
     assert result.metrics.inferences_completed == 0
     assert snapshot.is_busy is False
     assert snapshot.messages == ()
+
+
+def test_domain_discovery_narrows_explicit_selected_authorized_tools() -> None:
+    call = ToolCall("call_1", "calculate", {"operation": "add", "a": 2, "b": 3})
+    provider = ScriptedProvider(
+        tool_responses=[
+            ToolInferenceResponse("test-model", "", (call,)),
+            ToolInferenceResponse("test-model", "O resultado é 5.", ()),
+        ]
+    )
+    orchestrator = CoreOrchestrator(provider, tool_registry=create_builtin_registry())
+    session = orchestrator.create_session()
+
+    result = asyncio.run(
+        orchestrator.generate(
+            session.session_id,
+            "Calcule 2 + 3.",
+            model="test-model",
+            authorization=ToolAuthorization(("calculate", "count_items")),
+            selected_tools=("calculate", "count_items"),
+            discovery_domains=(ToolDomain.COMPUTATION,),
+        )
+    )
+
+    assert result.status is OrchestrationStatus.COMPLETED
+    assert [tool.name for tool in provider.tool_requests[0].tools] == ["calculate"]
+    assert result.metrics.tool_selection.domain_relevant == ("calculate",)
+    assert result.metrics.tool_selection.effective == ("calculate",)
+
+
+def test_routing_relevance_cannot_expand_selection_or_authorization() -> None:
+    provider = ScriptedProvider(text_responses=[InferenceResponse("test-model", "Não disponível.")])
+    orchestrator = CoreOrchestrator(
+        provider,
+        tool_registry=create_builtin_registry(),
+        intent_router=IntentRouter(None),
+    )
+    session = orchestrator.create_session()
+
+    result = asyncio.run(
+        orchestrator.generate(
+            session.session_id,
+            "/calculate 2 + 3",
+            model="test-model",
+            authorization=ToolAuthorization(("count_items",)),
+            selected_tools=("count_items",),
+            route_intent=True,
+        )
+    )
+
+    assert result.status is OrchestrationStatus.COMPLETED
+    assert provider.tool_requests == []
+    assert result.metrics.tool_selection.route_relevant == ("calculate",)
+    assert result.metrics.tool_selection.effective == ()
+    assert result.metrics.routing is not None
+    assert result.metrics.routing.inferences_started == 0
+
+
+def test_routing_and_generation_share_one_inference_budget() -> None:
+    call = ToolCall("call_1", "calculate", {"operation": "add", "a": 2, "b": 3})
+    provider = StructuredToolProvider(
+        tool_responses=[ToolInferenceResponse("test-model", "", (call,))],
+        structured_responses=[
+            StructuredInferenceResponse(
+                "test-model",
+                {
+                    "intent": "deterministic_operation",
+                    "capability": "calculate",
+                    "requires_clarification": False,
+                },
+            )
+        ],
+    )
+    policy = EffortPolicy(EffortLevel.LOW, False, True, 2, 2, 60)
+    orchestrator = CoreOrchestrator(
+        provider,
+        tool_registry=create_builtin_registry(),
+        intent_router=IntentRouter(provider),
+        effort_policies={EffortLevel.LOW: policy},
+    )
+    session = orchestrator.create_session()
+
+    result = asyncio.run(
+        orchestrator.generate(
+            session.session_id,
+            "Some dois e três.",
+            model="test-model",
+            authorization=ToolAuthorization(("calculate",)),
+            selected_tools=("calculate",),
+            route_intent=True,
+        )
+    )
+
+    assert result.status is OrchestrationStatus.INFERENCE_LIMIT
+    assert result.metrics.inferences_started == 2
+    assert result.metrics.handlers_invoked == 0
+
+
+def test_effective_strategy_is_reported_with_context_and_turn_budget() -> None:
+    provider = ScriptedProvider(text_responses=[InferenceResponse("test-model", "done")])
+    orchestrator = CoreOrchestrator(provider)
+    session = orchestrator.create_session()
+
+    result = asyncio.run(orchestrator.generate(session.session_id, "request", model="test-model"))
+
+    assert result.metrics.strategy is not None
+    assert result.metrics.strategy.level is EffortLevel.LOW
+    assert result.metrics.strategy.planning == "direct_response"
+    assert result.metrics.strategy.context_max_tokens == 4_096
+    assert result.metrics.strategy.inference_budget_scope == "turn"
+
+
+def test_one_invalid_argument_proposal_can_be_corrected_before_execution() -> None:
+    invalid = ToolCall("call_1", "calculate", {"operation": "add", "a": 2})
+    corrected = ToolCall("call_2", "calculate", {"operation": "add", "a": 2, "b": 3})
+    provider = ScriptedProvider(
+        tool_responses=[
+            ToolInferenceResponse("test-model", "", (invalid,)),
+            ToolInferenceResponse("test-model", "", (corrected,)),
+            ToolInferenceResponse("test-model", "O resultado é 5.", ()),
+        ]
+    )
+    orchestrator = CoreOrchestrator(provider, tool_registry=create_builtin_registry())
+    session = orchestrator.create_session()
+
+    result = asyncio.run(
+        orchestrator.generate(
+            session.session_id,
+            "Calcule.",
+            model="test-model",
+            authorization=ToolAuthorization(("calculate",)),
+            selected_tools=("calculate",),
+        )
+    )
+
+    assert result.status is OrchestrationStatus.COMPLETED
+    assert [item.status for item in result.tool_results] == [
+        ToolResultStatus.INVALID_ARGUMENTS,
+        ToolResultStatus.SUCCESS,
+    ]
+    assert result.metrics.tool_corrections_attempted == 1
+    assert result.metrics.handlers_invoked == 1
+
+
+def test_repeated_invalid_arguments_stop_after_one_bounded_correction() -> None:
+    calls = (
+        ToolCall("call_1", "calculate", {"operation": "add", "a": 2}),
+        ToolCall("call_2", "calculate", {"operation": "add", "a": 3}),
+    )
+    provider = ScriptedProvider(
+        tool_responses=[
+            ToolInferenceResponse("test-model", "", (calls[0],)),
+            ToolInferenceResponse("test-model", "", (calls[1],)),
+        ]
+    )
+    orchestrator = CoreOrchestrator(provider, tool_registry=create_builtin_registry())
+    session = orchestrator.create_session()
+
+    result = asyncio.run(
+        orchestrator.generate(
+            session.session_id,
+            "Calcule.",
+            model="test-model",
+            authorization=ToolAuthorization(("calculate",)),
+            selected_tools=("calculate",),
+        )
+    )
+
+    assert result.status is OrchestrationStatus.TOOL_CORRECTION_LIMIT
+    assert result.metrics.tool_corrections_attempted == 1
+    assert result.metrics.handlers_invoked == 0
+
+
+def test_identical_operation_reproposal_is_not_executed_twice() -> None:
+    first = ToolCall("call_1", "calculate", {"operation": "add", "a": 2, "b": 3})
+    replay = ToolCall("call_2", "calculate", {"b": 3, "a": 2, "operation": "add"})
+    provider = ScriptedProvider(
+        tool_responses=[
+            ToolInferenceResponse("test-model", "", (first,)),
+            ToolInferenceResponse("test-model", "", (replay,)),
+        ]
+    )
+    orchestrator = CoreOrchestrator(provider, tool_registry=create_builtin_registry())
+    session = orchestrator.create_session()
+
+    result = asyncio.run(
+        orchestrator.generate(
+            session.session_id,
+            "Calcule.",
+            model="test-model",
+            authorization=ToolAuthorization(("calculate",)),
+            selected_tools=("calculate",),
+        )
+    )
+
+    assert result.status is OrchestrationStatus.REPEATED_TOOL_CALL
+    assert result.metrics.handlers_invoked == 1
+    assert result.metrics.repeated_tool_calls_suppressed == 1
+    assert len(result.tool_results) == 1

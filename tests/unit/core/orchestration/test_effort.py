@@ -6,7 +6,12 @@ from dataclasses import FrozenInstanceError
 import pytest
 
 from kosmos.core.exceptions import UnsupportedEffortLevelError
-from kosmos.core.orchestration import EffortLevel, EffortPolicy, default_effort_policies
+from kosmos.core.orchestration import (
+    EffortLevel,
+    EffortPolicy,
+    build_effort_strategy,
+    default_effort_policies,
+)
 from kosmos.core.orchestration.effort import resolve_effort_policy
 
 
@@ -66,3 +71,21 @@ def test_effort_policy_is_immutable() -> None:
 
     with pytest.raises(FrozenInstanceError):
         policy.thinking = True
+
+
+def test_strategy_exposes_coordinated_budgets_without_changing_policy() -> None:
+    strategy = build_effort_strategy(
+        default_effort_policies()[EffortLevel.MEDIUM],
+        context_max_characters=12_000,
+        context_response_reserve_characters=2_000,
+        context_max_tokens=4_096,
+        context_response_reserve_tokens=1_024,
+        routing_requested=True,
+        tools_requested=True,
+    )
+
+    assert strategy.planning == "bounded_tool_loop"
+    assert strategy.routing == "requested_bounded"
+    assert strategy.verification == "deterministic_tool_results"
+    assert strategy.inference_budget_scope == "turn"
+    assert strategy.max_inferences == 5

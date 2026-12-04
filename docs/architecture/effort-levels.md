@@ -10,6 +10,29 @@ configurable default.
 Thinking is only the provider-facing boolean control. Effort adds deterministic software limits
 around provider work. No user message or model response can change a policy during a turn.
 
+## Effective strategies
+
+Each turn resolves an immutable `EffortStrategy` from the selected policy and the configured
+orchestration context budget. The strategy is an observable coordination decision, not a model
+claim: it records planning shape, routing request state, retrieval readiness, verification mode,
+context and response budgets, correction limits, deadline, streaming, and the shared inference
+budget scope. The strategy is included in `OrchestrationMetrics` and benchmark JSON reports.
+
+The current strategies deliberately preserve the functional defaults:
+
+| Level | Planning | Routing | Retrieval | Verification | Shared inference budget |
+| --- | --- | --- | --- | --- | --- |
+| `INSTANT` | direct response | not requested | not implemented | provider response | one turn |
+| `LOW` | direct response or bounded tool loop | not requested unless opted in | not implemented | provider response or deterministic tool results | one turn |
+| `MEDIUM` | direct response or bounded tool loop | not requested unless opted in | not implemented | provider response or deterministic tool results | one turn |
+| `HIGH` | direct response or bounded tool loop | not requested unless opted in | not implemented | provider response or deterministic tool results | one turn |
+
+Routing, generation, tool-result continuation, and future correction/verification operations
+consume the same turn-scoped inference count. An optional routing request receives only the
+remaining count; it cannot reserve an additional budget. Context budgets are the active
+`OrchestrationContextPolicy` values and are reported with the strategy, so effort does not
+silently change context selection or authorization.
+
 ## Provisional defaults
 
 | Level | Thinking | Tools | Inferences | Tool proposals | Deadline | Streaming |

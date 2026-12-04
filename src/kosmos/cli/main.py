@@ -176,7 +176,9 @@ async def run_cli(
                 max_history_turns=settings.conversation_max_history_turns,
                 max_context_characters=settings.conversation_max_context_characters,
             )
-            orchestration_context = OrchestrationContextPolicy()
+            orchestration_context = OrchestrationContextPolicy.for_context_window(
+                settings.ollama_context_length
+            )
             orchestrator = CoreOrchestrator(
                 provider,
                 tool_registry=registry,

@@ -97,8 +97,10 @@ offline, and product approval and must not be described as validated. See the
 
 ## Stage 02B — Intelligence Engineering & Harness Consolidation
 
-**Status:** approved next phase; not implemented by the documentation that defines it. Baseline
-evaluation starts in 02B.1 and continues after every material harness change.
+**Status:** implementation for 02B.1–02B.7 is present and automatically validated; the 02B.8
+architecture review is recorded in the development closure report. Maintainer milestone acceptance
+and Ubuntu live-model, target-resource, offline, and subjective evidence remain pending. Baseline
+evaluation continues after every material harness change.
 
 **Objective:** evolve the existing Core Orchestrator into a measurable, provider-independent agent
 harness that combines task-specific context, structured inference, reliable tool use, bounded

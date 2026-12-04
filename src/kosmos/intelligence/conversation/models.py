@@ -3,6 +3,7 @@
 from dataclasses import dataclass
 from uuid import UUID
 
+from kosmos.intelligence.context import ContextCategoryMetrics, ContextProfile, TokenCountMethod
 from kosmos.intelligence.models import Message
 
 
@@ -19,6 +20,17 @@ class ContextSelectionMetrics:
     character_budget: int
     selected_message_characters: int
     context_limit_reached: bool
+    token_budget: int | None = None
+    response_reserve_tokens: int = 0
+    estimated_input_tokens: int | None = None
+    token_count_method: TokenCountMethod = TokenCountMethod.CONSERVATIVE_ESTIMATE_V1
+    token_count_exact: bool = False
+    estimation_limitation: str | None = None
+    profile: ContextProfile = ContextProfile.CONVERSATIONAL
+    categories: tuple[ContextCategoryMetrics, ...] = ()
+    omitted_by_token_limit: int = 0
+    character_budget_utilization: float = 0.0
+    estimated_token_budget_utilization: float = 0.0
 
 
 @dataclass(frozen=True, slots=True)
@@ -37,3 +49,4 @@ class ConversationSession:
     system_instruction: str | None
     messages: tuple[Message, ...]
     is_busy: bool
+    context_profile: ContextProfile = ContextProfile.CONVERSATIONAL

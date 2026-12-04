@@ -3,7 +3,7 @@
 from collections.abc import Awaitable, Callable, Mapping
 from dataclasses import dataclass
 
-from kosmos.intelligence.tools.models import JSONValue, ToolDefinition
+from kosmos.intelligence.tools.models import JSONValue, ToolDefinition, ToolDomain
 
 ToolHandler = Callable[[Mapping[str, object]], JSONValue | Awaitable[JSONValue]]
 
@@ -43,6 +43,25 @@ class ToolRegistry:
         """List public definitions in registration order."""
 
         return tuple(tool.definition for tool in self._tools.values())
+
+    def discover(self, domains: tuple[ToolDomain, ...]) -> tuple[ToolDefinition, ...]:
+        """Narrow definitions by trusted domains while preserving registration order."""
+
+        if not isinstance(domains, tuple) or not all(
+            isinstance(domain, ToolDomain) for domain in domains
+        ):
+            raise TypeError("domains must be a tuple of ToolDomain instances")
+        if len(domains) != len(set(domains)):
+            raise ValueError("domains must be unique")
+        if not domains:
+            return self.definitions()
+
+        requested = set(domains)
+        return tuple(
+            definition
+            for definition in self.definitions()
+            if requested.intersection(definition.domains)
+        )
 
     def provider_schemas(self) -> tuple[dict[str, JSONValue], ...]:
         """List detached model-visible schemas without handlers or policy."""

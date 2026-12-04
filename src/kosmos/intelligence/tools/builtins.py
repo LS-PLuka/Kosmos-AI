@@ -7,6 +7,7 @@ from kosmos.intelligence.tools.models import (
     JSONValue,
     ParameterType,
     ToolDefinition,
+    ToolDomain,
     ToolParameter,
 )
 from kosmos.intelligence.tools.registry import ToolRegistry
@@ -44,6 +45,7 @@ CALCULATE_DEFINITION = ToolDefinition(
             maximum=MAX_OPERAND_ABS,
         ),
     ),
+    domains=(ToolDomain.COMPUTATION,),
 )
 
 COUNT_ITEMS_DEFINITION = ToolDefinition(
@@ -68,6 +70,7 @@ COUNT_ITEMS_DEFINITION = ToolDefinition(
             ),
         ),
     ),
+    domains=(ToolDomain.COLLECTION,),
 )
 
 

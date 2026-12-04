@@ -7,6 +7,11 @@ implemented and automatically tested with fake providers and HTTPX `MockTranspor
 validation on the target Ubuntu hardware remains pending. Results never promote the Core Engine
 automatically; the maintainer owns the final decision.
 
+Stage 02B.1 extends this package with a separate `baseline` suite and paired `model_only` and
+`kosmos_harness` modes. Their dataset, differences, and commands are documented in
+[Intelligence Audit and Baseline](intelligence-baseline.md); the historical quick, full, and
+performance suites retain their Stage 01.8 meaning.
+
 ## Architecture
 
 The `kosmos.benchmarking` package defines immutable scenarios, named suites, evidence-based
@@ -59,6 +64,7 @@ hardware caches.
   stability, and the Core Engine operational boundaries.
 - **Performance** measures short and medium answers, streaming time to first non-empty text, tool
   inference, thinking disabled and enabled, and the four supported effort levels.
+- **Baseline** uses the versioned PT-BR Stage 02B.1 dataset in either comparative mode.
 
 `uv run kosmos-benchmark --list-scenarios` is the authoritative versioned catalog. Prompts use only
 fictional or generic data. Multi-turn scenarios share one session; repetitions never do. Automated
@@ -139,11 +145,12 @@ uv run kosmos-benchmark --suite quick --live --output benchmark-results/quick-01
 ```
 
 This creates `quick-01.json` and `quick-01.md`. Local `benchmark-results/` is ignored by Git. The
-report records explicit `LIVE` or `SIMULATED` provenance, Kosmos, Python, operating system, Ollama,
-model identifier and digest, context configuration, effective effort policies, repetitions,
-warm-ups, scenario version, and UTC start time. It does not collect complete environment variables,
-credentials, hostnames, or hardware identity. Model responses are not claimed to be bit-for-bit
-reproducible.
+report records explicit `LIVE` or `SIMULATED` provenance, evaluation mode, Kosmos, Python,
+operating system, Ollama, model identifier and digest, optional operator-supplied quantization,
+software revision and hardware description, context configuration, effective effort policies,
+repetitions, warm-ups, scenario version, and UTC start time. It does not collect complete
+environment variables, credentials, or hostnames. Model responses are not claimed to be
+bit-for-bit reproducible.
 
 JSON export also contains the complete final model response, evaluation checks, structured tool
 arguments, and structured tool result data for each synthetic scenario. These fields are required
@@ -155,10 +162,11 @@ maintainers must choose a private destination, review content before sharing, an
 or personal production data to scenarios. Markdown and terminal summaries do not include full
 responses, arguments, or result payloads.
 
-R6 adds the optional `inference_metric_indices` array to orchestration metrics in newly exported
-schema-version-1 JSON. Existing structured evidence fields remain unchanged, catalog `1.3` records
-the expanded personality coverage after the stricter `1.2` evaluator contract, and prior reports
-remain readable. Consumers must tolerate additive fields in the versioned object.
+R6 added the optional `inference_metric_indices` array to orchestration metrics. Stage 02B.1 report
+schema 2 adds evaluation mode and reproducibility metadata while keeping prior structured evidence
+fields. Catalog `1.3` records the expanded personality coverage after the stricter `1.2` evaluator
+contract, and prior reports remain readable. Consumers must select the declared schema version and
+tolerate additive fields within that version.
 
 ## Limitations
 

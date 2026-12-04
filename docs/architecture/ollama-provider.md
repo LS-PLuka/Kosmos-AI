@@ -2,8 +2,9 @@
 
 ## Implementation status
 
-Stage 01.2 implements the first real Python integration boundary for local text inference. The
-adapter and its automated tests are complete, while real inference with Ollama 0.40.18 and
+Stage 01.2 implements the first real Python integration boundary for local text inference, and
+Stage 02B.3 extends that adapter with optional JSON Schema output. The adapter and its automated
+tests are complete, while real inference with Ollama 0.40.18 and
 `qwen3.5:4b-q4_K_M` on the target Ubuntu host remains a maintainer validation task. Simulated HTTP
 validation must not be presented as model validation.
 
@@ -117,6 +118,20 @@ R4 does not add `tool_choice`, change endpoints, enable retries, or alter `num_c
 delegation guidance is composed above the provider and arrives as ordinary trusted system content;
 the adapter continues to serialize only the request it receives.
 
+## Structured output
+
+Stage 02B.3 adds the optional provider-independent `StructuredOutputProvider` capability.
+`generate_structured()` sends the validated schema through Ollama's `/api/chat` `format` field with
+`stream=false`, preserves the request's model, messages, thinking choice, keep-alive, and context
+length, and requires one completed assistant response. It decodes exactly one JSON document and
+validates required fields, types, enums, unexpected properties, nesting, and size before returning
+an immutable `StructuredInferenceResponse`.
+
+Malformed JSON, an incomplete response, or schema violation becomes
+`InvalidProviderResponseError`; the adapter neither repairs content nor retries. A caller such as
+the intent router owns any correction budget and counts that new request as another inference.
+Text generation, streaming, and native tool calling retain their existing payloads and behavior.
+
 ## Manual Ubuntu demonstration
 
 The following example requires the maintainer's Ubuntu installation, an already installed model,
@@ -169,6 +184,6 @@ not provide a CLI or alter the real service configuration in this stage.
 
 The adapter does not itself manage conversations or execution. Stage 01.3 adds provider-independent
 sessions and confirmed text history above this boundary, while Stage 01.5 adds explicit structured
-tool inference without automatic orchestration. Images, embeddings, temperature policy, retries,
-effort levels, remote providers, automatic routing, persistent memory, voice, GUI behavior, and
+tool inference without automatic orchestration. Images, embeddings, temperature policy, adapter
+retries, remote providers, mandatory automatic routing, persistent memory, GUI behavior, and
 operating-system control remain unavailable.

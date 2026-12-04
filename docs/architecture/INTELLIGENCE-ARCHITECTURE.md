@@ -19,9 +19,15 @@ presentation layer. R6 completes automated cross-component regression review on 
 branch. Live runtime, behavioral, performance, hardware, and offline validation remain pending.
 External agents and web intelligence still require separate roadmap stages.
 
-Stage 02B is the approved next intelligence phase. It evolves the existing Core Orchestrator and
-does not make persistent memory, RAG, specialized agents, system control, or MCP integrations
-available. Current evidence is summarized in [Implementation Status](IMPLEMENTATION-STATUS.md).
+Stage 02B is the approved next intelligence phase. Stage 02B.1 implements the audit and paired
+evaluation foundation. Stage 02B.2 implements the provider-independent context foundation in the
+existing Conversation Engine and Core Orchestrator; live Qwen and target-host evidence remain
+pending. Stage 02B.3 implements optional structured inference and bounded intent routing without
+changing default conversational generation or tool execution. Stage 02B.4 implements minimal
+domain discovery and bounded tool-selection and execution reliability in the existing orchestrator.
+Later sub-stages do not make
+persistent memory, RAG, specialized agents, system control, or MCP integrations available.
+Current evidence is summarized in [Implementation Status](IMPLEMENTATION-STATUS.md).
 
 Stages 02.1–02.7 and Stage 02.8.A are integrated with automated validation. The initial
 manual-activation, half-duplex voice milestone is closed; Stage 02.8.B physical validation and the
@@ -53,7 +59,9 @@ a deterministic route or inference strategy, decompose a multi-step request, bui
 context, request structured proposals, execute authorized tools, verify evidence, and communicate
 one accountable outcome.
 
-Every loop has explicit inference, tool, context, time, resource, and correction budgets. Terminal
+Implemented Core loops have explicit inference, tool, context, time, and bounded correction
+budgets. CPU, GPU, RAM, and VRAM sampling or quotas are not currently enforced by Stage 02B.
+Terminal
 states include completion, clarification required, denial, context limit, inference limit, tool
 limit, timeout, cancellation, partial result, failed verification, and uncertain execution.
 Cancellation propagates through inference and cooperative tools; software records whether a side
@@ -158,10 +166,11 @@ window is Ollama's token limit and is neither a character count nor storage.
 
 The default conversation selection budget is 8,000 content characters and ten previous complete
 turns. The integrated orchestration policy retains its 10,000-character serialized input budget
-after response reserve and additionally accounts for protocol framing, tool schemas, calls, and
-results. Both policies preserve the system instruction, current message, complete ordered turns,
-and active structured tool data. Removing a turn from selected context never removes it from
-confirmed session history.
+after a 2,000-character reserve and adds a conservative 3,072-estimated-token input budget after a
+1,024-token response reserve. It accounts for protocol framing, tool schemas, calls, and results.
+Both policies preserve the system instruction, current message, complete ordered turns, and active
+structured tool data. Removing a turn from selected context never removes it from confirmed
+session history.
 
 Long answers consume later context and can cause an entire recent turn plus older turns to be
 omitted. Shorter proportional R1 responses improve available capacity but R3 imposes no response
@@ -170,30 +179,44 @@ embedding, RAG, or promise that omitted information remains available to the mod
 context metrics expose counts and sizes without exposing content. See
 [Conversation Engine](conversation-engine.md) and [Core Orchestration](core-orchestration.md).
 
-Stage 02B extends this boundary with dynamic, task-specific construction, trust labeling, response
-reservation, measured token accounting where supported, and specialized internal prompts. Exact
-allocations remain an evaluation result, not an architectural constant. See
+Stage 02B.2 labels categories, priorities, and trust; separates a conversational profile from a
+narrow specialized-internal profile; and exposes content-free composition metrics. Preventive
+counts are explicitly inexact estimates. Provider-reported actual prompt tokens remain separate
+post-inference evidence. Exact allocations remain an evaluation result, not a behavioral claim. See
 [Context Engineering](CONTEXT-ENGINEERING.md).
 
 ## Structured inference and intent routing
 
-Structured inference is an optional provider capability expressed in Kosmos concepts, not an
-Ollama-specific requirement and not a replacement for `LLMProvider`. A request pairs a versioned,
-bounded schema with task instructions and a declared invalid-output policy. Trusted software
-parses and validates types, required fields, enums, sizes, nesting, and semantic constraints before
-the result can influence routing or tools.
+Stage 02B.3 adds `StructuredOutputProvider` beside, rather than inside, `LLMProvider` and
+`ToolCallingProvider`. `StructuredInferenceRequest` pairs a bounded `StructuredOutputSchema` with
+messages, model, thinking choice, and the required `specialized_internal` profile. The current
+schema subset supports object, array, string, integer, number, and boolean types; required fields;
+enums; nested items and properties; mandatory `additionalProperties: false`; an eight-level depth
+limit; and 16 KiB schema and output limits. Trusted software validates the schema at construction
+and validates every untrusted returned value before use.
 
-Invalid output produces an explicit failure or at most a configured bounded correction that
-includes validation errors without widening scope. Ambiguous requests produce a clarification or a
-safe, reversible default only when policy defines one. A valid structure is still an untrusted
-model claim: it does not establish factual correctness, user identity, authorization, execution,
-or verification.
+Invalid output produces an explicit failure or at most a configured bounded correction that does
+not widen scope. The intent router permits one or two total inferences, counts the optional
+correction inside that limit, uses one absolute deadline, propagates task cancellation, and can
+cooperatively cancel provider work through an event. A valid structure is still an untrusted model
+claim: it does not establish factual correctness, user identity, authorization, execution, or
+verification.
 
-Routing prefers deterministic handlers for unambiguous supported operations and avoids a model
-call when inference adds no value. Otherwise a model may classify or propose a route from the
-smallest relevant set. Software validates the selected capability, required inputs, tool
-availability, and policy before continuing. Free-form conversation remains available when a schema
-would add ceremony without reliability.
+`IntentRouter` distinguishes conversation, deterministic operation, ambiguity, and unsupported
+requests for the currently implemented `calculate` and `count_items` capability families. Explicit
+`/calculate` and `/count-items` syntax is routed deterministically; missing command content is
+ambiguous. All other content remains direct conversation unless its caller explicitly opts into a
+structured classification inference. The router returns only a classification and content-free
+evidence. It has no registry, authorization, executor, handler, or permission input and therefore
+cannot expand tool availability or execute a route. A later policy boundary must independently
+select tools, validate arguments, authorize, and execute any proposed operation.
+
+Routing evidence records source, status, specialized profile, inference and correction counts,
+input character count, elapsed time, and available provider metrics. It explicitly records that
+user content was not persisted; it does not include the prompt, response, hidden reasoning,
+permissions, or invented execution evidence. Unsupported providers, invalid structures, deadline
+expiry, and cooperative cancellation return stable controlled statuses. External task cancellation
+continues to propagate as cancellation.
 
 ## Effort levels
 
@@ -239,16 +262,31 @@ authorization, and provider capability. It neither changes the stored session in
 duplicates tool schemas. Deterministic software remains authoritative for arguments, execution,
 limits, and results; model prose is never execution evidence.
 
-Stage 02B preserves the registry, executor, provider capability, and authorization boundaries while
-evaluating domain-based discovery and relevant-tool filtering. Discovery narrows candidates; the
-effective set remains the intersection of registered, selected, risk-eligible, provider-supported,
-and explicitly authorized tools. Arguments and results are validated, and only executor evidence
-can support a claim that execution occurred.
+Stage 02B.4 preserves the registry, executor, provider capability, and authorization boundaries
+while adding typed domain metadata and explicit discovery. Discovery and optional intent-routing
+evidence only narrow candidates; the effective set remains the intersection of registered,
+domain-relevant, explicitly selected, route-relevant when routing is enabled, risk-eligible,
+provider-supported, and explicitly authorized tools. Selection evidence records names, not
+arguments, private content, or authority.
 
-Correction, retry, idempotency, and replay policy are tool-specific. Pure deterministic calls may
-be safely recomputed; read and external operations require freshness and rate limits; mutating
-operations require idempotency keys or explicit no-replay behavior where applicable. An unknown
-outcome is reported as unknown and requires inspection before a new attempt.
+Optional routing runs inside the same orchestration deadline and its inference/correction counts
+consume the same effort-policy inference budget as tool generation and final response generation.
+No routing call is mandatory for direct conversation. One invalid pre-execution proposal may be
+corrected; repeated invalid proposals and semantic replay stop explicitly. There are no automatic
+handler retries, and only actual executor `ToolResult` evidence can support an execution claim.
+
+Correction, retry, idempotency, and replay policy remain tool-specific. Stage 02B.4 executes only
+pure deterministic tools and suppresses identical reproposals later in the same turn. Read and
+external operations still require freshness and rate limits; mutating operations require
+idempotency keys or explicit no-replay behavior where applicable. An unknown effectful outcome is
+reported as unknown and requires inspection before a new attempt.
+
+Stage 02B.5 resolves an immutable effective effort strategy per generated turn. The strategy
+reports the active context and response budgets, direct-versus-bounded-tool planning, optional
+routing, retrieval readiness, deterministic verification, correction limit, deadline, streaming,
+and the shared turn budget through orchestration metrics and benchmark reports. It is evidence of
+deterministic coordination, not a claim about hidden model reasoning. Existing defaults remain
+provisional and Expert/Auto remain unsupported.
 
 ## Future specialized-agent orchestration
 
@@ -321,8 +359,9 @@ versioned PT-BR baselines and comparative experiments before changing defaults. 
 model, artifact, quantization, context, dataset, software, environment, cold/warm state, and
 simulated or real evidence. See [Evaluation and Observability](EVALUATION-AND-OBSERVABILITY.md).
 
-The harness budgets CPU, GPU, RAM, VRAM, tokens, time, and inference count for the target Ryzen 5
-5500, RTX 3050 6 GB, and 16 GB RAM system. Shared inference is scheduled rather than multiplied by
-role. When resources are unavailable, Kosmos reduces optional context or specialization, queues
-bounded work, uses a deterministic path, or returns a transparent degraded result; it does not
-weaken policy or silently move data to an external provider.
+The target Ryzen 5 5500, RTX 3050 6 GB, and 16 GB RAM system is an evaluation target, not an
+enforced runtime quota. Stage 02B applies context, inference, tool, and deadline ceilings; provider
+resource measurements remain unavailable unless separately collected. A future approved resource
+manager may schedule shared inference or degrade optional work, but current software does not claim
+to enforce CPU, GPU, RAM, or VRAM budgets. It does not weaken policy or silently move data to an
+external provider.

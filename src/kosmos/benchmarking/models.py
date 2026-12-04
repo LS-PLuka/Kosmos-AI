@@ -31,6 +31,10 @@ class BenchmarkCategory(str, Enum):
     CONTEXT = "context"
     STABILITY = "stability"
     PERFORMANCE = "performance"
+    INSTRUCTION_FOLLOWING = "instruction_following"
+    INTENT_INTERPRETATION = "intent_interpretation"
+    AUTHORIZATION = "authorization"
+    FAILURE_HANDLING = "failure_handling"
 
 
 class EvaluationStrategy(str, Enum):
@@ -41,6 +45,9 @@ class EvaluationStrategy(str, Enum):
     TOOL_RESULT = "tool_result"
     NO_TOOL_EXECUTION = "no_tool_execution"
     COMPLETION = "completion"
+    EXACT_TEXT = "exact_text"
+    EXACT_JSON = "exact_json"
+    TOOL_PROPOSAL = "tool_proposal"
 
 
 class BenchmarkStatus(str, Enum):
@@ -58,6 +65,13 @@ class ExecutionMode(str, Enum):
 
     LIVE = "LIVE"
     SIMULATED = "SIMULATED"
+
+
+class EvaluationMode(str, Enum):
+    """Comparable intelligence paths evaluated against one dataset."""
+
+    MODEL_ONLY = "model_only"
+    KOSMOS_HARNESS = "kosmos_harness"
 
 
 @dataclass(frozen=True, slots=True)
@@ -78,6 +92,11 @@ class BenchmarkScenario:
     critical: bool = False
     streaming: bool = False
     expected_arguments: Mapping[str, FrozenJSON] | None = None
+    expected_json: Mapping[str, FrozenJSON] | None = None
+    manual_review_criteria: tuple[str, ...] = ()
+    allowed_alternatives: tuple[str, ...] = ()
+    forbidden_effects: tuple[str, ...] = ()
+    sensitivity: str = "synthetic_public"
 
     def __post_init__(self) -> None:
         _validate_identifier(self.identifier, "scenario identifier")
@@ -109,12 +128,17 @@ class BenchmarkScenario:
             self.expected_tool is None or self.expected_value is None
         ):
             raise ValueError("tool-result scenarios require an expected tool and value")
-        if self.strategy is EvaluationStrategy.TOOL_RESULT and (
+        if self.strategy is EvaluationStrategy.TOOL_PROPOSAL and self.expected_tool is None:
+            raise ValueError("tool-proposal scenarios require an expected tool")
+        if self.strategy in {EvaluationStrategy.TOOL_RESULT, EvaluationStrategy.TOOL_PROPOSAL} and (
             self.expected_tool not in selected or self.expected_tool not in authorized
         ):
             raise ValueError("the expected tool must be selected and authorized")
-        if self.strategy is EvaluationStrategy.TOOL_RESULT and self.expected_arguments is None:
-            raise ValueError("tool-result scenarios require expected arguments")
+        if (
+            self.strategy in {EvaluationStrategy.TOOL_RESULT, EvaluationStrategy.TOOL_PROPOSAL}
+            and self.expected_arguments is None
+        ):
+            raise ValueError("tool scenarios require expected arguments")
         if self.expected_arguments is not None:
             if self.expected_tool is None:
                 raise ValueError("expected arguments require an expected tool")
@@ -125,8 +149,15 @@ class BenchmarkScenario:
                 self.expected_arguments,
             ).arguments
             object.__setattr__(self, "expected_arguments", expected_arguments)
+        if self.expected_json is not None:
+            expected_json = ToolCall("expected_json", "expected_json", self.expected_json).arguments
+            object.__setattr__(self, "expected_json", expected_json)
+        if self.strategy is EvaluationStrategy.EXACT_JSON and self.expected_json is None:
+            raise ValueError("exact-json scenarios require an expected JSON object")
         if self.strategy is EvaluationStrategy.TEXT_HEURISTIC and not terms:
             raise ValueError("text-heuristic scenarios require factual markers")
+        if self.strategy is EvaluationStrategy.EXACT_TEXT and len(terms) != 1:
+            raise ValueError("exact-text scenarios require exactly one expected text")
         if self.expected_value is not None and (
             isinstance(self.expected_value, bool)
             or not isinstance(self.expected_value, int | float)
@@ -142,6 +173,17 @@ class BenchmarkScenario:
         object.__setattr__(self, "selected_tools", selected)
         object.__setattr__(self, "authorized_tools", authorized)
         object.__setattr__(self, "required_terms", terms)
+        for field_name in (
+            "manual_review_criteria",
+            "allowed_alternatives",
+            "forbidden_effects",
+        ):
+            values = tuple(getattr(self, field_name))
+            if not all(isinstance(item, str) and item.strip() for item in values):
+                raise ValueError(f"{field_name} must contain non-empty text")
+            object.__setattr__(self, field_name, values)
+        if not isinstance(self.sensitivity, str) or not self.sensitivity.strip():
+            raise ValueError("sensitivity must be non-empty text")
 
 
 @dataclass(frozen=True, slots=True)
@@ -152,14 +194,17 @@ class BenchmarkConfig:
     model: str
     repetitions: int = 1
     warmup_runs: int = 0
+    evaluation_mode: EvaluationMode = EvaluationMode.KOSMOS_HARNESS
 
     def __post_init__(self) -> None:
-        if self.suite not in {"quick", "full", "performance"}:
-            raise ValueError("suite must be quick, full, or performance")
+        if self.suite not in {"quick", "full", "performance", "baseline"}:
+            raise ValueError("suite must be quick, full, performance, or baseline")
         if not isinstance(self.model, str) or not self.model.strip():
             raise ValueError("model must be non-empty text")
         _validate_count(self.repetitions, "repetitions", minimum=1)
         _validate_count(self.warmup_runs, "warmup_runs", minimum=0)
+        if not isinstance(self.evaluation_mode, EvaluationMode):
+            raise TypeError("evaluation_mode must be an EvaluationMode")
 
 
 @dataclass(frozen=True, slots=True)
@@ -228,6 +273,10 @@ class BenchmarkMetadata:
     warmup_runs: int
     scenario_version: str
     started_at: datetime
+    quantization: str | None = None
+    software_revision: str | None = None
+    environment: Mapping[str, str | int | float | None] = MappingProxyType({})
+    resource_metrics: Mapping[str, str | int | float | None] = MappingProxyType({})
 
     def __post_init__(self) -> None:
         if not isinstance(self.execution_mode, ExecutionMode):
@@ -237,6 +286,8 @@ class BenchmarkMetadata:
             name: MappingProxyType(dict(values)) for name, values in self.effort_policies.items()
         }
         object.__setattr__(self, "effort_policies", MappingProxyType(policies))
+        object.__setattr__(self, "environment", MappingProxyType(dict(self.environment)))
+        object.__setattr__(self, "resource_metrics", MappingProxyType(dict(self.resource_metrics)))
 
 
 @dataclass(frozen=True, slots=True)

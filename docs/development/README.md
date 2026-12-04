@@ -94,6 +94,11 @@ privacy-preserving traces are specified in
 [Evaluation and Observability](../architecture/EVALUATION-AND-OBSERVABILITY.md). Existing Core and
 voice benchmark documents remain authoritative for their implemented infrastructure and evidence
 procedures.
+The implemented Stage 02B.1 audit, dataset, comparative modes, evidence limits, and Ubuntu commands
+are in [Intelligence Audit and Baseline](intelligence-baseline.md).
+The Stage 02B.8 integrated implementation review, findings, acceptance matrix, historical baseline
+check, and Ubuntu live-validation checklist are in
+[Stage 02B Implementation and Architecture Review](stage-02b-closure.md).
 
 ## Package layout
 

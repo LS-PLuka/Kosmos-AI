@@ -31,9 +31,9 @@ decision records capture rationale without duplicating those specifications.
 ## Development and validation
 
 The [Development Guide](development/README.md) indexes deterministic checks, Core and voice
-benchmark procedures, Ubuntu validation, physical audio validation, model evaluation, and the
-Voice Foundation Closure. Files in `docs/development` are procedures or evidence records; they do
-not by themselves promote a capability to validated status.
+benchmark procedures, Ubuntu validation, physical audio validation, model evaluation, the Voice
+Foundation Closure, and the Stage 02B implementation review. Files in `docs/development` are
+procedures or evidence records; they do not by themselves promote a capability to validated status.
 
 ## Branding
 
