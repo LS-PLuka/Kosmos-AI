@@ -1,5 +1,6 @@
 """Deterministic and explicitly heuristic benchmark evaluation."""
 
+import json
 import re
 import unicodedata
 from dataclasses import dataclass
@@ -7,6 +8,7 @@ from dataclasses import dataclass
 from kosmos.benchmarking.models import BenchmarkScenario, BenchmarkStatus, EvaluationStrategy
 from kosmos.core.orchestration import OrchestrationStatus
 from kosmos.intelligence.tools import ToolCall, ToolResult, ToolResultStatus
+from kosmos.intelligence.tools.models import thaw_json
 
 
 @dataclass(frozen=True, slots=True)
@@ -73,6 +75,24 @@ def evaluate(
             BenchmarkStatus.FAIL,
             "the response did not match the exact expected text",
             (f"expected: {expected}", f"actual: {actual}"),
+        )
+    if scenario.strategy is EvaluationStrategy.EXACT_JSON:
+        try:
+            actual = json.loads(response or "")
+        except json.JSONDecodeError:
+            return Evaluation(
+                BenchmarkStatus.FAIL,
+                "the response was not valid JSON",
+                ("valid JSON object: False",),
+            )
+        expected = thaw_json(scenario.expected_json)
+        matches = isinstance(actual, dict) and json.dumps(
+            actual, ensure_ascii=False, sort_keys=True
+        ) == json.dumps(expected, ensure_ascii=False, sort_keys=True)
+        return Evaluation(
+            BenchmarkStatus.PASS if matches else BenchmarkStatus.FAIL,
+            "the JSON object matched exactly" if matches else "the JSON object did not match",
+            (f"JSON object matched: {matches}",),
         )
     if scenario.strategy is EvaluationStrategy.TOOL_PROPOSAL:
         return _evaluate_tool_proposal(scenario, tool_calls)

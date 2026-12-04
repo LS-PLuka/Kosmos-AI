@@ -259,6 +259,22 @@ _FULL_ONLY = (
 )
 
 _PERFORMANCE = (
+    *tuple(
+        _scenario(
+            f"effort_probe_{effort.value}",
+            BenchmarkCategory.PERFORMANCE,
+            "Same short prompt for a controlled effort comparison",
+            ("Responda em uma frase: explique o que é uma variável.",),
+            effort=effort,
+            strategy=EvaluationStrategy.COMPLETION,
+        )
+        for effort in (
+            EffortLevel.INSTANT,
+            EffortLevel.LOW,
+            EffortLevel.MEDIUM,
+            EffortLevel.HIGH,
+        )
+    ),
     _scenario(
         "short_response_instant",
         BenchmarkCategory.PERFORMANCE,

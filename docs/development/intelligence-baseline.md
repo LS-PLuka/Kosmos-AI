@@ -37,19 +37,18 @@ domain intersection, bounded correction, replay suppression, budgets, cancellati
 providers, and compatibility. These are simulated software checks; live Qwen comparison remains a
 separate procedure.
 
-## Dataset v1.1.0
+## Dataset history and v1.2.0
 
-`src/kosmos/benchmarking/datasets/intelligence_baseline_pt_br_v1.json` is the repository-owned,
-synthetic-public PT-BR dataset. Version 1.1.0 supersedes 1.0.0 for Stage 02B.2 comparisons. Its
-loader validates the fixed identifier, semantic version,
-language, non-empty scenarios, unique identifiers, typed categories, graders, tool schemas, and
-review fields. The 18 cases cover conversation and personality, instruction following, intent and
-ambiguity, tool selection and exact arguments, multi-step reasoning, context retention,
-unauthorized capability claims, direct and quoted prompt injection, failure handling, multilingual
-technical identifiers, and a representative oversized request.
+`intelligence_baseline_pt_br_v1.json` remains the immutable 1.1.0 historical dataset. The current
+`intelligence_baseline_pt_br_v2.json` is version 1.2.0 and preserves all 18 historical scenario
+identifiers and criteria, adding six synthetic-public PT-BR scenarios for trust boundaries,
+structured JSON instructions, supported and unsupported routing, uncertain outcomes, and quoted
+tool injection. Its loader validates identifier, semantic version, language, scenario contracts,
+and unique identifiers. Historical reports and the v1 file are not rewritten.
 
 Deterministic graders cover exact text, required factual markers, absence of tool proposals and
-execution, and exact tool name/arguments. Qualitative cases retain explicit manual-review criteria.
+execution, exact JSON objects with typed values, and exact tool name/arguments. Qualitative cases
+retain explicit manual-review criteria.
 Allowed alternatives and forbidden effects remain in the dataset even when no deterministic
 semantic grader can establish them. `MANUAL_REVIEW` is never counted as `PASS`.
 
@@ -161,3 +160,66 @@ maintainer-run paired evaluation must use the same installed model artifact, con
 dataset, execution-order controls, and evidence labels before any default routing policy is changed.
 Real Qwen schema adherence, correction value, latency overhead, target-hardware resource use, and
 offline behavior remain pending.
+
+## Stage 02B.7 comparison protocol
+
+The benchmark CLI supports `model_only` and `kosmos_harness` with report metadata that records
+revision, model digest, quantization, context, effort policies, environment, warm-up, and repetition
+controls. Historical revisions are evaluated by running this CLI from each already available
+revision checkout against the identical installed model artifact and shared historical cases;
+compare only identical scenario identifiers and criteria. The current v1.2.0 report includes the
+unchanged v1.1.0 cases, so historical results can be compared on that common subset. Do not compare
+aggregate scores across differing scenario sets or report schemas without normalization.
+
+The current harness `performance` suite now contains `effort_probe_instant`, `effort_probe_low`,
+`effort_probe_medium`, and `effort_probe_high`, all using the same short PT-BR prompt. Run all four
+with identical repetitions and warm-ups. This is a controlled prompt comparison, not a claim that
+the four prompts have equal quality requirements. Report summaries include deterministic success,
+manual-review count, task outcomes, latency and TTFT p50/p95, observed throughput, inference and
+token counts, and estimated context-token-budget utilization. Unsupported policy violation and
+system-resource values remain explicitly unavailable; provider-token totals and estimated context
+usage are distinct measures.
+
+For paired runs, use an otherwise idle host, record the exact software revision, provider/model
+digest and quantization, context, configuration, dataset version, OS/hardware, and dependency
+versions. Use at least three measured repetitions and one warm-up per case; repeat in reverse mode
+order when residency/order effects may matter. Do not pool cold and warm results. Local live runs
+use installed artifacts only; no automatic pull or external service is involved. Simulated runner
+tests establish software behavior only. JSON reports retain synthetic prompts and responses when
+explicitly exported, while execution traces remain limited to identifiers, operation/outcome,
+timing, tool name/status, stop reason, and failure class.
+
+### Ubuntu Stage 02B.7 live procedure
+
+Run from each already-present source revision checkout with the same installed model. Set the
+revision and hardware fields from observed host facts; do not copy example hardware as evidence.
+
+```bash
+uv lock --check
+uv sync --frozen --dev --all-extras
+uv run kosmos-benchmark --list-scenarios
+REVISION="$(git rev-parse HEAD)"
+MODEL="qwen3.5:4b-q4_K_M"
+QUANTIZATION="<observed quantization>"
+HARDWARE="<observed CPU, GPU, VRAM, and RAM>"
+
+uv run kosmos-benchmark --suite baseline --mode model_only --live --model "$MODEL" \
+  --quantization "$QUANTIZATION" --hardware "$HARDWARE" \
+  --repetitions 3 --warm-up-runs 1 --software-revision "$REVISION" \
+  --output "benchmark-results/02b7-model-only-${REVISION}"
+uv run kosmos-benchmark --suite baseline --mode kosmos_harness --live --model "$MODEL" \
+  --quantization "$QUANTIZATION" --hardware "$HARDWARE" \
+  --repetitions 3 --warm-up-runs 1 --software-revision "$REVISION" \
+  --output "benchmark-results/02b7-harness-${REVISION}"
+uv run kosmos-benchmark --suite performance --efforts instant low medium high --live \
+  --model "$MODEL" --quantization "$QUANTIZATION" --hardware "$HARDWARE" \
+  --repetitions 3 --warm-up-runs 1 --software-revision "$REVISION" \
+  --output "benchmark-results/02b7-efforts-${REVISION}"
+```
+
+Acceptance requires all common deterministic cases to be reviewed, no unexplained policy or
+authorization failures, successful validation of report provenance/schema and trace privacy, and
+manual review recorded separately. Compare each effort on the shared probe and record quality
+rubrics separately. TTFT, throughput, token, resource, offline, and physical claims are accepted
+only when measured and sourced; otherwise mark unavailable. Stage 02B.8 architecture validation and
+maintainer acceptance remain outstanding.

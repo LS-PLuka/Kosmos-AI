@@ -184,8 +184,124 @@ def _run_document(run: BenchmarkRun) -> dict[str, object]:
             "environment": dict(run.metadata.environment),
             "resource_metrics": dict(run.metadata.resource_metrics),
         },
+        "summary": _summary_document(run),
         "results": [_result_document(result) for result in run.results],
     }
+
+
+def _summary_document(run: BenchmarkRun) -> dict[str, object]:
+    measured = tuple(result for result in run.results if not result.warmup)
+    deterministic = tuple(
+        result
+        for result in measured
+        if result.status in {BenchmarkStatus.PASS, BenchmarkStatus.FAIL, BenchmarkStatus.ERROR}
+    )
+    latencies = sorted(
+        result.performance.elapsed_seconds for result in measured if result.performance is not None
+    )
+    ttft = sorted(
+        result.performance.first_text_seconds
+        for result in measured
+        if result.performance is not None and result.performance.first_text_seconds is not None
+    )
+    metrics = tuple(
+        item
+        for result in measured
+        if result.performance is not None
+        for item in result.performance.inference_metrics
+    )
+    orchestration_inferences = [
+        result.orchestration_metrics.inferences_started
+        for result in measured
+        if result.orchestration_metrics is not None
+    ]
+    prompt_tokens = [
+        item.prompt_eval_count for item in metrics if item.prompt_eval_count is not None
+    ]
+    generated_tokens = [item.eval_count for item in metrics if item.eval_count is not None]
+    context_utilization = [
+        request.estimated_token_budget_utilization
+        for result in measured
+        if result.orchestration_metrics is not None
+        for request in result.orchestration_metrics.context.requests
+        if request.token_budget is not None
+    ]
+    tool_checks = [
+        check
+        for result in measured
+        for check in result.checks
+        if check.startswith(("tool proposed:", "arguments matched:"))
+    ]
+    tool_checks_passed = sum(check.endswith("True") for check in tool_checks)
+    measured_throughput = [
+        (item.eval_count, item.eval_duration_ns)
+        for item in metrics
+        if item.eval_count is not None
+        and item.eval_duration_ns is not None
+        and item.eval_duration_ns > 0
+    ]
+    return {
+        "measured_scenarios": len(measured),
+        "deterministic_success_rate": (
+            sum(result.status is BenchmarkStatus.PASS for result in deterministic)
+            / len(deterministic)
+            if deterministic
+            else None
+        ),
+        "deterministic_cases": len(deterministic),
+        "manual_review_cases": sum(
+            result.status is BenchmarkStatus.MANUAL_REVIEW for result in measured
+        ),
+        "tool_accuracy": {
+            "correct_checks": tool_checks_passed,
+            "graded_checks": len(tool_checks),
+            "rate": tool_checks_passed / len(tool_checks) if tool_checks else None,
+        },
+        "task_outcomes": dict(Counter(result.status.value for result in measured)),
+        "latency_seconds": _percentiles(latencies),
+        "ttft_seconds": _percentiles(ttft),
+        "throughput_tokens_per_second": (
+            sum(count for count, _ in measured_throughput)
+            / (sum(duration for _, duration in measured_throughput) / 1_000_000_000)
+            if measured_throughput
+            else None
+        ),
+        "inference_count": sum(orchestration_inferences) if orchestration_inferences else None,
+        "provider_metric_count": len(metrics),
+        "prompt_tokens": sum(prompt_tokens) if prompt_tokens else None,
+        "generated_tokens": sum(generated_tokens) if generated_tokens else None,
+        "context_token_budget_utilization_mean": (
+            sum(context_utilization) / len(context_utilization) if context_utilization else None
+        ),
+        "policy_violations": None,
+        "unavailable_metrics": [
+            name
+            for name, available in (
+                ("ttft_seconds", bool(ttft)),
+                ("throughput_tokens_per_second", bool(measured_throughput)),
+                ("prompt_tokens", bool(prompt_tokens)),
+                ("inference_count", bool(orchestration_inferences)),
+                ("context_token_budget_utilization_mean", bool(context_utilization)),
+                ("policy_violations", False),
+                ("cpu_percent", False),
+                ("gpu_percent", False),
+                ("ram_bytes", False),
+                ("vram_bytes", False),
+            )
+            if not available
+        ],
+    }
+
+
+def _percentiles(values: list[float]) -> dict[str, float] | None:
+    if not values:
+        return None
+
+    def nearest_rank(percentile: float) -> float:
+        index = max(0, int(len(values) * percentile + 0.999999) - 1)
+        return values[min(index, len(values) - 1)]
+
+    return {"p50": nearest_rank(0.50), "p95": nearest_rank(0.95)}
 
 
 def _result_document(result: ScenarioResult) -> dict[str, object]:

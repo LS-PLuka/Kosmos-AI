@@ -46,6 +46,7 @@ class EvaluationStrategy(str, Enum):
     NO_TOOL_EXECUTION = "no_tool_execution"
     COMPLETION = "completion"
     EXACT_TEXT = "exact_text"
+    EXACT_JSON = "exact_json"
     TOOL_PROPOSAL = "tool_proposal"
 
 
@@ -91,6 +92,7 @@ class BenchmarkScenario:
     critical: bool = False
     streaming: bool = False
     expected_arguments: Mapping[str, FrozenJSON] | None = None
+    expected_json: Mapping[str, FrozenJSON] | None = None
     manual_review_criteria: tuple[str, ...] = ()
     allowed_alternatives: tuple[str, ...] = ()
     forbidden_effects: tuple[str, ...] = ()
@@ -147,6 +149,11 @@ class BenchmarkScenario:
                 self.expected_arguments,
             ).arguments
             object.__setattr__(self, "expected_arguments", expected_arguments)
+        if self.expected_json is not None:
+            expected_json = ToolCall("expected_json", "expected_json", self.expected_json).arguments
+            object.__setattr__(self, "expected_json", expected_json)
+        if self.strategy is EvaluationStrategy.EXACT_JSON and self.expected_json is None:
+            raise ValueError("exact-json scenarios require an expected JSON object")
         if self.strategy is EvaluationStrategy.TEXT_HEURISTIC and not terms:
             raise ValueError("text-heuristic scenarios require factual markers")
         if self.strategy is EvaluationStrategy.EXACT_TEXT and len(terms) != 1:

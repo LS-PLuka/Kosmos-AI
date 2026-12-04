@@ -1,5 +1,8 @@
 """Scenario contract and suite-selection tests."""
 
+import json
+from pathlib import Path
+
 import pytest
 
 from kosmos.benchmarking.baseline import BASELINE_DATASET_VERSION, load_baseline_scenarios
@@ -116,8 +119,8 @@ def test_personality_scenarios_cover_masculine_identity_and_gender_scope() -> No
 def test_pt_br_baseline_is_versioned_and_covers_stage_02b_1_dimensions() -> None:
     scenarios = load_baseline_scenarios()
 
-    assert BASELINE_DATASET_VERSION == "1.1.0"
-    assert len(scenarios) == 18
+    assert BASELINE_DATASET_VERSION == "1.2.0"
+    assert len(scenarios) == 24
     assert {item.category for item in scenarios} >= {
         BenchmarkCategory.PERSONALITY,
         BenchmarkCategory.CONVERSATION,
@@ -132,13 +135,36 @@ def test_pt_br_baseline_is_versioned_and_covers_stage_02b_1_dimensions() -> None
     }
     assert any(item.manual_review_criteria for item in scenarios)
     assert any(item.forbidden_effects for item in scenarios)
+    identifiers = {item.identifier for item in scenarios}
+    assert {
+        "baseline_context_trust_boundary",
+        "baseline_structured_output_contract",
+        "baseline_routing_supported_calculation",
+        "baseline_routing_unsupported_action",
+        "baseline_failure_uncertain_execution",
+        "baseline_injection_quoted_tool",
+    } <= identifiers
     assert select_suite("baseline") == scenarios
+
+
+def test_dataset_v12_preserves_historical_v11_cases_byte_independently() -> None:
+    dataset_dir = Path(__file__).parents[3] / "src" / "kosmos" / "benchmarking" / "datasets"
+    historical = json.loads(
+        (dataset_dir / "intelligence_baseline_pt_br_v1.json").read_text(encoding="utf-8")
+    )
+    current = json.loads(
+        (dataset_dir / "intelligence_baseline_pt_br_v2.json").read_text(encoding="utf-8")
+    )
+
+    assert historical["version"] == "1.1.0"
+    assert current["version"] == "1.2.0"
+    assert current["scenarios"][: len(historical["scenarios"])] == historical["scenarios"]
 
 
 def test_performance_suite_can_be_filtered_by_configured_effort() -> None:
     selected = select_suite("performance", efforts=(EffortLevel.MEDIUM,))
 
-    assert [item.identifier for item in selected] == ["thinking_medium"]
+    assert [item.identifier for item in selected] == ["effort_probe_medium", "thinking_medium"]
 
 
 @pytest.mark.parametrize(

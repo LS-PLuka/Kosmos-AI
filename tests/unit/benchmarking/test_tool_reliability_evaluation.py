@@ -40,7 +40,7 @@ def test_overlay_preserves_baseline_and_passes_no_tool_evidence() -> None:
 
     evaluation = evaluate_tool_reliability(scenarios["baseline_ambiguous_arithmetic"], result)
 
-    assert BASELINE_DATASET_VERSION == "1.1.0"
+    assert BASELINE_DATASET_VERSION == "1.2.0"
     assert TOOL_RELIABILITY_EVALUATION_VERSION == "1.0.0"
     assert set(BASELINE_TOOL_RELIABILITY_EXPECTATIONS).issubset(scenarios)
     assert evaluation.status is ToolReliabilityStatus.PASS

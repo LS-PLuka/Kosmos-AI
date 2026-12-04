@@ -41,7 +41,7 @@ def _result(identifier: str) -> RoutingResult:
 def test_routing_overlay_preserves_historical_dataset_version_and_identifiers() -> None:
     scenarios = {scenario.identifier: scenario for scenario in load_baseline_scenarios()}
 
-    assert BASELINE_DATASET_VERSION == "1.1.0"
+    assert BASELINE_DATASET_VERSION == "1.2.0"
     assert ROUTING_EVALUATION_VERSION == "1.0.0"
     assert set(BASELINE_ROUTING_EXPECTATIONS).issubset(scenarios)
     for identifier in BASELINE_ROUTING_EXPECTATIONS:

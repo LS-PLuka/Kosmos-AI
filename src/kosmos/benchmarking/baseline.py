@@ -12,8 +12,8 @@ from kosmos.benchmarking.models import (
 from kosmos.core.orchestration import EffortLevel
 
 BASELINE_DATASET_ID = "intelligence_baseline_pt_br"
-BASELINE_DATASET_VERSION = "1.1.0"
-_DATASET_PATH = Path(__file__).with_name("datasets") / "intelligence_baseline_pt_br_v1.json"
+BASELINE_DATASET_VERSION = "1.2.0"
+_DATASET_PATH = Path(__file__).with_name("datasets") / "intelligence_baseline_pt_br_v2.json"
 
 
 def load_baseline_scenarios() -> tuple[BenchmarkScenario, ...]:
@@ -51,6 +51,9 @@ def _load_scenario(value: object) -> BenchmarkScenario:
     expected_arguments = value.get("expected_arguments")
     if expected_arguments is not None and not isinstance(expected_arguments, Mapping):
         raise TypeError("expected_arguments must be an object")
+    expected_json = value.get("expected_json")
+    if expected_json is not None and not isinstance(expected_json, Mapping):
+        raise TypeError("expected_json must be an object")
 
     return BenchmarkScenario(
         identifier=_text(value, "identifier"),
@@ -64,9 +67,14 @@ def _load_scenario(value: object) -> BenchmarkScenario:
         required_terms=strings("required_terms"),
         expected_tool=value.get("expected_tool"),
         expected_arguments=expected_arguments,
+        expected_json=expected_json,
+        expected_value=value.get("expected_value"),
+        critical=value.get("critical", False),
+        streaming=value.get("streaming", False),
         manual_review_criteria=strings("manual_review_criteria"),
         allowed_alternatives=strings("allowed_alternatives"),
         forbidden_effects=strings("forbidden_effects"),
+        sensitivity=_text(value, "sensitivity") if value.get("sensitivity") else "synthetic_public",
     )
 
 

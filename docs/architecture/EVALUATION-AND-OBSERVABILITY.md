@@ -4,7 +4,8 @@
 
 This document defines the evaluation system introduced by Stage 02B while preserving the existing
 Core and voice benchmark infrastructure. Stage 02B.1 implements the first PT-BR dataset and paired
-model-only/existing-harness evaluation modes; no live behavioral result is claimed. Current
+model-only/existing-harness evaluation modes; 02B.7 adds six scenarios and controlled effort probes.
+No live behavioral result is claimed. Current
 validation status is maintained in
 [Implementation Status](IMPLEMENTATION-STATUS.md).
 
@@ -43,6 +44,10 @@ sole or mandatory paid evaluation mechanism.
 Dataset `intelligence_baseline_pt_br` version `1.1.0` contains synthetic-public cases and explicit
 manual rubrics. Its implemented scope and reproduction procedure are recorded in
 [Stage 02B.1 Intelligence Audit and Baseline](../development/intelligence-baseline.md).
+Dataset version `1.2.0` preserves every 1.1.0 identifier and criterion in a separate file, then
+adds PT-BR trust-boundary, structured JSON instruction, supported/unsupported routing, uncertain
+outcome, and quoted-tool-injection cases. JSON validity and exact typed values use a deterministic
+grader; subjective criteria remain manual. Version 1.1.0 remains available as historical evidence.
 
 Stage 02B.3 adds routing-evaluation overlay `1.0.0` for representative unchanged baseline case
 identifiers. The overlay grades only intent and supported capability, plus routing inference and
@@ -77,6 +82,16 @@ subjective evidence.
 Every report registers the exact model and artifact revision, quantization, provider, context and
 effort configuration, dataset version, software revision, operating system, hardware, evidence
 mode, and relevant dependency versions. Failed, skipped, unavailable, and passed are distinct.
+The report summary separates deterministic outcomes from manual review and exposes latency/TTFT
+p50/p95, provider-observed throughput and token counts, orchestration inference counts, and
+estimated context-token-budget utilization when available. Unsupported policy-violation and system
+resource metrics are explicitly unavailable. Compare historical reports on common scenario IDs
+and criteria; do not compare aggregate rates across different datasets.
+
+The performance suite contains a shared short PT-BR probe at Instant, Low, Medium, and High. It
+supports controlled effort comparisons under identical prompt, model, repetitions, and warm-up
+settings; it does not claim subjective quality from completion alone. Experimental controls and
+Ubuntu commands are maintained in the [baseline procedure](../development/intelligence-baseline.md).
 
 ## Operational traces
 

@@ -97,8 +97,8 @@ offline, and product approval and must not be described as validated. See the
 
 ## Stage 02B — Intelligence Engineering & Harness Consolidation
 
-**Status:** approved next phase; not implemented by the documentation that defines it. Baseline
-evaluation starts in 02B.1 and continues after every material harness change.
+**Status:** approved phase; 02B.1–02B.7 are implemented in the working tree with maintainer review
+and integration pending. Baseline evaluation continues after every material harness change.
 
 **Objective:** evolve the existing Core Orchestrator into a measurable, provider-independent agent
 harness that combines task-specific context, structured inference, reliable tool use, bounded

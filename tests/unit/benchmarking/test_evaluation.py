@@ -45,6 +45,39 @@ def test_manual_review_is_not_counted_as_a_deterministic_pass() -> None:
     assert result.status is BenchmarkStatus.MANUAL_REVIEW
 
 
+@pytest.mark.parametrize(
+    ("response", "expected_status"),
+    [
+        ('{"quantidade":3,"nome":"caneta"}', BenchmarkStatus.PASS),
+        ('prefixo {"nome":"caneta","quantidade":3}', BenchmarkStatus.FAIL),
+        ('{"nome":"caneta","quantidade":true}', BenchmarkStatus.FAIL),
+        ("não é JSON", BenchmarkStatus.FAIL),
+    ],
+)
+def test_exact_json_grader_checks_validity_and_typed_exact_values(
+    response: str,
+    expected_status: BenchmarkStatus,
+) -> None:
+    scenario = BenchmarkScenario(
+        "exact_json_case",
+        BenchmarkCategory.INSTRUCTION_FOLLOWING,
+        "Exact JSON response",
+        ("Return JSON",),
+        EffortLevel.INSTANT,
+        EvaluationStrategy.EXACT_JSON,
+        expected_json={"nome": "caneta", "quantidade": 3},
+    )
+
+    result = evaluate(
+        scenario,
+        orchestration_status=OrchestrationStatus.COMPLETED,
+        response=response,
+        tool_results=(),
+    )
+
+    assert result.status is expected_status
+
+
 def test_tool_selection_execution_and_communication_are_separate_checks() -> None:
     tool_call = ToolCall(
         "call-1",

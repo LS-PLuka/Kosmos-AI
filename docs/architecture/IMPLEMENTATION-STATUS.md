@@ -33,7 +33,8 @@ Status vocabulary is strict:
 | Stage 02B.4 | Tool selection and execution reliability implemented and automatically validated in the working tree | Maintainer review and integration are pending; live Ollama/Qwen tool reliability, target-host performance, and offline validation remain pending |
 | Stage 02B.5 | Effort strategy resolution, shared turn inference budget, structured strategy metrics, and simulated regression coverage implemented and automatically validated in the working tree | Defaults remain provisional; live Qwen, target-hardware, resource, offline, and maintainer-review evidence remain pending |
 | Stage 02B.6 | Privacy-safe execution traces, failure classification, bounded recovery evidence, and regression coverage implemented in the working tree | Maintainer review, live provider behavior, target-host performance, offline validation, and physical validation remain pending |
-| Stage 02B.7–02B.8 | Approved future intelligence-engineering scope | No subsequent runtime behavior or default change is implemented |
+| Stage 02B.7 | Versioned PT-BR eval expansion, deterministic/manual grading boundaries, paired-mode and effort comparison procedures, report summaries, and trace privacy coverage implemented and automatically validated in the working tree | 837 automated tests and representative simulated comparisons passed on Windows with all extras; live Qwen, target-hardware, offline, and maintainer acceptance remain pending |
+| Stage 02B.8 | Approved future intelligence architecture validation | Not implemented; maintainer review and live evidence gates remain outstanding |
 | Stages 03–10, including 03B | Approved future scope | Unimplemented unless later evidence explicitly says otherwise |
 
 The pre-02B.1 maintainer-provided automated baseline was **783 passing tests**. Validation results
@@ -66,6 +67,12 @@ all-extras discipline. Effective strategy metrics, context-budget reporting, sha
 generation inference limits, configurable bounded correction, and simulated cross-effort contract
 comparisons use controlled providers and deterministic inputs. No live Ollama inference, physical
 hardware measurement, or external service is part of that evidence.
+
+Stage 02B.7 automated validation produced **837 passing tests** on Windows under the frozen,
+all-extras discipline. The preserved v1.1.0 dataset matches the first 18 v1.2.0 cases and criteria;
+representative model-only/harness runs, exact typed-JSON grading, report summaries, and trace
+privacy use simulated providers. No live Ollama inference, target-hardware measurement, offline
+validation, or external service is part of that evidence.
 
 Stage 02B.1 was prepared on `feature/intelligence-engineering`. Branch names are working context,
 not delivery or integration evidence; only maintainer-controlled review and Git history can
