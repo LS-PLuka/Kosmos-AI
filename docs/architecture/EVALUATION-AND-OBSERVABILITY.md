@@ -90,6 +90,16 @@ Trace retention is purpose-limited and configurable. Redaction must not hide whe
 was attempted, authorized, executed, failed, cancelled, or left uncertain. Observability is
 evidence for diagnosis and evaluation, not an authorization channel.
 
-Implemented routing evidence is narrower than the future trace model: route source and status,
-`specialized_internal` profile, inference and bounded-correction counts, input character count,
-elapsed time, and provider metrics when present. It stores neither user content nor model output.
+Stage 02B.6 adds an immutable per-turn `ExecutionTrace` to the existing orchestration metrics.
+It correlates the existing session identifier with a turn identifier and records only stage,
+operation, outcome (`attempted`, `completed`, `failed`, `skipped`, or `uncertain`), duration,
+tool name/status when applicable, terminal stop reason, and failure class. It stores neither
+prompts, model output, arguments, secrets, exception messages, nor hidden reasoning. The trace is
+serialized by benchmark JSON reports and remains in-memory unless the caller explicitly exports
+the already privacy-safe report.
+
+Recovery remains bounded and explicit: malformed tool proposals may consume the existing
+correction budget; provider failures, deadline expiry, cancellation, authorization denial, and
+uncertain execution are not replayed. Tool results distinguish successful execution from rejected
+or failed proposals, while cancellation continues to propagate to the caller and conversation
+confirmation remains atomic.

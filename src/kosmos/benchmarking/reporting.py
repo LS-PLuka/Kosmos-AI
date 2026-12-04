@@ -56,6 +56,13 @@ def render_terminal(run: BenchmarkRun) -> str:
         )
 
     counts = Counter(result.status for result in measured)
+    trace_outcomes = Counter(
+        event.outcome.value
+        for result in measured
+        if result.orchestration_metrics is not None
+        and result.orchestration_metrics.trace is not None
+        for event in result.orchestration_metrics.trace.events
+    )
     lines.extend(
         [
             "Summary",
@@ -64,6 +71,12 @@ def render_terminal(run: BenchmarkRun) -> str:
             f"  Errors: {counts[BenchmarkStatus.ERROR]}",
             f"  Skipped: {counts[BenchmarkStatus.SKIPPED]}",
             f"  Manual review: {counts[BenchmarkStatus.MANUAL_REVIEW]}",
+            "  Trace outcomes: "
+            + ", ".join(
+                f"{name}={trace_outcomes[name]}"
+                for name in ("attempted", "completed", "failed", "skipped", "uncertain")
+                if trace_outcomes[name]
+            ),
             "",
             "Validation: PENDING MAINTAINER REVIEW",
         ]
@@ -209,6 +222,30 @@ def _orchestration_document(result: ScenarioResult) -> dict[str, object] | None:
         "inference_metrics": [_inference_document(item) for item in metrics.inference_metrics],
         "inference_metric_indices": list(metrics.inference_metric_indices),
         "strategy": _strategy_document(metrics.strategy),
+        "trace": _trace_document(metrics.trace),
+    }
+
+
+def _trace_document(trace: object) -> dict[str, object] | None:
+    if trace is None:
+        return None
+    return {
+        "session_id": str(trace.session_id),
+        "turn_id": str(trace.turn_id),
+        "stop_reason": trace.stop_reason.value if trace.stop_reason else None,
+        "failure_class": trace.failure_class.value,
+        "events": [
+            {
+                "stage": event.stage,
+                "operation": event.operation,
+                "outcome": event.outcome.value,
+                "duration_seconds": event.duration_seconds,
+                "tool_name": event.tool_name,
+                "tool_status": event.tool_status,
+                "failure_class": event.failure_class.value,
+            }
+            for event in trace.events
+        ],
     }
 
 

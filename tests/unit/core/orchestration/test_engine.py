@@ -20,8 +20,10 @@ from kosmos.core.orchestration import (
     CoreOrchestrator,
     EffortLevel,
     EffortPolicy,
+    FailureClass,
     OrchestrationContextPolicy,
     OrchestrationStatus,
+    TraceOutcome,
 )
 from kosmos.intelligence.conversation import ContextPolicy
 from kosmos.intelligence.models import (
@@ -118,6 +120,31 @@ def test_default_low_direct_response_uses_text_inference_and_commits_turn() -> N
         MessageRole.ASSISTANT,
     ]
     assert confirmed.is_busy is False
+    trace = result.metrics.trace
+    assert trace is not None
+    assert trace.session_id == session.session_id
+    assert trace.turn_id != session.session_id
+    assert trace.failure_class is FailureClass.NONE
+    assert [event.outcome for event in trace.events] == [
+        TraceOutcome.ATTEMPTED,
+        TraceOutcome.COMPLETED,
+    ]
+    assert all(not hasattr(event, "content") for event in trace.events)
+
+
+def test_invalid_provider_response_is_traceable_without_retry() -> None:
+    provider = ScriptedProvider(text_responses=[InferenceResponse("test-model", "ok")])
+    provider.text_responses[0] = object()  # type: ignore[list-item]
+    orchestrator = CoreOrchestrator(provider)
+    session = orchestrator.create_session()
+
+    result = asyncio.run(orchestrator.generate(session.session_id, "request", model="test-model"))
+
+    assert result.status is OrchestrationStatus.INVALID_RESPONSE
+    assert len(provider.text_requests) == 1
+    assert result.metrics.trace is not None
+    assert result.metrics.trace.failure_class is FailureClass.RECOVERABLE
+    assert result.metrics.trace.events[-1].outcome is TraceOutcome.FAILED
 
 
 @pytest.mark.parametrize(

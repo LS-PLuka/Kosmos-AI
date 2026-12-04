@@ -32,7 +32,8 @@ Status vocabulary is strict:
 | Stage 02B.3 | Structured inference and bounded intent routing implemented in the working tree | Maintainer review and integration are pending; Ollama/Qwen routing quality, target-host performance, and offline validation remain pending |
 | Stage 02B.4 | Tool selection and execution reliability implemented and automatically validated in the working tree | Maintainer review and integration are pending; live Ollama/Qwen tool reliability, target-host performance, and offline validation remain pending |
 | Stage 02B.5 | Effort strategy resolution, shared turn inference budget, structured strategy metrics, and simulated regression coverage implemented and automatically validated in the working tree | Defaults remain provisional; live Qwen, target-hardware, resource, offline, and maintainer-review evidence remain pending |
-| Stage 02B.6–02B.8 | Approved future intelligence-engineering scope | No subsequent runtime behavior or default change is implemented |
+| Stage 02B.6 | Privacy-safe execution traces, failure classification, bounded recovery evidence, and regression coverage implemented in the working tree | Maintainer review, live provider behavior, target-host performance, offline validation, and physical validation remain pending |
+| Stage 02B.7–02B.8 | Approved future intelligence-engineering scope | No subsequent runtime behavior or default change is implemented |
 | Stages 03–10, including 03B | Approved future scope | Unimplemented unless later evidence explicitly says otherwise |
 
 The pre-02B.1 maintainer-provided automated baseline was **783 passing tests**. Validation results
@@ -114,6 +115,13 @@ verification mode, context and response budgets, correction limits, deadline, st
 turn-scoped inference budget. Routing receives only the remaining turn budget, so it cannot reserve
 additional inference capacity. Existing effort defaults and authorization intersections remain
 unchanged; no inference is made mandatory.
+
+Stage 02B.6 adds immutable per-turn `ExecutionTrace` evidence correlated by session and turn IDs.
+Events record inference, routing, and tool outcomes and durations without prompts, model output,
+arguments, secrets, exception messages, or hidden reasoning. Failure classes distinguish bounded
+recoverable correction from terminal, authorization, cancellation, and uncertain-execution paths.
+No automatic provider or handler retry was added; cancellation continues to propagate and
+conversation confirmation remains atomic.
 
 Kosmos does not yet provide general system control, persistent memory, RAG, a complete specialized
 agent runtime, Agents-PedroLuka integration, proactive automation, desktop product surfaces, web

@@ -6,7 +6,7 @@ import time
 from collections.abc import AsyncIterator, Iterable, Mapping
 from dataclasses import dataclass, field, replace
 from typing import cast
-from uuid import UUID
+from uuid import UUID, uuid4
 
 from kosmos.core.exceptions import (
     ContextLimitExceededError,
@@ -30,10 +30,15 @@ from kosmos.core.orchestration.guidance import build_tool_guidance
 from kosmos.core.orchestration.models import (
     ContextMetrics,
     ContextRequestMetrics,
+    ExecutionTrace,
+    ExecutionTraceEvent,
+    FailureClass,
     OrchestrationMetrics,
     OrchestrationResult,
     OrchestrationStatus,
     ToolSelectionEvidence,
+    TraceOutcome,
+    classify_failure,
 )
 from kosmos.intelligence.context import ContextProfile
 from kosmos.intelligence.conversation import (
@@ -73,6 +78,7 @@ from kosmos.intelligence.tools.models import thaw_json
 
 @dataclass(slots=True)
 class _MetricsState:
+    turn_id: UUID = field(default_factory=uuid4)
     inferences_started: int = 0
     inferences_completed: int = 0
     tool_proposals: int = 0
@@ -90,6 +96,7 @@ class _MetricsState:
     routing: RoutingResult | None = None
     tool_selection: ToolSelectionEvidence = field(default_factory=ToolSelectionEvidence)
     strategy: EffortStrategy | None = None
+    trace_events: list[ExecutionTraceEvent] = field(default_factory=list)
 
 
 class _TurnStopped(Exception):
@@ -261,11 +268,40 @@ class CoreOrchestrator:
                             OrchestrationStatus.INFERENCE_LIMIT,
                             "the shared inference budget was exhausted before routing",
                         )
-                    routing = await cast(IntentRouter, self._intent_router).route(
-                        content,
-                        model=model,
-                        allow_inference=True,
-                        max_inferences=remaining_inferences,
+                    routing_started = time.monotonic()
+                    try:
+                        routing = await cast(IntentRouter, self._intent_router).route(
+                            content,
+                            model=model,
+                            allow_inference=True,
+                            max_inferences=remaining_inferences,
+                        )
+                    except asyncio.CancelledError:
+                        self._record_trace(
+                            state,
+                            "routing",
+                            "intent",
+                            TraceOutcome.UNCERTAIN,
+                            time.monotonic() - routing_started,
+                            failure_class=FailureClass.CANCELLATION,
+                        )
+                        raise
+                    except Exception:
+                        self._record_trace(
+                            state,
+                            "routing",
+                            "intent",
+                            TraceOutcome.FAILED,
+                            time.monotonic() - routing_started,
+                            failure_class=FailureClass.TERMINAL,
+                        )
+                        raise
+                    self._record_trace(
+                        state,
+                        "routing",
+                        "intent",
+                        TraceOutcome.COMPLETED,
+                        time.monotonic() - routing_started,
                     )
                     self._record_routing(routing, state)
                     if routing.evidence.status is not RoutingStatus.COMPLETED:
@@ -284,6 +320,14 @@ class CoreOrchestrator:
                     enabled=policy.tools_enabled,
                 )
                 state.tool_selection = selection
+                if selected_tools and not tools:
+                    self._record_trace(
+                        state,
+                        "tool",
+                        "selection",
+                        TraceOutcome.SKIPPED,
+                        0.0,
+                    )
                 guidance = build_tool_guidance(tools, tools_enabled=policy.tools_enabled)
 
                 if tools and self._tool_provider is None:
@@ -477,13 +521,51 @@ class CoreOrchestrator:
         state.context_requests.append(context_metrics)
         request = InferenceRequest(model, selected, policy.thinking)
         state.inferences_started += 1
-        response = await self._provider.generate(request)
+        inference_started = time.monotonic()
+        self._record_trace(state, "inference", "text_generation", TraceOutcome.ATTEMPTED, 0.0)
+        try:
+            response = await self._provider.generate(request)
+        except asyncio.CancelledError:
+            self._record_trace(
+                state,
+                "inference",
+                "text_generation",
+                TraceOutcome.UNCERTAIN,
+                time.monotonic() - inference_started,
+                failure_class=FailureClass.CANCELLATION,
+            )
+            raise
+        except Exception:
+            self._record_trace(
+                state,
+                "inference",
+                "text_generation",
+                TraceOutcome.FAILED,
+                time.monotonic() - inference_started,
+                failure_class=FailureClass.TERMINAL,
+            )
+            raise
 
         if not isinstance(response, InferenceResponse):
+            self._record_trace(
+                state,
+                "inference",
+                "text_generation",
+                TraceOutcome.FAILED,
+                time.monotonic() - inference_started,
+                failure_class=FailureClass.RECOVERABLE,
+            )
             raise InvalidProviderResponseError("provider returned an invalid response")
 
         state.inferences_completed += 1
         self._record_provider_metrics(response.metrics, state)
+        self._record_trace(
+            state,
+            "inference",
+            "text_generation",
+            TraceOutcome.COMPLETED,
+            time.monotonic() - inference_started,
+        )
         return response.content
 
     async def _generate_with_tools(
@@ -518,13 +600,51 @@ class CoreOrchestrator:
             state.context_requests.append(context_metrics)
             request = ToolInferenceRequest(model, operational, tools, policy.thinking)
             state.inferences_started += 1
-            response = await provider.generate_with_tools(request)
+            inference_started = time.monotonic()
+            self._record_trace(state, "inference", "tool_generation", TraceOutcome.ATTEMPTED, 0.0)
+            try:
+                response = await provider.generate_with_tools(request)
+            except asyncio.CancelledError:
+                self._record_trace(
+                    state,
+                    "inference",
+                    "tool_generation",
+                    TraceOutcome.UNCERTAIN,
+                    time.monotonic() - inference_started,
+                    failure_class=FailureClass.CANCELLATION,
+                )
+                raise
+            except Exception:
+                self._record_trace(
+                    state,
+                    "inference",
+                    "tool_generation",
+                    TraceOutcome.FAILED,
+                    time.monotonic() - inference_started,
+                    failure_class=FailureClass.TERMINAL,
+                )
+                raise
 
             if not isinstance(response, ToolInferenceResponse):
+                self._record_trace(
+                    state,
+                    "inference",
+                    "tool_generation",
+                    TraceOutcome.FAILED,
+                    time.monotonic() - inference_started,
+                    failure_class=FailureClass.RECOVERABLE,
+                )
                 raise InvalidProviderResponseError("tool provider returned an invalid response")
 
             state.inferences_completed += 1
             self._record_provider_metrics(response.metrics, state)
+            self._record_trace(
+                state,
+                "inference",
+                "tool_generation",
+                TraceOutcome.COMPLETED,
+                time.monotonic() - inference_started,
+            )
             calls = response.tool_calls
             state.tool_proposals += len(calls)
             state.tool_calls.extend(calls)
@@ -569,10 +689,31 @@ class CoreOrchestrator:
                     active_user_index,
                     profile,
                 )
+                tool_started = time.monotonic()
                 result = await executor.execute(call, authorization)
                 state.tool_results.append(result)
                 operational = (*operational, ToolMessage.from_result(result))
                 self._record_tool_result(result, state)
+                outcome = (
+                    TraceOutcome.COMPLETED
+                    if result.status is ToolResultStatus.SUCCESS
+                    else TraceOutcome.FAILED
+                )
+                failure_class = (
+                    FailureClass.AUTHORIZATION
+                    if result.status is ToolResultStatus.UNAUTHORIZED
+                    else FailureClass.NONE
+                )
+                self._record_trace(
+                    state,
+                    "tool",
+                    "execution",
+                    outcome,
+                    time.monotonic() - tool_started,
+                    tool_name=result.tool_name,
+                    tool_status=result.status.value,
+                    failure_class=failure_class,
+                )
                 correctable_failure = correctable_failure or result.status in {
                     ToolResultStatus.UNKNOWN_TOOL,
                     ToolResultStatus.INVALID_ARGUMENTS,
@@ -745,6 +886,30 @@ class CoreOrchestrator:
             state.tools_rejected_or_failed += 1
 
     @staticmethod
+    def _record_trace(
+        state: _MetricsState,
+        stage: str,
+        operation: str,
+        outcome: TraceOutcome,
+        duration_seconds: float,
+        *,
+        tool_name: str | None = None,
+        tool_status: str | None = None,
+        failure_class: FailureClass = FailureClass.NONE,
+    ) -> None:
+        state.trace_events.append(
+            ExecutionTraceEvent(
+                stage,
+                operation,
+                outcome,
+                max(0.0, duration_seconds),
+                tool_name,
+                tool_status,
+                failure_class,
+            )
+        )
+
+    @staticmethod
     def _result(
         session_id: UUID,
         model: str,
@@ -775,6 +940,13 @@ class CoreOrchestrator:
             context=ContextMetrics(
                 conversation=state.conversation_context,
                 requests=tuple(state.context_requests),
+            ),
+            trace=ExecutionTrace(
+                session_id,
+                state.turn_id,
+                status,
+                classify_failure(status),
+                tuple(state.trace_events),
             ),
         )
         return OrchestrationResult(

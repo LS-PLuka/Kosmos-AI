@@ -12,10 +12,15 @@ from kosmos.core.orchestration.engine import CoreOrchestrator, OrchestrationStre
 from kosmos.core.orchestration.models import (
     ContextMetrics,
     ContextRequestMetrics,
+    ExecutionTrace,
+    ExecutionTraceEvent,
+    FailureClass,
     OrchestrationMetrics,
     OrchestrationResult,
     OrchestrationStatus,
     ToolSelectionEvidence,
+    TraceOutcome,
+    classify_failure,
 )
 
 __all__ = [
@@ -25,12 +30,17 @@ __all__ = [
     "EffortLevel",
     "EffortPolicy",
     "EffortStrategy",
+    "ExecutionTrace",
+    "ExecutionTraceEvent",
+    "FailureClass",
     "OrchestrationContextPolicy",
     "OrchestrationMetrics",
     "OrchestrationResult",
     "OrchestrationStatus",
     "OrchestrationStream",
     "ToolSelectionEvidence",
+    "TraceOutcome",
     "build_effort_strategy",
+    "classify_failure",
     "default_effort_policies",
 ]
