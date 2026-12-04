@@ -1,6 +1,7 @@
 """Central coordination of conversation, inference, tools, limits, and metrics."""
 
 import asyncio
+import json
 import time
 from collections.abc import AsyncIterator, Iterable, Mapping
 from dataclasses import dataclass, field, replace
@@ -30,6 +31,7 @@ from kosmos.core.orchestration.models import (
     OrchestrationMetrics,
     OrchestrationResult,
     OrchestrationStatus,
+    ToolSelectionEvidence,
 )
 from kosmos.intelligence.context import ContextProfile
 from kosmos.intelligence.conversation import (
@@ -49,10 +51,12 @@ from kosmos.intelligence.models import (
 )
 from kosmos.intelligence.personality import KOSMOS_INSTITUTIONAL_KNOWLEDGE, PersonalityEngine
 from kosmos.intelligence.providers.base import LLMProvider, ToolCallingProvider
+from kosmos.intelligence.routing import IntentKind, IntentRouter, RoutingResult, RoutingStatus
 from kosmos.intelligence.tools import (
     ToolAuthorization,
     ToolCall,
     ToolDefinition,
+    ToolDomain,
     ToolExecutor,
     ToolInferenceRequest,
     ToolInferenceResponse,
@@ -62,6 +66,7 @@ from kosmos.intelligence.tools import (
     ToolResult,
     ToolResultStatus,
 )
+from kosmos.intelligence.tools.models import thaw_json
 
 
 @dataclass(slots=True)
@@ -72,12 +77,16 @@ class _MetricsState:
     handlers_invoked: int = 0
     tools_succeeded: int = 0
     tools_rejected_or_failed: int = 0
+    tool_corrections_attempted: int = 0
+    repeated_tool_calls_suppressed: int = 0
     inference_metrics: list[InferenceMetrics] = field(default_factory=list)
     inference_metric_indices: list[int] = field(default_factory=list)
     tool_results: list[ToolResult] = field(default_factory=list)
     tool_calls: list[ToolCall] = field(default_factory=list)
     conversation_context: ContextSelectionMetrics | None = None
     context_requests: list[ContextRequestMetrics] = field(default_factory=list)
+    routing: RoutingResult | None = None
+    tool_selection: ToolSelectionEvidence = field(default_factory=ToolSelectionEvidence)
 
 
 class _TurnStopped(Exception):
@@ -142,6 +151,7 @@ class CoreOrchestrator:
         effort_policies: Mapping[EffortLevel, EffortPolicy] | None = None,
         default_effort: EffortLevel = EffortLevel.LOW,
         tool_provider: ToolCallingProvider | None = None,
+        intent_router: IntentRouter | None = None,
     ) -> None:
         if not isinstance(default_effort, EffortLevel):
             raise TypeError("default_effort must be an EffortLevel")
@@ -154,6 +164,7 @@ class CoreOrchestrator:
         self._policies = self._validate_policies(effort_policies or default_effort_policies())
         self._default_effort = default_effort
         self._tool_provider = tool_provider or self._detect_tool_provider(provider)
+        self._intent_router = intent_router
 
         resolve_effort_policy(default_effort, self._policies)
 
@@ -206,49 +217,74 @@ class CoreOrchestrator:
         effort: EffortLevel | None = None,
         authorization: ToolAuthorization | None = None,
         selected_tools: Iterable[str] = (),
+        discovery_domains: Iterable[ToolDomain] = (),
+        route_intent: bool = False,
     ) -> OrchestrationResult:
         """Coordinate one bounded turn and return measured structured evidence."""
 
         level = self._default_effort if effort is None else effort
         policy = resolve_effort_policy(level, self._policies)
-        active_authorization = authorization or ToolAuthorization()
-        tools, execution_authorization = self._select_tools(
-            selected_tools,
-            active_authorization,
-            enabled=policy.tools_enabled,
-        )
-        guidance = build_tool_guidance(tools, tools_enabled=policy.tools_enabled)
-
-        if tools and self._tool_provider is None:
-            raise ToolCapabilityUnavailableError(
-                "selected tools require a provider with structured tool-calling capability"
-            )
-
         started_at = time.monotonic()
         state = _MetricsState()
         profile = self._conversation.get_session(session_id).context_profile
+        active_authorization = authorization or ToolAuthorization()
+
+        if not isinstance(route_intent, bool):
+            raise TypeError("route_intent must be a boolean")
+        if route_intent and self._intent_router is None:
+            raise ValueError("route_intent requires an explicitly configured intent router")
 
         def record_context_selection(metrics: ContextSelectionMetrics) -> None:
             state.conversation_context = metrics
 
-        async def operation(messages: tuple[Message, ...]) -> str:
-            messages = self._apply_operational_guidance(messages, guidance)
-
-            if not tools:
-                return await self._generate_text(messages, model, policy, state, profile)
-
-            return await self._generate_with_tools(
-                messages,
-                model,
-                policy,
-                tools,
-                execution_authorization,
-                state,
-                profile,
-            )
-
         try:
             async with asyncio.timeout(policy.deadline_seconds):
+                routing = None
+                if route_intent:
+                    routing = await cast(IntentRouter, self._intent_router).route(
+                        content,
+                        model=model,
+                        allow_inference=True,
+                        max_inferences=policy.max_inferences,
+                    )
+                    self._record_routing(routing, state)
+                    if routing.evidence.status is not RoutingStatus.COMPLETED:
+                        status = (
+                            OrchestrationStatus.TIMEOUT
+                            if routing.evidence.status is RoutingStatus.TIMEOUT
+                            else OrchestrationStatus.INVALID_RESPONSE
+                        )
+                        raise _TurnStopped(status, routing.failure or "intent routing failed")
+
+                tools, execution_authorization, selection = self._select_tools(
+                    selected_tools,
+                    active_authorization,
+                    discovery_domains=discovery_domains,
+                    routing=routing,
+                    enabled=policy.tools_enabled,
+                )
+                state.tool_selection = selection
+                guidance = build_tool_guidance(tools, tools_enabled=policy.tools_enabled)
+
+                if tools and self._tool_provider is None:
+                    raise ToolCapabilityUnavailableError(
+                        "selected tools require a provider with structured tool-calling capability"
+                    )
+
+                async def operation(messages: tuple[Message, ...]) -> str:
+                    guided = self._apply_operational_guidance(messages, guidance)
+                    if not tools:
+                        return await self._generate_text(guided, model, policy, state, profile)
+                    return await self._generate_with_tools(
+                        guided,
+                        model,
+                        policy,
+                        tools,
+                        execution_authorization,
+                        state,
+                        profile,
+                    )
+
                 final_content = await self._conversation.run_turn(
                     session_id,
                     content,
@@ -364,15 +400,18 @@ class CoreOrchestrator:
         effort: EffortLevel | None = None,
         authorization: ToolAuthorization | None = None,
         selected_tools: Iterable[str] = (),
+        discovery_domains: Iterable[ToolDomain] = (),
     ) -> OrchestrationStream:
         """Start real textual streaming while rejecting combined structured tool calling."""
 
         level = self._default_effort if effort is None else effort
         policy = resolve_effort_policy(level, self._policies)
         active_authorization = authorization or ToolAuthorization()
-        tools, _ = self._select_tools(
+        tools, _, _ = self._select_tools(
             selected_tools,
             active_authorization,
+            discovery_domains=discovery_domains,
+            routing=None,
             enabled=policy.tools_enabled,
         )
         guidance = build_tool_guidance(tools, tools_enabled=policy.tools_enabled)
@@ -409,6 +448,11 @@ class CoreOrchestrator:
         state: _MetricsState,
         profile: ContextProfile,
     ) -> str:
+        if state.inferences_started >= policy.max_inferences:
+            raise _TurnStopped(
+                OrchestrationStatus.INFERENCE_LIMIT,
+                "the inference budget was exhausted before response generation",
+            )
         selected, context_metrics = self._context.fit_text_messages(messages, profile)
         state.context_requests.append(context_metrics)
         request = InferenceRequest(model, selected, policy.thinking)
@@ -438,6 +482,7 @@ class CoreOrchestrator:
         )
         active_user_index = len(operational) - 1
         seen_call_ids: set[str] = set()
+        seen_operations: set[str] = set()
         executor = ToolExecutor(self._registry)
         provider = cast(ToolCallingProvider, self._tool_provider)
 
@@ -470,6 +515,15 @@ class CoreOrchestrator:
                     "tool call identifiers must be unique across one orchestration turn"
                 )
 
+            fingerprints = tuple(self._tool_call_fingerprint(call) for call in calls)
+            repeated = any(fingerprint in seen_operations for fingerprint in fingerprints)
+            if repeated:
+                state.repeated_tool_calls_suppressed += 1
+                raise _TurnStopped(
+                    OrchestrationStatus.REPEATED_TOOL_CALL,
+                    "an identical tool operation was proposed more than once",
+                )
+
             if not calls:
                 return response.content
             if state.inferences_started >= policy.max_inferences:
@@ -484,8 +538,10 @@ class CoreOrchestrator:
                 )
 
             seen_call_ids.update(call.call_id for call in calls)
+            seen_operations.update(fingerprints)
             operational = (*operational, response.as_message())
 
+            correctable_failure = False
             for call in calls:
                 self._context.fit_tool_messages(
                     operational,
@@ -497,6 +553,18 @@ class CoreOrchestrator:
                 state.tool_results.append(result)
                 operational = (*operational, ToolMessage.from_result(result))
                 self._record_tool_result(result, state)
+                correctable_failure = correctable_failure or result.status in {
+                    ToolResultStatus.UNKNOWN_TOOL,
+                    ToolResultStatus.INVALID_ARGUMENTS,
+                }
+
+            if correctable_failure:
+                if state.tool_corrections_attempted >= 1:
+                    raise _TurnStopped(
+                        OrchestrationStatus.TOOL_CORRECTION_LIMIT,
+                        "the bounded pre-execution tool correction was unsuccessful",
+                    )
+                state.tool_corrections_attempted += 1
 
         raise _TurnStopped(
             OrchestrationStatus.INFERENCE_LIMIT,
@@ -508,8 +576,10 @@ class CoreOrchestrator:
         selected_tools: Iterable[str],
         authorization: ToolAuthorization,
         *,
+        discovery_domains: Iterable[ToolDomain],
+        routing: RoutingResult | None,
         enabled: bool,
-    ) -> tuple[tuple[ToolDefinition, ...], ToolAuthorization]:
+    ) -> tuple[tuple[ToolDefinition, ...], ToolAuthorization, ToolSelectionEvidence]:
         if isinstance(selected_tools, str | bytes) or not isinstance(selected_tools, Iterable):
             raise TypeError("selected_tools must be an iterable of tool names")
 
@@ -518,17 +588,80 @@ class CoreOrchestrator:
             raise TypeError("selected tool names must be non-empty strings")
         if len(requested) != len(set(requested)):
             raise ValueError("selected tool names must be unique")
+        if isinstance(discovery_domains, str | bytes) or not isinstance(
+            discovery_domains, Iterable
+        ):
+            raise TypeError("discovery_domains must be an iterable of ToolDomain values")
+        domains = tuple(discovery_domains)
+        if not all(isinstance(domain, ToolDomain) for domain in domains):
+            raise TypeError("discovery domains must contain only ToolDomain values")
+        if len(domains) != len(set(domains)):
+            raise ValueError("discovery domains must be unique")
+
+        registered = self._registry.definitions()
+        discovered = self._registry.discover(domains)
+        route_names = {definition.name for definition in discovered}
+        if routing is not None:
+            decision = routing.decision
+            route_names = (
+                {decision.capability.value}
+                if decision is not None
+                and decision.intent is IntentKind.DETERMINISTIC_OPERATION
+                and decision.capability is not None
+                else set()
+            )
+
+        authorized = tuple(
+            definition.name for definition in registered if authorization.permits(definition)
+        )
+        evidence = ToolSelectionEvidence(
+            registered=tuple(definition.name for definition in registered),
+            domain_relevant=tuple(definition.name for definition in discovered),
+            explicitly_selected=requested,
+            authorized=authorized,
+            route_relevant=tuple(
+                definition.name for definition in registered if definition.name in route_names
+            ),
+        )
         if not enabled:
-            return (), ToolAuthorization()
+            return (), ToolAuthorization(), evidence
 
         requested_names = set(requested)
         definitions = tuple(
             definition
-            for definition in self._registry.definitions()
-            if definition.name in requested_names and authorization.permits(definition)
+            for definition in discovered
+            if definition.name in requested_names
+            and definition.name in route_names
+            and authorization.permits(definition)
         )
         effective_authorization = ToolAuthorization(definition.name for definition in definitions)
-        return definitions, effective_authorization
+        return (
+            definitions,
+            effective_authorization,
+            replace(evidence, effective=tuple(item.name for item in definitions)),
+        )
+
+    @staticmethod
+    def _tool_call_fingerprint(call: ToolCall) -> str:
+        arguments = json.dumps(
+            thaw_json(call.arguments),
+            ensure_ascii=False,
+            allow_nan=False,
+            sort_keys=True,
+            separators=(",", ":"),
+        )
+        return f"{call.name}:{arguments}"
+
+    @staticmethod
+    def _record_routing(routing: RoutingResult, state: _MetricsState) -> None:
+        state.routing = routing
+        offset = state.inferences_completed
+        state.inferences_started += routing.evidence.inferences_started
+        state.inferences_completed += routing.evidence.inferences_completed
+        state.inference_metrics.extend(routing.evidence.inference_metrics)
+        state.inference_metric_indices.extend(
+            range(offset + 1, offset + len(routing.evidence.inference_metrics) + 1)
+        )
 
     @staticmethod
     def _apply_operational_guidance(
@@ -610,10 +743,14 @@ class CoreOrchestrator:
             handlers_invoked=state.handlers_invoked,
             tools_succeeded=state.tools_succeeded,
             tools_rejected_or_failed=state.tools_rejected_or_failed,
+            tool_corrections_attempted=state.tool_corrections_attempted,
+            repeated_tool_calls_suppressed=state.repeated_tool_calls_suppressed,
             effort=policy.level,
             thinking=policy.thinking,
             inference_metrics=tuple(state.inference_metrics),
             inference_metric_indices=tuple(state.inference_metric_indices),
+            routing=state.routing.evidence if state.routing is not None else None,
+            tool_selection=state.tool_selection,
             context=ContextMetrics(
                 conversation=state.conversation_context,
                 requests=tuple(state.context_requests),

@@ -40,9 +40,23 @@ rubrics remain valid for personality, clarity, ambiguity handling, and subjectiv
 LLM-as-a-judge is optional, versioned, disclosed, calibrated against human review, and never the
 sole or mandatory paid evaluation mechanism.
 
-Dataset `intelligence_baseline_pt_br` version `1.0.0` contains synthetic-public cases and explicit
+Dataset `intelligence_baseline_pt_br` version `1.1.0` contains synthetic-public cases and explicit
 manual rubrics. Its implemented scope and reproduction procedure are recorded in
 [Stage 02B.1 Intelligence Audit and Baseline](../development/intelligence-baseline.md).
+
+Stage 02B.3 adds routing-evaluation overlay `1.0.0` for representative unchanged baseline case
+identifiers. The overlay grades only intent and supported capability, plus routing inference and
+correction counts. It does not change dataset prompts, baseline graders, dataset version, historical
+reports, authorization, or execution evidence. Simulated tests cover conversation, operations,
+ambiguity, unsupported requests, direct and indirect injection, and missing evidence. Live routing
+comparison remains pending.
+
+Stage 02B.4 adds tool-reliability overlay `1.0.0` over unchanged baseline `1.1.0` identifiers. It
+grades effective selection, exact proposal arguments, ambiguity and unnecessary-tool avoidance,
+denied-operation isolation, and expected failure evidence from public `OrchestrationResult`,
+`ToolCall`, and `ToolResult` contracts. Focused simulated cases also cover bounded correction,
+semantic replay suppression, and combined routing/generation budgets. The overlay does not rewrite
+historical prompts or graders, and it does not convert simulated evidence into live model evidence.
 
 ## Comparative experiments
 
@@ -75,3 +89,7 @@ documents, recordings, or hidden model reasoning.
 Trace retention is purpose-limited and configurable. Redaction must not hide whether an operation
 was attempted, authorized, executed, failed, cancelled, or left uncertain. Observability is
 evidence for diagnosis and evaluation, not an authorization channel.
+
+Implemented routing evidence is narrower than the future trace model: route source and status,
+`specialized_internal` profile, inference and bounded-correction counts, input character count,
+elapsed time, and provider metrics when present. It stores neither user content nor model output.

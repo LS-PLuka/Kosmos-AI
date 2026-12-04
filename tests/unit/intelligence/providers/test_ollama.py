@@ -18,6 +18,7 @@ from kosmos.core.exceptions import (
 )
 from kosmos.intelligence.models import InferenceChunk, InferenceRequest, Message, MessageRole
 from kosmos.intelligence.providers.ollama import OllamaModel, OllamaProvider
+from kosmos.intelligence.structured import StructuredInferenceRequest, StructuredOutputSchema
 
 
 def _request(*, thinking: bool | None = None) -> InferenceRequest:
@@ -42,6 +43,29 @@ def _complete_document(**overrides: object) -> dict[str, object]:
     }
     document.update(overrides)
     return document
+
+
+def _structured_request() -> StructuredInferenceRequest:
+    schema = StructuredOutputSchema(
+        "route",
+        {
+            "type": "object",
+            "properties": {
+                "intent": {
+                    "type": "string",
+                    "enum": ["conversation", "unsupported"],
+                }
+            },
+            "required": ["intent"],
+            "additionalProperties": False,
+        },
+    )
+    return StructuredInferenceRequest(
+        "qwen-test",
+        (Message(MessageRole.USER, "Classify this request"),),
+        schema,
+        thinking=False,
+    )
 
 
 def _provider(
@@ -100,6 +124,57 @@ def test_request_thinking_overrides_settings_without_mutation() -> None:
 
     assert captured == [False]
     assert settings.ollama_thinking is True
+
+
+def test_serializes_json_schema_and_validates_structured_response() -> None:
+    captured: dict[str, object] = {}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        captured.update(json.loads(request.content))
+        return httpx.Response(
+            200,
+            json=_complete_document(
+                message={"role": "assistant", "content": '{"intent":"conversation"}'}
+            ),
+        )
+
+    provider = _provider(handler)
+    response = asyncio.run(provider.generate_structured(_structured_request()))
+    asyncio.run(provider.aclose())
+
+    assert captured["format"] == {
+        "type": "object",
+        "properties": {"intent": {"type": "string", "enum": ["conversation", "unsupported"]}},
+        "required": ["intent"],
+        "additionalProperties": False,
+    }
+    assert captured["stream"] is False
+    assert captured["think"] is False
+    assert dict(response.data) == {"intent": "conversation"}
+
+
+@pytest.mark.parametrize(
+    "content",
+    [
+        "not-json",
+        "[]",
+        "{}",
+        '{"intent":"unknown"}',
+        '{"intent":"conversation","permission":"all"}',
+    ],
+)
+def test_rejects_malformed_or_schema_violating_structured_responses(content: str) -> None:
+    provider = _provider(
+        lambda request: httpx.Response(
+            200,
+            json=_complete_document(message={"role": "assistant", "content": content}),
+        )
+    )
+
+    with pytest.raises(InvalidProviderResponseError, match="structured"):
+        asyncio.run(provider.generate_structured(_structured_request()))
+
+    asyncio.run(provider.aclose())
 
 
 def test_does_not_expose_thinking_as_response_content() -> None:

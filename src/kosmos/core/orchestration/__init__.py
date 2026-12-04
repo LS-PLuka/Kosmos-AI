@@ -13,6 +13,7 @@ from kosmos.core.orchestration.models import (
     OrchestrationMetrics,
     OrchestrationResult,
     OrchestrationStatus,
+    ToolSelectionEvidence,
 )
 
 __all__ = [
@@ -26,5 +27,6 @@ __all__ = [
     "OrchestrationResult",
     "OrchestrationStatus",
     "OrchestrationStream",
+    "ToolSelectionEvidence",
     "default_effort_policies",
 ]

@@ -12,7 +12,20 @@ from kosmos.intelligence.context import (
 )
 from kosmos.intelligence.conversation import ContextSelectionMetrics
 from kosmos.intelligence.models import InferenceMetrics
+from kosmos.intelligence.routing import RoutingEvidence
 from kosmos.intelligence.tools.models import ToolCall, ToolResult
+
+
+@dataclass(frozen=True, slots=True)
+class ToolSelectionEvidence:
+    """Content-free evidence for deterministic narrowing before provider exposure."""
+
+    registered: tuple[str, ...] = ()
+    domain_relevant: tuple[str, ...] = ()
+    explicitly_selected: tuple[str, ...] = ()
+    authorized: tuple[str, ...] = ()
+    route_relevant: tuple[str, ...] = ()
+    effective: tuple[str, ...] = ()
 
 
 class OrchestrationStatus(str, Enum):
@@ -21,6 +34,8 @@ class OrchestrationStatus(str, Enum):
     COMPLETED = "completed"
     INFERENCE_LIMIT = "inference_limit"
     TOOL_LIMIT = "tool_limit"
+    TOOL_CORRECTION_LIMIT = "tool_correction_limit"
+    REPEATED_TOOL_CALL = "repeated_tool_call"
     CONTEXT_LIMIT = "context_limit"
     TIMEOUT = "timeout"
     PROVIDER_TIMEOUT = "provider_timeout"
@@ -75,9 +90,13 @@ class OrchestrationMetrics:
     tools_rejected_or_failed: int
     effort: EffortLevel
     thinking: bool
+    tool_corrections_attempted: int = 0
+    repeated_tool_calls_suppressed: int = 0
     inference_metrics: tuple[InferenceMetrics, ...] = ()
     context: ContextMetrics = ContextMetrics()
     inference_metric_indices: tuple[int, ...] = ()
+    routing: RoutingEvidence | None = None
+    tool_selection: ToolSelectionEvidence = ToolSelectionEvidence()
 
 
 @dataclass(frozen=True, slots=True)

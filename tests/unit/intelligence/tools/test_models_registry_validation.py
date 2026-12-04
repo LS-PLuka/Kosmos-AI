@@ -10,6 +10,7 @@ from kosmos.intelligence.tools import (
     ParameterType,
     ToolCall,
     ToolDefinition,
+    ToolDomain,
     ToolInferenceResponse,
     ToolMessage,
     ToolMessageRole,
@@ -137,6 +138,30 @@ def test_registry_is_explicit_ordered_and_isolated() -> None:
 
     with pytest.raises(ValueError, match="already registered"):
         first.register(CALCULATE_DEFINITION, handler)
+
+
+def test_registry_discovers_domains_without_exposing_them_to_provider_schemas() -> None:
+    registry = ToolRegistry()
+    registry.register(CALCULATE_DEFINITION, lambda arguments: arguments)
+    registry.register(COUNT_ITEMS_DEFINITION, lambda arguments: arguments)
+
+    assert registry.discover((ToolDomain.COMPUTATION,)) == (CALCULATE_DEFINITION,)
+    assert registry.discover((ToolDomain.COLLECTION,)) == (COUNT_ITEMS_DEFINITION,)
+    assert registry.discover(()) == (CALCULATE_DEFINITION, COUNT_ITEMS_DEFINITION)
+    assert "domains" not in CALCULATE_DEFINITION.to_provider_schema()["function"]
+
+
+def test_tool_domains_are_typed_and_unique() -> None:
+    with pytest.raises(TypeError, match="ToolDomain"):
+        ToolDefinition("bad_domain", "Description", (), domains=("computation",))
+
+    with pytest.raises(ValueError, match="unique"):
+        ToolDefinition(
+            "duplicate_domain",
+            "Description",
+            (),
+            domains=(ToolDomain.COMPUTATION, ToolDomain.COMPUTATION),
+        )
 
 
 def test_registry_schema_does_not_expose_handler() -> None:

@@ -50,6 +50,17 @@ The `specialized_internal` profile requires a narrow caller-supplied task instru
 conversational personality and unrelated institutional prose. Both use the same Conversation Engine,
 Core orchestrator, provider ports, fitting policy, cancellation, streaming, and evidence paths.
 
+Stage 02B.3 structured intent classification also declares `specialized_internal` directly on its
+provider-independent request. Its narrow routing instruction and current untrusted request are the
+only prompt content; conversational personality, institutional prose, history, tools, permissions,
+and executors are absent. Routing remains optional and is not inserted into direct conversation.
+
+When Stage 02B.4 callers opt into routing for an orchestrated turn, routing and tool requests remain
+separate contexts but share the outer deadline and effort-policy inference budget. Routing output
+contributes a content-free relevance filter only. Tool definitions, authorization, calls, and
+results continue through the existing tool-context fitter; no routing text is promoted to trusted
+authorization or persisted conversation state.
+
 ## Budgeting and compaction
 
 The Conversation Engine retains its ten-turn and 8,000-content-character safeguards. Its broad

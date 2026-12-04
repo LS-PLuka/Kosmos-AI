@@ -30,6 +30,13 @@ Relevant regression evidence is under `tests/unit/core/orchestration`,
 `tests/unit/intelligence`, `tests/unit/benchmarking`, and
 `tests/integration/test_tool_calling_flow.py`.
 
+Stage 02B.4 adds `tool_reliability_evaluation.py` overlay version `1.0.0`. It reuses unchanged
+baseline `1.1.0` identifiers and public orchestration evidence to grade tool selection, arguments,
+unnecessary use, denied operations, and failure results. Runtime regression tests separately cover
+domain intersection, bounded correction, replay suppression, budgets, cancellation, unsupported
+providers, and compatibility. These are simulated software checks; live Qwen comparison remains a
+separate procedure.
+
 ## Dataset v1.1.0
 
 `src/kosmos/benchmarking/datasets/intelligence_baseline_pt_br_v1.json` is the repository-owned,
@@ -141,3 +148,16 @@ and record `unavailable` rather than changing the model, context, provider, or d
 
 Stage 02B.2 must start from paired reviewed reports and must not interpret automated simulated tests
 as a physical baseline.
+
+## Stage 02B.3 routing overlay
+
+Routing-evaluation overlay `1.0.0` references representative identifiers from dataset v1.1.0
+without editing its prompts, existing graders, semantic version, or historical reports. The overlay
+grades conversation, `calculate`, `count_items`, ambiguity, and unsupported routes plus inference
+and correction counts. It never treats a route as authorization or execution evidence.
+
+Automated fake-provider and MockTransport comparisons are simulated software evidence. A future
+maintainer-run paired evaluation must use the same installed model artifact, context setting,
+dataset, execution-order controls, and evidence labels before any default routing policy is changed.
+Real Qwen schema adherence, correction value, latency overhead, target-hardware resource use, and
+offline behavior remain pending.

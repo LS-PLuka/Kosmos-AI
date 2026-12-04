@@ -36,6 +36,13 @@ class ToolRisk(str, Enum):
     SENSITIVE = "sensitive"
 
 
+class ToolDomain(str, Enum):
+    """Small trusted discovery categories; domains never grant execution authority."""
+
+    COMPUTATION = "computation"
+    COLLECTION = "collection"
+
+
 class ToolResultStatus(str, Enum):
     """Stable outcomes produced by the tool executor."""
 
@@ -112,6 +119,7 @@ class ToolDefinition:
     description: str
     parameters: tuple[ToolParameter, ...]
     risk: ToolRisk = ToolRisk.PURE
+    domains: tuple[ToolDomain, ...] = ()
 
     def __post_init__(self) -> None:
         _validate_name(self.name, "tool name")
@@ -133,7 +141,17 @@ class ToolDefinition:
         if not isinstance(self.risk, ToolRisk):
             raise TypeError("tool risk must be a ToolRisk")
 
+        if not isinstance(self.domains, Sequence) or isinstance(self.domains, str | bytes):
+            raise TypeError("tool domains must be a sequence of ToolDomain instances")
+
+        domains = tuple(self.domains)
+        if not all(isinstance(domain, ToolDomain) for domain in domains):
+            raise TypeError("tool domains must contain only ToolDomain instances")
+        if len(domains) != len(set(domains)):
+            raise ValueError("tool domains must be unique")
+
         object.__setattr__(self, "parameters", parameters)
+        object.__setattr__(self, "domains", domains)
 
     def to_provider_schema(self) -> dict[str, JSONValue]:
         """Return public metadata without handlers or authorization internals."""

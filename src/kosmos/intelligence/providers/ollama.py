@@ -22,6 +22,11 @@ from kosmos.intelligence.models import (
     InferenceRequest,
     InferenceResponse,
 )
+from kosmos.intelligence.structured import (
+    StructuredInferenceRequest,
+    StructuredInferenceResponse,
+    decode_and_validate_structured_output,
+)
 from kosmos.intelligence.tools.models import (
     ToolCall,
     ToolInferenceRequest,
@@ -165,6 +170,35 @@ class OllamaProvider:
             metrics=_parse_metrics(document),
         )
 
+    async def generate_structured(
+        self,
+        request: StructuredInferenceRequest,
+    ) -> StructuredInferenceResponse:
+        """Generate and deterministically validate one JSON Schema response."""
+
+        self._ensure_open()
+        payload = self._build_structured_chat_payload(request)
+        response = await self._request("POST", _CHAT_ENDPOINT, json_payload=payload)
+        document = self._decode_document(response)
+        self._raise_embedded_error(document)
+
+        if document.get("done") is not True:
+            raise InvalidProviderResponseError("Ollama returned an incomplete response")
+
+        model = _require_non_empty_string(document, "model")
+        message = _require_mapping(document, "message")
+        if message.get("role") != "assistant":
+            raise InvalidProviderResponseError("Ollama response message has an invalid role")
+        content = _require_string(message, "content")
+        try:
+            data = decode_and_validate_structured_output(content, request.output_schema)
+        except (TypeError, ValueError) as error:
+            raise InvalidProviderResponseError(
+                "Ollama returned invalid structured output"
+            ) from error
+
+        return StructuredInferenceResponse(model, data, _parse_metrics(document))
+
     async def stream(self, request: InferenceRequest) -> AsyncIterator[InferenceChunk]:
         """Yield NDJSON events incrementally until Ollama reports completion."""
 
@@ -264,6 +298,27 @@ class OllamaProvider:
             "model": request.model,
             "messages": [_serialize_tool_message(message) for message in request.messages],
             "tools": [definition.to_provider_schema() for definition in request.tools],
+            "stream": False,
+            "think": thinking,
+            "keep_alive": self._settings.ollama_keep_alive,
+            "options": {"num_ctx": self._settings.ollama_context_length},
+        }
+
+    def _build_structured_chat_payload(
+        self,
+        request: StructuredInferenceRequest,
+    ) -> dict[str, object]:
+        if not isinstance(request, StructuredInferenceRequest):
+            raise TypeError("request must be a StructuredInferenceRequest")
+
+        thinking = self._settings.ollama_thinking if request.thinking is None else request.thinking
+        return {
+            "model": request.model,
+            "messages": [
+                {"role": message.role.value, "content": message.content}
+                for message in request.messages
+            ],
+            "format": request.output_schema.to_provider_schema(),
             "stream": False,
             "think": thinking,
             "keep_alive": self._settings.ollama_keep_alive,

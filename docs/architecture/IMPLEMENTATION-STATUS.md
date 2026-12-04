@@ -29,7 +29,9 @@ Status vocabulary is strict:
 | Stage 02.8.C | Initial manual-activation, half-duplex milestone closed | Definitive voice/cadence, custom wake word, acoustic barge-in, incremental synthesis, licensing promotion, and product approval remain deferred |
 | Stage 02B.1 | Intelligence audit and baseline foundation implemented and automatically validated | Paired evaluation modes exist; live Qwen, target-hardware, offline, and manual-review evidence remain pending |
 | Stage 02B.2 | Context engineering foundation implemented and automatically validated in the working tree | Maintainer review and integration are pending; token counts are conservative estimates, not model-tokenizer results; live Qwen behavior and provider-reported comparison remain pending |
-| Stage 02B.3–02B.8 | Approved future intelligence-engineering scope | No subsequent runtime behavior or default change is implemented |
+| Stage 02B.3 | Structured inference and bounded intent routing implemented in the working tree | Maintainer review and integration are pending; Ollama/Qwen routing quality, target-host performance, and offline validation remain pending |
+| Stage 02B.4 | Tool selection and execution reliability implemented and automatically validated in the working tree | Maintainer review and integration are pending; live Ollama/Qwen tool reliability, target-host performance, and offline validation remain pending |
+| Stage 02B.5–02B.8 | Approved future intelligence-engineering scope | No subsequent runtime behavior or default change is implemented |
 | Stages 03–10, including 03B | Approved future scope | Unimplemented unless later evidence explicitly says otherwise |
 
 The pre-02B.1 maintainer-provided automated baseline was **783 passing tests**. Validation results
@@ -44,6 +46,18 @@ Stage 02B.2 automated validation produced **793 passing tests** on Windows under
 all-extras discipline. Representative baseline cases passed with simulated providers in both
 `model_only` and `kosmos_harness` modes. This is working-tree evidence pending maintainer review and
 integration; no Ollama inference or external service ran.
+
+Stage 02B.3 automated validation produced **813 passing tests** on Windows under the same frozen,
+all-extras discipline. Provider, routing, correction, cancellation, timeout, injection,
+permission-isolation, compatibility, and baseline-overlay cases use controlled fakes or simulated
+HTTP; no live Ollama inference or external service is part of that evidence.
+
+Stage 02B.4 automated validation produced **825 passing tests** on Windows under the same frozen,
+all-extras discipline. Domain discovery, routing intersection, malformed arguments, bounded
+correction, semantic replay suppression, shared budgets, permission isolation, provider
+compatibility, failure evidence, and the tool-reliability overlay use controlled fakes or simulated
+execution. No live Ollama inference, physical hardware measurement, or external service is part of
+that evidence.
 
 Stage 02B.1 was prepared on `feature/intelligence-engineering`. Branch names are working context,
 not delivery or integration evidence; only maintainer-controlled review and Git history can
@@ -69,6 +83,23 @@ response reserve, complete-turn omission, controlled required-content overflow, 
 composition metrics. Dataset v1.1.0 adds multilingual technical-identifier and oversized-request
 coverage. Provider-reported prompt usage remains separate actual evidence; no live improvement is
 claimed.
+
+Stage 02B.3 adds the optional provider-independent structured-output contract, bounded immutable
+JSON Schema subset and deterministic validation, Ollama `format` translation, explicit and opt-in
+intent routing, content-free routing evidence, one bounded correction within a two-inference
+maximum, cooperative cancellation and deadlines, and a versioned routing-evaluation overlay for
+unchanged baseline v1.1.0 identifiers. Default conversational, streaming, voice, tool selection,
+authorization, and execution paths are unchanged. Routing classifies only; it cannot grant
+permissions, expand tools, or execute operations.
+
+Stage 02B.4 adds trusted `ToolDomain` metadata and explicit registry discovery, optional integration
+of routing evidence as a relevance-only filter, and content-free evidence for the registered,
+domain-relevant, selected, authorized, route-relevant, and effective sets. Routing and generation
+share the effort-policy inference budget and outer orchestration deadline. One pre-execution
+invalid proposal may be corrected; repeated invalid proposals and semantic reproposals stop with
+explicit terminal states before unnecessary handler execution. Only `PURE` tools remain eligible,
+there are no automatic handler retries, and actual `ToolResult` records remain the execution source
+of truth. Tool-reliability overlay `1.0.0` preserves baseline dataset `1.1.0` unchanged.
 
 Kosmos does not yet provide general system control, persistent memory, RAG, a complete specialized
 agent runtime, Agents-PedroLuka integration, proactive automation, desktop product surfaces, web

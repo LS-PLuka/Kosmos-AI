@@ -22,8 +22,11 @@ External agents and web intelligence still require separate roadmap stages.
 Stage 02B is the approved next intelligence phase. Stage 02B.1 implements the audit and paired
 evaluation foundation. Stage 02B.2 implements the provider-independent context foundation in the
 existing Conversation Engine and Core Orchestrator; live Qwen and target-host evidence remain
-pending. Later sub-stages do not make persistent memory, RAG, specialized agents, system control,
-or MCP integrations available.
+pending. Stage 02B.3 implements optional structured inference and bounded intent routing without
+changing default conversational generation or tool execution. Stage 02B.4 implements minimal
+domain discovery and bounded tool-selection and execution reliability in the existing orchestrator.
+Later sub-stages do not make
+persistent memory, RAG, specialized agents, system control, or MCP integrations available.
 Current evidence is summarized in [Implementation Status](IMPLEMENTATION-STATUS.md).
 
 Stages 02.1–02.7 and Stage 02.8.A are integrated with automated validation. The initial
@@ -182,23 +185,36 @@ post-inference evidence. Exact allocations remain an evaluation result, not a be
 
 ## Structured inference and intent routing
 
-Structured inference is an optional provider capability expressed in Kosmos concepts, not an
-Ollama-specific requirement and not a replacement for `LLMProvider`. A request pairs a versioned,
-bounded schema with task instructions and a declared invalid-output policy. Trusted software
-parses and validates types, required fields, enums, sizes, nesting, and semantic constraints before
-the result can influence routing or tools.
+Stage 02B.3 adds `StructuredOutputProvider` beside, rather than inside, `LLMProvider` and
+`ToolCallingProvider`. `StructuredInferenceRequest` pairs a bounded `StructuredOutputSchema` with
+messages, model, thinking choice, and the required `specialized_internal` profile. The current
+schema subset supports object, array, string, integer, number, and boolean types; required fields;
+enums; nested items and properties; mandatory `additionalProperties: false`; an eight-level depth
+limit; and 16 KiB schema and output limits. Trusted software validates the schema at construction
+and validates every untrusted returned value before use.
 
-Invalid output produces an explicit failure or at most a configured bounded correction that
-includes validation errors without widening scope. Ambiguous requests produce a clarification or a
-safe, reversible default only when policy defines one. A valid structure is still an untrusted
-model claim: it does not establish factual correctness, user identity, authorization, execution,
-or verification.
+Invalid output produces an explicit failure or at most a configured bounded correction that does
+not widen scope. The intent router permits one or two total inferences, counts the optional
+correction inside that limit, uses one absolute deadline, propagates task cancellation, and can
+cooperatively cancel provider work through an event. A valid structure is still an untrusted model
+claim: it does not establish factual correctness, user identity, authorization, execution, or
+verification.
 
-Routing prefers deterministic handlers for unambiguous supported operations and avoids a model
-call when inference adds no value. Otherwise a model may classify or propose a route from the
-smallest relevant set. Software validates the selected capability, required inputs, tool
-availability, and policy before continuing. Free-form conversation remains available when a schema
-would add ceremony without reliability.
+`IntentRouter` distinguishes conversation, deterministic operation, ambiguity, and unsupported
+requests for the currently implemented `calculate` and `count_items` capability families. Explicit
+`/calculate` and `/count-items` syntax is routed deterministically; missing command content is
+ambiguous. All other content remains direct conversation unless its caller explicitly opts into a
+structured classification inference. The router returns only a classification and content-free
+evidence. It has no registry, authorization, executor, handler, or permission input and therefore
+cannot expand tool availability or execute a route. A later policy boundary must independently
+select tools, validate arguments, authorize, and execute any proposed operation.
+
+Routing evidence records source, status, specialized profile, inference and correction counts,
+input character count, elapsed time, and available provider metrics. It explicitly records that
+user content was not persisted; it does not include the prompt, response, hidden reasoning,
+permissions, or invented execution evidence. Unsupported providers, invalid structures, deadline
+expiry, and cooperative cancellation return stable controlled statuses. External task cancellation
+continues to propagate as cancellation.
 
 ## Effort levels
 
@@ -244,16 +260,24 @@ authorization, and provider capability. It neither changes the stored session in
 duplicates tool schemas. Deterministic software remains authoritative for arguments, execution,
 limits, and results; model prose is never execution evidence.
 
-Stage 02B preserves the registry, executor, provider capability, and authorization boundaries while
-evaluating domain-based discovery and relevant-tool filtering. Discovery narrows candidates; the
-effective set remains the intersection of registered, selected, risk-eligible, provider-supported,
-and explicitly authorized tools. Arguments and results are validated, and only executor evidence
-can support a claim that execution occurred.
+Stage 02B.4 preserves the registry, executor, provider capability, and authorization boundaries
+while adding typed domain metadata and explicit discovery. Discovery and optional intent-routing
+evidence only narrow candidates; the effective set remains the intersection of registered,
+domain-relevant, explicitly selected, route-relevant when routing is enabled, risk-eligible,
+provider-supported, and explicitly authorized tools. Selection evidence records names, not
+arguments, private content, or authority.
 
-Correction, retry, idempotency, and replay policy are tool-specific. Pure deterministic calls may
-be safely recomputed; read and external operations require freshness and rate limits; mutating
-operations require idempotency keys or explicit no-replay behavior where applicable. An unknown
-outcome is reported as unknown and requires inspection before a new attempt.
+Optional routing runs inside the same orchestration deadline and its inference/correction counts
+consume the same effort-policy inference budget as tool generation and final response generation.
+No routing call is mandatory for direct conversation. One invalid pre-execution proposal may be
+corrected; repeated invalid proposals and semantic replay stop explicitly. There are no automatic
+handler retries, and only actual executor `ToolResult` evidence can support an execution claim.
+
+Correction, retry, idempotency, and replay policy remain tool-specific. Stage 02B.4 executes only
+pure deterministic tools and suppresses identical reproposals later in the same turn. Read and
+external operations still require freshness and rate limits; mutating operations require
+idempotency keys or explicit no-replay behavior where applicable. An unknown effectful outcome is
+reported as unknown and requires inspection before a new attempt.
 
 ## Future specialized-agent orchestration
 

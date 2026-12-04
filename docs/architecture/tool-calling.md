@@ -11,6 +11,10 @@ use fakes and HTTPX `MockTransport`; real Qwen behavior on the target Ubuntu hos
 Stage 01.6 composes these unchanged contracts into automatic bounded orchestration. Stage 01.5
 remains independently usable for explicit manual composition.
 
+Stage 02B.4 extends those contracts in the working tree with trusted domain metadata, explicit
+domain discovery, optional routing relevance, bounded pre-execution correction, turn-scoped replay
+suppression, and content-free selection evidence. Live Qwen reliability remains pending.
+
 ## Effective availability and delegation
 
 Registry presence is not availability. The Core Orchestrator advertises only the intersection of
@@ -76,8 +80,9 @@ levels.
 
 Each `ToolRegistry` is explicitly constructed. Registration associates one definition with one
 trusted handler, rejects duplicate names, preserves registration order, and never exposes handlers
-in provider schemas. Imports do not register tools, and no dynamic discovery or global mutable
-registry exists.
+in provider schemas. Imports do not register tools, and no implicit discovery or global mutable
+registry exists. `ToolDomain` supplies a small trusted category set; `discover()` only narrows an
+already registered catalog and domain values are not sent in provider schemas.
 
 Risk classifications are `PURE`, `READ_ONLY`, `SIDE_EFFECT`, and `SENSITIVE`. Only `PURE` tools can
 execute in Stage 01.5, and even pure tools require their exact name in an execution-scoped
@@ -101,8 +106,10 @@ exceptions are converted to a generic result without stack traces, local paths, 
 private exception text.
 
 The executor is not a sandbox. Cooperative asynchronous cancellation cannot interrupt arbitrary
-blocking synchronous code. Timeouts, replay protection, cross-execution deduplication, and
-idempotency policy are deferred until tools with external effects have concrete requirements.
+blocking synchronous code. The orchestrator suppresses a semantically identical proposal repeated
+in a later inference of the same turn before a second handler invocation. Cross-turn replay
+protection, effectful-tool idempotency, and uncertain-outcome recovery remain deferred until tools
+with external effects have concrete requirements.
 
 ## Built-in tools
 
@@ -224,18 +231,32 @@ code tool. Results are untrusted data and do not become system instructions. Sta
 integrated context budgeting and explicit orchestration without inferring authorization from
 personality text, user language, or model output.
 
-## Stage 02B evolution boundary
+## Stage 02B.4 reliability behavior
 
 The existing registry, executor, provider capability, schemas, and authorization objects remain the
-foundation. Stage 02B may add domain metadata and relevant-tool discovery so the model receives the
-smallest applicable catalog. Discovery never widens the effective intersection of registration,
-selection, risk eligibility, provider support, and explicit authorization.
+foundation. Callers may provide trusted discovery domains and may opt into the Stage 02B.3 intent
+router. Routing evidence contributes only a relevance filter. The effective provider catalog is
+the intersection of registered, domain-relevant, explicitly selected, route-relevant when routing
+is used, `PURE`, provider-supported, and explicitly authorized tools. Empty intersections use the
+text path; neither routing nor discovery grants permission.
 
-Invalid structured proposals may receive a bounded correction only before execution and within the
-same scope. Result verification is distinct from output serialization. Future effectful tools must
-declare idempotency, replay, freshness, retry, uncertain-outcome, compensation, and evidence policy
-appropriate to the operation. Pure computation may be safely repeated; a timed-out mutation is not
-replayed until software determines whether it occurred.
+Routing, optional routing correction, tool generation, tool correction, and final generation share
+the effort policy's inference count and one outer orchestration deadline. Direct conversation and
+legacy callers do not incur a routing inference. One invalid-argument or unknown-tool proposal may
+receive one pre-execution correction; a second such failure stops with
+`tool_correction_limit`. Unauthorized proposals do not become correctable authorization requests.
+
+Within one turn, the orchestrator fingerprints tool name plus canonical JSON arguments. A proposal
+repeated in a later inference stops with `repeated_tool_call` before another handler invocation.
+Calls repeated inside one provider batch retain legacy sequential semantics because they can
+represent explicitly requested repeated work. There are no automatic handler retries. Actual
+`ToolResult` values remain the only execution evidence; model prose, routing, selection metadata,
+and a valid schema do not prove execution.
+
+Future effectful tools must declare idempotency, replay, freshness, retry, uncertain-outcome,
+compensation, and evidence policy appropriate to the operation. A timed-out mutation must not be
+replayed until deterministic software establishes whether it occurred. Stage 02B.4 continues to
+authorize only `PURE` tools, so no state-changing operation is retried or enabled.
 
 MCP tools are adapters into this pipeline, not a parallel registry or authority. Server schemas and
 results remain untrusted and pass through native validation, authorization, execution, size, time,

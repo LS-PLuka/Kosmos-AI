@@ -4,6 +4,7 @@ from collections.abc import AsyncIterator
 from typing import Protocol
 
 from kosmos.intelligence.models import InferenceChunk, InferenceRequest, InferenceResponse
+from kosmos.intelligence.structured import StructuredInferenceRequest, StructuredInferenceResponse
 from kosmos.intelligence.tools.models import ToolInferenceRequest, ToolInferenceResponse
 
 
@@ -24,4 +25,15 @@ class ToolCallingProvider(Protocol):
 
     async def generate_with_tools(self, request: ToolInferenceRequest) -> ToolInferenceResponse:
         """Generate text, ordered tool proposals, or both without executing them."""
+        ...
+
+
+class StructuredOutputProvider(Protocol):
+    """Optional capability for validated non-streaming structured inference."""
+
+    async def generate_structured(
+        self,
+        request: StructuredInferenceRequest,
+    ) -> StructuredInferenceResponse:
+        """Generate one structure without authorizing or executing operations."""
         ...
