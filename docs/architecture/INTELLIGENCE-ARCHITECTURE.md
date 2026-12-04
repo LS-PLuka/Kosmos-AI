@@ -59,7 +59,9 @@ a deterministic route or inference strategy, decompose a multi-step request, bui
 context, request structured proposals, execute authorized tools, verify evidence, and communicate
 one accountable outcome.
 
-Every loop has explicit inference, tool, context, time, resource, and correction budgets. Terminal
+Implemented Core loops have explicit inference, tool, context, time, and bounded correction
+budgets. CPU, GPU, RAM, and VRAM sampling or quotas are not currently enforced by Stage 02B.
+Terminal
 states include completion, clarification required, denial, context limit, inference limit, tool
 limit, timeout, cancellation, partial result, failed verification, and uncertain execution.
 Cancellation propagates through inference and cooperative tools; software records whether a side
@@ -357,8 +359,9 @@ versioned PT-BR baselines and comparative experiments before changing defaults. 
 model, artifact, quantization, context, dataset, software, environment, cold/warm state, and
 simulated or real evidence. See [Evaluation and Observability](EVALUATION-AND-OBSERVABILITY.md).
 
-The harness budgets CPU, GPU, RAM, VRAM, tokens, time, and inference count for the target Ryzen 5
-5500, RTX 3050 6 GB, and 16 GB RAM system. Shared inference is scheduled rather than multiplied by
-role. When resources are unavailable, Kosmos reduces optional context or specialization, queues
-bounded work, uses a deterministic path, or returns a transparent degraded result; it does not
-weaken policy or silently move data to an external provider.
+The target Ryzen 5 5500, RTX 3050 6 GB, and 16 GB RAM system is an evaluation target, not an
+enforced runtime quota. Stage 02B applies context, inference, tool, and deadline ceilings; provider
+resource measurements remain unavailable unless separately collected. A future approved resource
+manager may schedule shared inference or degrade optional work, but current software does not claim
+to enforce CPU, GPU, RAM, or VRAM budgets. It does not weaken policy or silently move data to an
+external provider.

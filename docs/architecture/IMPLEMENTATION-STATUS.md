@@ -34,7 +34,7 @@ Status vocabulary is strict:
 | Stage 02B.5 | Effort strategy resolution, shared turn inference budget, structured strategy metrics, and simulated regression coverage implemented and automatically validated in the working tree | Defaults remain provisional; live Qwen, target-hardware, resource, offline, and maintainer-review evidence remain pending |
 | Stage 02B.6 | Privacy-safe execution traces, failure classification, bounded recovery evidence, and regression coverage implemented in the working tree | Maintainer review, live provider behavior, target-host performance, offline validation, and physical validation remain pending |
 | Stage 02B.7 | Versioned PT-BR eval expansion, deterministic/manual grading boundaries, paired-mode and effort comparison procedures, report summaries, and trace privacy coverage implemented and automatically validated in the working tree | 837 automated tests and representative simulated comparisons passed on Windows with all extras; live Qwen, target-hardware, offline, and maintainer acceptance remain pending |
-| Stage 02B.8 | Approved future intelligence architecture validation | Not implemented; maintainer review and live evidence gates remain outstanding |
+| Stage 02B.8 | Integrated architecture review completed and recorded | No confirmed deterministic authorization/execution defect; stream trace coverage and hardware quotas remain limitations; live-model, target-resource, offline, subjective, and maintainer acceptance gates remain outstanding |
 | Stages 03–10, including 03B | Approved future scope | Unimplemented unless later evidence explicitly says otherwise |
 
 The pre-02B.1 maintainer-provided automated baseline was **783 passing tests**. Validation results
@@ -73,6 +73,13 @@ all-extras discipline. The preserved v1.1.0 dataset matches the first 18 v1.2.0 
 representative model-only/harness runs, exact typed-JSON grading, report summaries, and trace
 privacy use simulated providers. No live Ollama inference, target-hardware measurement, offline
 validation, or external service is part of that evidence.
+
+Stage 02B.8 review exercised the archived 02B.1 revision `c2ee76e`: its benchmark scenario listing
+and original reporting/scenario tests ran from an extracted source snapshot, with **16 tests
+passing** and no repository history or checkout mutation. This confirms historical baseline
+execution at the original evaluation-infrastructure level; it is not a historical live-model run.
+The integrated review findings and Ubuntu checklist are in
+[Stage 02B Implementation and Architecture Review](../development/stage-02b-closure.md).
 
 Stage 02B.1 was prepared on `feature/intelligence-engineering`. Branch names are working context,
 not delivery or integration evidence; only maintainer-controlled review and Git history can
