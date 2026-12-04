@@ -21,6 +21,28 @@ class EffortLevel(str, Enum):
 
 
 @dataclass(frozen=True, slots=True)
+class EffortStrategy:
+    """Measured execution strategy resolved for one effort policy and context budget."""
+
+    level: EffortLevel
+    thinking: bool
+    planning: str
+    routing: str
+    retrieval: str
+    verification: str
+    context_max_characters: int
+    context_response_reserve_characters: int
+    context_max_tokens: int
+    context_response_reserve_tokens: int
+    max_inferences: int
+    max_tool_calls: int
+    max_tool_corrections: int
+    deadline_seconds: float
+    streaming_enabled: bool
+    inference_budget_scope: str = "turn"
+
+
+@dataclass(frozen=True, slots=True)
 class EffortPolicy:
     """Trusted immutable limits for one supported effort level."""
 
@@ -31,6 +53,7 @@ class EffortPolicy:
     max_tool_calls: int
     deadline_seconds: float
     streaming_enabled: bool = True
+    max_tool_corrections: int = 1
 
     def __post_init__(self) -> None:
         if not isinstance(self.level, EffortLevel):
@@ -42,7 +65,7 @@ class EffortPolicy:
         if not isinstance(self.streaming_enabled, bool):
             raise TypeError("streaming_enabled must be a boolean")
 
-        for field_name in ("max_inferences", "max_tool_calls"):
+        for field_name in ("max_inferences", "max_tool_calls", "max_tool_corrections"):
             value = getattr(self, field_name)
 
             if isinstance(value, bool) or not isinstance(value, int):
@@ -74,6 +97,47 @@ def default_effort_policies() -> Mapping[EffortLevel, EffortPolicy]:
         EffortLevel.HIGH: EffortPolicy(EffortLevel.HIGH, True, True, 8, 8, 240),
     }
     return MappingProxyType(policies)
+
+
+def build_effort_strategy(
+    policy: EffortPolicy,
+    *,
+    context_max_characters: int,
+    context_response_reserve_characters: int,
+    context_max_tokens: int,
+    context_response_reserve_tokens: int,
+    routing_requested: bool,
+    tools_requested: bool,
+) -> EffortStrategy:
+    """Resolve observable strategy choices without changing permissions or defaults."""
+
+    if (
+        min(
+            context_max_characters,
+            context_response_reserve_characters,
+            context_max_tokens,
+            context_response_reserve_tokens,
+        )
+        < 0
+    ):
+        raise ValueError("context strategy budgets must not be negative")
+    return EffortStrategy(
+        level=policy.level,
+        thinking=policy.thinking,
+        planning="bounded_tool_loop" if tools_requested else "direct_response",
+        routing="requested_bounded" if routing_requested else "not_requested",
+        retrieval="not_implemented",
+        verification="deterministic_tool_results" if tools_requested else "provider_response",
+        context_max_characters=context_max_characters,
+        context_response_reserve_characters=context_response_reserve_characters,
+        context_max_tokens=context_max_tokens,
+        context_response_reserve_tokens=context_response_reserve_tokens,
+        max_inferences=policy.max_inferences,
+        max_tool_calls=policy.max_tool_calls,
+        max_tool_corrections=policy.max_tool_corrections,
+        deadline_seconds=policy.deadline_seconds,
+        streaming_enabled=policy.streaming_enabled,
+    )
 
 
 def resolve_effort_policy(

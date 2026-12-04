@@ -6,6 +6,7 @@ from collections import Counter
 from pathlib import Path
 
 from kosmos.benchmarking.models import BenchmarkRun, BenchmarkStatus, ScenarioResult
+from kosmos.core.orchestration.effort import EffortStrategy
 from kosmos.intelligence.models import InferenceMetrics
 from kosmos.intelligence.tools import ToolCall, ToolResult
 from kosmos.intelligence.tools.models import thaw_json
@@ -207,6 +208,30 @@ def _orchestration_document(result: ScenarioResult) -> dict[str, object] | None:
         "thinking": metrics.thinking,
         "inference_metrics": [_inference_document(item) for item in metrics.inference_metrics],
         "inference_metric_indices": list(metrics.inference_metric_indices),
+        "strategy": _strategy_document(metrics.strategy),
+    }
+
+
+def _strategy_document(strategy: EffortStrategy | None) -> dict[str, object] | None:
+    if strategy is None:
+        return None
+    return {
+        "level": strategy.level.value,
+        "thinking": strategy.thinking,
+        "planning": strategy.planning,
+        "routing": strategy.routing,
+        "retrieval": strategy.retrieval,
+        "verification": strategy.verification,
+        "context_max_characters": strategy.context_max_characters,
+        "context_response_reserve_characters": strategy.context_response_reserve_characters,
+        "context_max_tokens": strategy.context_max_tokens,
+        "context_response_reserve_tokens": strategy.context_response_reserve_tokens,
+        "max_inferences": strategy.max_inferences,
+        "max_tool_calls": strategy.max_tool_calls,
+        "max_tool_corrections": strategy.max_tool_corrections,
+        "deadline_seconds": strategy.deadline_seconds,
+        "streaming_enabled": strategy.streaming_enabled,
+        "inference_budget_scope": strategy.inference_budget_scope,
     }
 
 

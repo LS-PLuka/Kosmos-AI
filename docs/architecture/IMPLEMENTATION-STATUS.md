@@ -31,7 +31,8 @@ Status vocabulary is strict:
 | Stage 02B.2 | Context engineering foundation implemented and automatically validated in the working tree | Maintainer review and integration are pending; token counts are conservative estimates, not model-tokenizer results; live Qwen behavior and provider-reported comparison remain pending |
 | Stage 02B.3 | Structured inference and bounded intent routing implemented in the working tree | Maintainer review and integration are pending; Ollama/Qwen routing quality, target-host performance, and offline validation remain pending |
 | Stage 02B.4 | Tool selection and execution reliability implemented and automatically validated in the working tree | Maintainer review and integration are pending; live Ollama/Qwen tool reliability, target-host performance, and offline validation remain pending |
-| Stage 02B.5–02B.8 | Approved future intelligence-engineering scope | No subsequent runtime behavior or default change is implemented |
+| Stage 02B.5 | Effort strategy resolution, shared turn inference budget, structured strategy metrics, and simulated regression coverage implemented and automatically validated in the working tree | Defaults remain provisional; live Qwen, target-hardware, resource, offline, and maintainer-review evidence remain pending |
+| Stage 02B.6–02B.8 | Approved future intelligence-engineering scope | No subsequent runtime behavior or default change is implemented |
 | Stages 03–10, including 03B | Approved future scope | Unimplemented unless later evidence explicitly says otherwise |
 
 The pre-02B.1 maintainer-provided automated baseline was **783 passing tests**. Validation results
@@ -58,6 +59,12 @@ correction, semantic replay suppression, shared budgets, permission isolation, p
 compatibility, failure evidence, and the tool-reliability overlay use controlled fakes or simulated
 execution. No live Ollama inference, physical hardware measurement, or external service is part of
 that evidence.
+
+Stage 02B.5 automated validation produced **828 passing tests** on Windows under the same frozen,
+all-extras discipline. Effective strategy metrics, context-budget reporting, shared routing and
+generation inference limits, configurable bounded correction, and simulated cross-effort contract
+comparisons use controlled providers and deterministic inputs. No live Ollama inference, physical
+hardware measurement, or external service is part of that evidence.
 
 Stage 02B.1 was prepared on `feature/intelligence-engineering`. Branch names are working context,
 not delivery or integration evidence; only maintainer-controlled review and Git history can
@@ -100,6 +107,13 @@ invalid proposal may be corrected; repeated invalid proposals and semantic repro
 explicit terminal states before unnecessary handler execution. Only `PURE` tools remain eligible,
 there are no automatic handler retries, and actual `ToolResult` records remain the execution source
 of truth. Tool-reliability overlay `1.0.0` preserves baseline dataset `1.1.0` unchanged.
+
+Stage 02B.5 adds immutable `EffortStrategy` evidence derived from the selected effort policy and
+active context policy. It records planning shape, routing request state, retrieval readiness,
+verification mode, context and response budgets, correction limits, deadline, streaming, and a
+turn-scoped inference budget. Routing receives only the remaining turn budget, so it cannot reserve
+additional inference capacity. Existing effort defaults and authorization intersections remain
+unchanged; no inference is made mandatory.
 
 Kosmos does not yet provide general system control, persistent memory, RAG, a complete specialized
 agent runtime, Agents-PedroLuka integration, proactive automation, desktop product surfaces, web

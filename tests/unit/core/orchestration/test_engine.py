@@ -1105,6 +1105,20 @@ def test_routing_and_generation_share_one_inference_budget() -> None:
     assert result.metrics.handlers_invoked == 0
 
 
+def test_effective_strategy_is_reported_with_context_and_turn_budget() -> None:
+    provider = ScriptedProvider(text_responses=[InferenceResponse("test-model", "done")])
+    orchestrator = CoreOrchestrator(provider)
+    session = orchestrator.create_session()
+
+    result = asyncio.run(orchestrator.generate(session.session_id, "request", model="test-model"))
+
+    assert result.metrics.strategy is not None
+    assert result.metrics.strategy.level is EffortLevel.LOW
+    assert result.metrics.strategy.planning == "direct_response"
+    assert result.metrics.strategy.context_max_tokens == 4_096
+    assert result.metrics.strategy.inference_budget_scope == "turn"
+
+
 def test_one_invalid_argument_proposal_can_be_corrected_before_execution() -> None:
     invalid = ToolCall("call_1", "calculate", {"operation": "add", "a": 2})
     corrected = ToolCall("call_2", "calculate", {"operation": "add", "a": 2, "b": 3})

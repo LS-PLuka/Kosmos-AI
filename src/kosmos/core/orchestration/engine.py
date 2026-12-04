@@ -21,6 +21,8 @@ from kosmos.core.orchestration.context import OrchestrationContextPolicy
 from kosmos.core.orchestration.effort import (
     EffortLevel,
     EffortPolicy,
+    EffortStrategy,
+    build_effort_strategy,
     default_effort_policies,
     resolve_effort_policy,
 )
@@ -87,6 +89,7 @@ class _MetricsState:
     context_requests: list[ContextRequestMetrics] = field(default_factory=list)
     routing: RoutingResult | None = None
     tool_selection: ToolSelectionEvidence = field(default_factory=ToolSelectionEvidence)
+    strategy: EffortStrategy | None = None
 
 
 class _TurnStopped(Exception):
@@ -224,6 +227,7 @@ class CoreOrchestrator:
 
         level = self._default_effort if effort is None else effort
         policy = resolve_effort_policy(level, self._policies)
+        selected_tools = tuple(selected_tools)
         started_at = time.monotonic()
         state = _MetricsState()
         profile = self._conversation.get_session(session_id).context_profile
@@ -239,13 +243,29 @@ class CoreOrchestrator:
 
         try:
             async with asyncio.timeout(policy.deadline_seconds):
+                tools_requested = bool(selected_tools)
+                state.strategy = build_effort_strategy(
+                    policy,
+                    context_max_characters=self._context.max_context_characters,
+                    context_response_reserve_characters=self._context.response_reserve_characters,
+                    context_max_tokens=self._context.max_context_tokens,
+                    context_response_reserve_tokens=self._context.response_reserve_tokens,
+                    routing_requested=route_intent,
+                    tools_requested=tools_requested,
+                )
                 routing = None
                 if route_intent:
+                    remaining_inferences = policy.max_inferences - state.inferences_started
+                    if remaining_inferences < 1:
+                        raise _TurnStopped(
+                            OrchestrationStatus.INFERENCE_LIMIT,
+                            "the shared inference budget was exhausted before routing",
+                        )
                     routing = await cast(IntentRouter, self._intent_router).route(
                         content,
                         model=model,
                         allow_inference=True,
-                        max_inferences=policy.max_inferences,
+                        max_inferences=remaining_inferences,
                     )
                     self._record_routing(routing, state)
                     if routing.evidence.status is not RoutingStatus.COMPLETED:
@@ -559,7 +579,7 @@ class CoreOrchestrator:
                 }
 
             if correctable_failure:
-                if state.tool_corrections_attempted >= 1:
+                if state.tool_corrections_attempted >= policy.max_tool_corrections:
                     raise _TurnStopped(
                         OrchestrationStatus.TOOL_CORRECTION_LIMIT,
                         "the bounded pre-execution tool correction was unsuccessful",
@@ -751,6 +771,7 @@ class CoreOrchestrator:
             inference_metric_indices=tuple(state.inference_metric_indices),
             routing=state.routing.evidence if state.routing is not None else None,
             tool_selection=state.tool_selection,
+            strategy=state.strategy,
             context=ContextMetrics(
                 conversation=state.conversation_context,
                 requests=tuple(state.context_requests),

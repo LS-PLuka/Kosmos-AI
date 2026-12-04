@@ -279,6 +279,13 @@ external operations still require freshness and rate limits; mutating operations
 idempotency keys or explicit no-replay behavior where applicable. An unknown effectful outcome is
 reported as unknown and requires inspection before a new attempt.
 
+Stage 02B.5 resolves an immutable effective effort strategy per generated turn. The strategy
+reports the active context and response budgets, direct-versus-bounded-tool planning, optional
+routing, retrieval readiness, deterministic verification, correction limit, deadline, streaming,
+and the shared turn budget through orchestration metrics and benchmark reports. It is evidence of
+deterministic coordination, not a claim about hidden model reasoning. Existing defaults remain
+provisional and Expert/Auto remain unsupported.
+
 ## Future specialized-agent orchestration
 
 Kosmos is planned to expose one assistant identity while selectively routing bounded work to the

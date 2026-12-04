@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from enum import Enum
 from uuid import UUID
 
-from kosmos.core.orchestration.effort import EffortLevel
+from kosmos.core.orchestration.effort import EffortLevel, EffortStrategy
 from kosmos.intelligence.context import (
     ContextCategoryMetrics,
     ContextProfile,
@@ -97,6 +97,7 @@ class OrchestrationMetrics:
     inference_metric_indices: tuple[int, ...] = ()
     routing: RoutingEvidence | None = None
     tool_selection: ToolSelectionEvidence = ToolSelectionEvidence()
+    strategy: EffortStrategy | None = None
 
 
 @dataclass(frozen=True, slots=True)
