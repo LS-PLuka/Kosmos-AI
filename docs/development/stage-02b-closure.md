@@ -22,7 +22,7 @@ and evaluation evidence. Current automated evidence is controlled software evide
 | 02B.3 Structured output and routing | Implemented; automatic checks pass | Bounded schema validation, correction, and routing exist. Routing is opt-in at the Core API and is not enabled by the interactive CLI. Live route quality remains unmeasured. |
 | 02B.4 Tool reliability | Implemented; automatic checks pass | Selection intersects registration, caller selection, route relevance, authorization, and PURE risk. Correction is bounded and pre-execution; repeated operations are stopped within a turn. Effectful tools and cross-turn idempotency are not provided. |
 | 02B.5 Effort strategies | Partially operational | Thinking, tool availability, inference/tool ceilings, deadline, context policy, and streaming policy affect execution. Planning, retrieval readiness, and verification labels in `EffortStrategy` are descriptive evidence; they do not implement planners, retrieval, or an independent verification pass. CPU/RAM/GPU/VRAM quotas are not enforced. |
-| 02B.6 Observability and recovery | Partially operational | Complete `generate()` turns record privacy-safe traces and bounded recovery. `stream()` exposes context metrics and cancellation but does not produce an `ExecutionTrace`; the interactive no-tools CLI uses streaming, so these turns lack Stage 02B.6 trace events. Do not interpret absent traces as absent operations. |
+| 02B.6 Observability and recovery | Partially operational | Complete `generate()` turns and terminated `stream()` turns expose privacy-safe `ExecutionTrace` evidence with session/turn correlation, inference duration, outcome, stop reason, and failure class. Live provider behavior and target-host validation remain pending. |
 | 02B.7 Evals and comparisons | Implemented; automatic checks pass | Versioned dataset, deterministic and manual graders, schema-v2 reports, paired simulated modes, shared effort probes, and historical common-case procedure exist. No live comparative measurements were produced. |
 | 02B.8 Architecture validation | Review completed; acceptance pending | Integrated paths and boundaries were inspected and the original 02B.1 revision was exercised. Ubuntu live-model, offline, target-resource, manual personality, and maintainer acceptance gates remain open. |
 
@@ -58,9 +58,10 @@ paths. Automated tests do not establish real-model resistance to prompt injectio
 
 ### Medium
 
-- Trace coverage does not include streaming turns, including the common no-tools CLI path. Add trace
-  support only under explicit follow-up scope; until then, keep the limitation visible in evidence
-  interpretation.
+- Streaming trace coverage adds regression cases for completion and interrupted consumption.
+  Provider failure, timeout, and cancellation terminate with typed trace status on the same public
+  stream object. Traces are available after termination via `OrchestrationStream.trace`; the
+  interactive CLI can consume them without changing incremental output or cancellation semantics.
 - Resource policy language in architecture documents describes CPU/GPU/memory bounds that Stage
   02B does not enforce. Current runtime applies inference, tool, context, and time ceilings; host
   resource samples are unavailable. Stage 03 must not depend on nonexistent hardware quotas.
@@ -78,6 +79,11 @@ paths. Automated tests do not establish real-model resistance to prompt injectio
   uncertain-outcome policies have not been exercised because such tools are out of scope.
 
 ## Ubuntu live-validation checklist
+
+Stage 02B.8.R closes the implementation gap only. The prior **837-test** baseline reconciles to
+**842 passing tests** in the validated working tree. Focused streaming/orchestration coverage passed
+121 tests. This automated evidence does not close any live-model, target-host, offline, subjective,
+physical, or maintainer acceptance gate.
 
 Run only with the exact model already installed in local Ollama. Do not pull models or use external
 inference. Record actual model digest, quantization, context, revision, dependency versions, OS,

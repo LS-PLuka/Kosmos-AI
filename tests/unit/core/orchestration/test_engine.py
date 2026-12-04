@@ -811,22 +811,146 @@ def test_stream_preserves_chunks_and_commits_only_on_completion() -> None:
     orchestrator = CoreOrchestrator(provider)
     session = orchestrator.create_session()
 
-    async def consume() -> list[str]:
+    async def consume() -> tuple[list[str], object]:
         stream = orchestrator.stream(
             session.session_id,
             "Olá.",
             model="test-model",
             effort=EffortLevel.INSTANT,
         )
-        return [chunk.content async for chunk in stream]
+        chunks = [chunk.content async for chunk in stream]
+        return chunks, stream.trace
 
-    chunks = asyncio.run(consume())
+    chunks, trace = asyncio.run(consume())
 
     assert chunks == ["Olá, ", "senhor."]
+    assert trace.session_id == session.session_id
+    assert trace.stop_reason is OrchestrationStatus.COMPLETED
+    assert trace.events[0].operation == "text_streaming"
+    assert trace.events[0].outcome.value == "completed"
+    assert trace.events[0].duration_seconds >= 0
     assert KOSMOS_INSTITUTIONAL_KNOWLEDGE.build_instruction() in (
         provider.text_requests[0].messages[0].content
     )
     assert orchestrator.get_session(session.session_id).messages[-1].content == "Olá, senhor."
+
+
+def test_stream_early_close_exposes_interrupted_trace_without_committing() -> None:
+    provider = ScriptedProvider(chunks=(InferenceChunk("test-model", "partial"),))
+    orchestrator = CoreOrchestrator(provider)
+    session = orchestrator.create_session()
+
+    async def consume() -> object:
+        stream = orchestrator.stream(session.session_id, "question", model="test-model")
+        await anext(stream)
+        await stream.aclose()
+        return stream.trace
+
+    trace = asyncio.run(consume())
+
+    assert trace.session_id == session.session_id
+    assert trace.stop_reason is OrchestrationStatus.PARTIAL_RESULT
+    assert trace.events[0].outcome.value == "skipped"
+    assert orchestrator.get_session(session.session_id).messages == ()
+
+
+@pytest.mark.parametrize(
+    ("error", "status"),
+    [
+        (ProviderTimeoutError("private provider detail"), OrchestrationStatus.PROVIDER_TIMEOUT),
+        (
+            InvalidProviderResponseError("private response detail"),
+            OrchestrationStatus.INVALID_RESPONSE,
+        ),
+    ],
+)
+def test_stream_provider_failure_is_traced_without_private_content(
+    error: Exception,
+    status: OrchestrationStatus,
+) -> None:
+    class FailingProvider(ScriptedProvider):
+        async def stream(self, request: InferenceRequest) -> AsyncIterator[InferenceChunk]:
+            self.text_requests.append(request)
+            yield InferenceChunk("test-model", "private partial response")
+            raise error
+
+    orchestrator = CoreOrchestrator(FailingProvider())
+    session = orchestrator.create_session()
+
+    async def consume() -> object:
+        stream = orchestrator.stream(session.session_id, "private prompt", model="test-model")
+        with pytest.raises(type(error)):
+            async for _ in stream:
+                pass
+        assert orchestrator.get_session(session.session_id).messages == ()
+        return stream.trace
+
+    trace = asyncio.run(consume())
+    assert trace.stop_reason is status
+    assert trace.events[-1].outcome is TraceOutcome.FAILED
+    assert "private" not in repr(trace)
+
+
+def test_stream_deadline_timeout_exposes_trace_without_committing() -> None:
+    class SlowProvider(ScriptedProvider):
+        async def stream(self, request: InferenceRequest) -> AsyncIterator[InferenceChunk]:
+            self.text_requests.append(request)
+            await asyncio.sleep(0.05)
+            yield InferenceChunk("test-model", "late response", done=True)
+
+    policies = {EffortLevel.INSTANT: EffortPolicy(EffortLevel.INSTANT, False, False, 1, 0, 0.001)}
+    orchestrator = CoreOrchestrator(
+        SlowProvider(),
+        effort_policies=policies,
+        default_effort=EffortLevel.INSTANT,
+    )
+    session = orchestrator.create_session()
+
+    async def consume() -> object:
+        stream = orchestrator.stream(
+            session.session_id, "private prompt", model="test-model", effort=EffortLevel.INSTANT
+        )
+        with pytest.raises(TimeoutError):
+            await anext(stream)
+        return stream.trace
+
+    trace = asyncio.run(consume())
+    assert trace.stop_reason is OrchestrationStatus.TIMEOUT
+    assert trace.events[-1].outcome is TraceOutcome.FAILED
+    assert orchestrator.get_session(session.session_id).messages == ()
+
+
+def test_stream_cancellation_exposes_trace_and_propagates_cancellation() -> None:
+    class BlockingProvider(ScriptedProvider):
+        def __init__(self) -> None:
+            super().__init__()
+            self.started = asyncio.Event()
+
+        async def stream(self, request: InferenceRequest) -> AsyncIterator[InferenceChunk]:
+            self.text_requests.append(request)
+            self.started.set()
+            await asyncio.Event().wait()
+            yield InferenceChunk("test-model", "unreachable", done=True)
+
+    provider = BlockingProvider()
+    orchestrator = CoreOrchestrator(provider)
+    session = orchestrator.create_session()
+
+    async def consume() -> object:
+        stream = orchestrator.stream(session.session_id, "question", model="test-model")
+        task = asyncio.create_task(anext(stream))
+        await provider.started.wait()
+        task.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await task
+        assert orchestrator.get_session(session.session_id).messages == ()
+        assert orchestrator.get_session(session.session_id).is_busy is False
+        return stream.trace
+
+    trace = asyncio.run(consume())
+    assert trace.stop_reason is OrchestrationStatus.PARTIAL_RESULT
+    assert trace.failure_class is FailureClass.CANCELLATION
+    assert trace.events[-1].failure_class is FailureClass.CANCELLATION
 
 
 def test_institutional_instruction_survives_clear_without_personal_user_memory() -> None:

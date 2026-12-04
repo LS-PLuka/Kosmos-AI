@@ -32,9 +32,9 @@ Status vocabulary is strict:
 | Stage 02B.3 | Structured inference and bounded intent routing implemented in the working tree | Maintainer review and integration are pending; Ollama/Qwen routing quality, target-host performance, and offline validation remain pending |
 | Stage 02B.4 | Tool selection and execution reliability implemented and automatically validated in the working tree | Maintainer review and integration are pending; live Ollama/Qwen tool reliability, target-host performance, and offline validation remain pending |
 | Stage 02B.5 | Effort strategy resolution, shared turn inference budget, structured strategy metrics, and simulated regression coverage implemented and automatically validated in the working tree | Defaults remain provisional; live Qwen, target-hardware, resource, offline, and maintainer-review evidence remain pending |
-| Stage 02B.6 | Privacy-safe execution traces, failure classification, bounded recovery evidence, and regression coverage implemented in the working tree | Maintainer review, live provider behavior, target-host performance, offline validation, and physical validation remain pending |
+| Stage 02B.6 | Privacy-safe execution traces for complete and terminated streaming turns, failure classification, bounded recovery evidence, and regression coverage implemented in the working tree | Maintainer review, live provider behavior, target-host performance, offline validation, and physical validation remain pending |
 | Stage 02B.7 | Versioned PT-BR eval expansion, deterministic/manual grading boundaries, paired-mode and effort comparison procedures, report summaries, and trace privacy coverage implemented and automatically validated in the working tree | 837 automated tests and representative simulated comparisons passed on Windows with all extras; live Qwen, target-hardware, offline, and maintainer acceptance remain pending |
-| Stage 02B.8 | Integrated architecture review completed and recorded | No confirmed deterministic authorization/execution defect; stream trace coverage and hardware quotas remain limitations; live-model, target-resource, offline, subjective, and maintainer acceptance gates remain outstanding |
+| Stage 02B.8.R | Streaming observability refinement implemented and automatically validated in the working tree | 842 automated tests passed, five above the prior 837-test baseline. Live-model, target-resource, offline, subjective, physical, and maintainer acceptance gates remain outstanding |
 | Stages 03–10, including 03B | Approved future scope | Unimplemented unless later evidence explicitly says otherwise |
 
 The pre-02B.1 maintainer-provided automated baseline was **783 passing tests**. Validation results
@@ -73,6 +73,15 @@ all-extras discipline. The preserved v1.1.0 dataset matches the first 18 v1.2.0 
 representative model-only/harness runs, exact typed-JSON grading, report summaries, and trace
 privacy use simulated providers. No live Ollama inference, target-hardware measurement, offline
 validation, or external service is part of that evidence.
+
+Stage 02B.8.R extends the existing immutable `ExecutionTrace` to streaming, exposed after
+termination through `OrchestrationStream.trace`. Focused orchestration, conversation, and CLI tests
+passed (**121 tests**); the complete suite passed (**842 tests**), five above the prior **837-test**
+baseline. Regression coverage verifies completion, early close, provider timeout and invalid
+response, orchestration deadline timeout, cancellation propagation, trace privacy, and atomic
+conversation confirmation. Lockfile check, all-extras sync, Ruff check/format, and
+`git diff --check` passed. No prompts, responses, exception text, arguments, secrets, or hidden
+reasoning are stored.
 
 Stage 02B.8 review exercised the archived 02B.1 revision `c2ee76e`: its benchmark scenario listing
 and original reporting/scenario tests ran from an extracted source snapshot, with **16 tests
@@ -136,6 +145,10 @@ arguments, secrets, exception messages, or hidden reasoning. Failure classes dis
 recoverable correction from terminal, authorization, cancellation, and uncertain-execution paths.
 No automatic provider or handler retry was added; cancellation continues to propagate and
 conversation confirmation remains atomic.
+
+Stage 02B.8.R extends that same contract to streaming completion, provider error, deadline timeout,
+cancellation, and early consumer close. Incremental delivery, propagated cancellation, resource
+cleanup, and atomic conversation confirmation remain in place.
 
 Kosmos does not yet provide general system control, persistent memory, RAG, a complete specialized
 agent runtime, Agents-PedroLuka integration, proactive automation, desktop product surfaces, web

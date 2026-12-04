@@ -113,11 +113,17 @@ class OrchestrationStream(AsyncIterator[InferenceChunk]):
         self,
         upstream: ConversationStream,
         deadline_seconds: float,
+        session_id: UUID,
+        turn_id: UUID,
         context_metrics: ContextMetrics | None = None,
     ) -> None:
         self._upstream = upstream
         self._deadline = time.monotonic() + deadline_seconds
         self._context_metrics = context_metrics or ContextMetrics()
+        self._session_id = session_id
+        self._turn_id = turn_id
+        self._started_at: float | None = None
+        self._trace: ExecutionTrace | None = None
 
     def __aiter__(self) -> "OrchestrationStream":
         return self
@@ -128,23 +134,99 @@ class OrchestrationStream(AsyncIterator[InferenceChunk]):
 
         return self._context_metrics
 
+    @property
+    def trace(self) -> ExecutionTrace | None:
+        """Return privacy-safe trace evidence once streaming terminates."""
+
+        return self._trace
+
     async def __anext__(self) -> InferenceChunk:
+        if self._started_at is None:
+            self._started_at = time.monotonic()
         remaining = self._deadline - time.monotonic()
 
         if remaining <= 0:
-            await self.aclose()
+            await self._finish(OrchestrationStatus.TIMEOUT, TraceOutcome.FAILED)
             raise TimeoutError("orchestration streaming deadline exceeded")
 
         try:
-            return await asyncio.wait_for(anext(self._upstream), timeout=remaining)
+            chunk = await asyncio.wait_for(anext(self._upstream), timeout=remaining)
+            if chunk.done:
+                self._finish_trace(OrchestrationStatus.COMPLETED, TraceOutcome.COMPLETED)
+            return chunk
         except TimeoutError:
-            await self.aclose()
+            await self._finish(OrchestrationStatus.TIMEOUT, TraceOutcome.FAILED)
+            raise
+        except asyncio.CancelledError:
+            await self._finish(
+                OrchestrationStatus.PARTIAL_RESULT,
+                TraceOutcome.FAILED,
+                FailureClass.CANCELLATION,
+            )
+            raise
+        except StopAsyncIteration:
+            await self._finish(OrchestrationStatus.PARTIAL_RESULT, TraceOutcome.FAILED)
+            raise
+        except ProviderTimeoutError:
+            await self._finish(OrchestrationStatus.PROVIDER_TIMEOUT, TraceOutcome.FAILED)
+            raise
+        except ProviderHTTPError:
+            await self._finish(OrchestrationStatus.PROVIDER_HTTP_ERROR, TraceOutcome.FAILED)
+            raise
+        except ProviderUnavailableError:
+            await self._finish(OrchestrationStatus.PROVIDER_UNAVAILABLE, TraceOutcome.FAILED)
+            raise
+        except InvalidProviderResponseError:
+            await self._finish(OrchestrationStatus.INVALID_RESPONSE, TraceOutcome.FAILED)
+            raise
+        except Exception:
+            await self._finish(OrchestrationStatus.INFERENCE_ERROR, TraceOutcome.FAILED)
             raise
 
     async def aclose(self) -> None:
         """Close the underlying stream and release its reserved conversation turn."""
+        if self._trace is None:
+            await self._finish(OrchestrationStatus.PARTIAL_RESULT, TraceOutcome.SKIPPED)
+        else:
+            await self._upstream.aclose()
 
-        await self._upstream.aclose()
+    async def _finish(
+        self,
+        status: OrchestrationStatus,
+        outcome: TraceOutcome,
+        failure_class: FailureClass | None = None,
+    ) -> None:
+        if self._trace is not None:
+            return
+        try:
+            await self._upstream.aclose()
+        finally:
+            self._finish_trace(status, outcome, failure_class)
+
+    def _finish_trace(
+        self,
+        status: OrchestrationStatus,
+        outcome: TraceOutcome,
+        failure_class: FailureClass | None = None,
+    ) -> None:
+        if self._trace is not None:
+            return
+        started = self._started_at if self._started_at is not None else time.monotonic()
+        self._trace = ExecutionTrace(
+            self._session_id,
+            self._turn_id,
+            status,
+            failure_class or classify_failure(status),
+            (
+                ExecutionTraceEvent(
+                    "inference",
+                    "text_streaming",
+                    outcome,
+                    max(0.0, time.monotonic() - started),
+                    failure_class=failure_class or classify_failure(status),
+                ),
+            ),
+        )
 
 
 class CoreOrchestrator:
@@ -502,7 +584,9 @@ class CoreOrchestrator:
             request_transformer=fit_messages,
         )
         context_metrics = ContextMetrics(upstream.context_metrics, tuple(request_metrics))
-        return OrchestrationStream(upstream, policy.deadline_seconds, context_metrics)
+        return OrchestrationStream(
+            upstream, policy.deadline_seconds, session_id, uuid4(), context_metrics
+        )
 
     async def _generate_text(
         self,
