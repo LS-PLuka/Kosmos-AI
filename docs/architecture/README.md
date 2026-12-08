@@ -116,6 +116,8 @@ Tests and future integrations can substitute implementations without changing th
   roadmap boundary, and system-instruction composition
 - [Tool Calling and Tool Registry](tool-calling.md): Stage 01.5 contracts, validation,
   authorization, execution, pure tools, and native Ollama integration
+- [Stage 03.1 Permission Contracts](tool-calling.md#stage-031-permission-contracts): typed
+  permission, scope, lease, and policy foundation with current PURE-only execution
 - [Voice Foundation](voice-foundation.md): Stage 02.1 PCM contracts, optional SoundDevice adapter,
   explicit diagnostics, and pending physical validation
 - [Text-to-Speech](text-to-speech.md): Stage 02.2 contracts, deterministic text preparation,

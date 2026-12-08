@@ -22,6 +22,7 @@ ADR; historical text remains intact. Proposals do not authorize implementation o
 | [0006](0006-evaluation-evidence-model.md) | Accepted | Separate evaluation categories and evidence modes |
 | [0007](0007-stage-05-memory-and-rag.md) | Accepted | Implement durable memory and RAG in Stage 05 |
 | [0008](0008-external-engineering-and-mcp-boundaries.md) | Accepted | Keep external engineering and MCP behind central policy adapters |
+| [0009](0009-stage-03-1-permission-contracts.md) | Accepted | Add typed Stage 03.1 policy contracts while preserving PURE-only execution |
 
 Unresolved selections include memory storage, vector search, embedding models, reranking, exact
 context allocations, model/quantization promotion, and the first justified MCP client use case.

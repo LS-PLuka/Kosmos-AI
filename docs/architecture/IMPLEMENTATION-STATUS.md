@@ -35,7 +35,8 @@ Status vocabulary is strict:
 | Stage 02B.6 | Privacy-safe execution traces for complete and terminated streaming turns, failure classification, bounded recovery evidence, and regression coverage implemented in the working tree | Maintainer review, live provider behavior, target-host performance, offline validation, and physical validation remain pending |
 | Stage 02B.7 | Versioned PT-BR eval expansion, deterministic/manual grading boundaries, paired-mode and effort comparison procedures, report summaries, and trace privacy coverage implemented and automatically validated in the working tree | 837 automated tests and representative simulated comparisons passed on Windows with all extras; live Qwen, target-hardware, offline, and maintainer acceptance remain pending |
 | Stage 02B.8.R | Streaming observability refinement implemented and automatically validated in the working tree | 842 automated tests passed, five above the prior 837-test baseline. Live-model, target-resource, offline, subjective, physical, and maintainer acceptance gates remain outstanding |
-| Stages 03–10, including 03B | Approved future scope | Unimplemented unless later evidence explicitly says otherwise |
+| Stage 03.1 | Permission and risk contracts implemented and automatically validated on feature branch for architect and maintainer review | 851 total tests, nine above the documented 842-test baseline; no system-control capability enabled or integration to develop claimed |
+| Stages 03.2–10, including 03B | Approved future scope | Unimplemented unless later evidence explicitly says otherwise |
 
 The pre-02B.1 maintainer-provided automated baseline was **783 passing tests**. Validation results
 for this change are recorded at review time and remain automated software evidence only; neither
@@ -156,6 +157,15 @@ intelligence, visual perception, or a general Skills runtime. Documentation of t
 is approved scope, not availability.
 
 ## Validation evidence
+
+Stage 03.1 adds exact operation/resource/environment matching, lease expiry and supplied
+revocation checks, confirmation-required outcomes, and fail-closed policy decisions. The existing
+executor uses the policy adapter while remaining PURE-only. Authentication, durable lease
+lifecycle, confirmation UI, audit engine, secrets manager, emergency controller, system-control
+adapter, physical validation, and security approval are not implemented or claimed.
+On Windows, the full automated suite passed **851 tests**, nine above the prior documented
+842-test Stage 02B.8.R baseline. The 842 count remains the Stage 02B historical result; this
+reconciliation does not revise that earlier evidence.
 
 - Core benchmark design and the pending Ubuntu procedure are in
   [Model Benchmark and Validation](../development/model-benchmark.md) and

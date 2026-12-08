@@ -78,6 +78,22 @@ levels.
 
 ## Registry, risk, and authorization
 
+### Stage 03.1 permission contracts
+
+`kosmos.intelligence.tools.policy` defines immutable `Permission`, `OperationIdentity`,
+`ResourceScope`, `Environment`, `AuthorizationLease`, `PolicyRequest`, and `PolicyDecision`
+contracts. `PolicyEngine` denies missing, malformed, expired, revoked, mismatched, or unsupported
+requests; confirmation-required is a separate outcome. Scope matching is exact and wildcard
+resources are rejected. Revoked lease IDs and confirmation satisfaction are supplied as trusted
+application state. This is an in-memory decision foundation, not authentication, durable grant
+storage, or a confirmation interface.
+
+`ToolAuthorization` now adapts its existing application-owned name allowlist through the policy
+engine. The executor still runs only explicitly registered `PURE` tools. The adapter provides a
+narrow development/test decision for the named pure tool; model arguments and routing evidence
+cannot create a grant. No read-only or state-changing tool became executable. See
+[ADR-0009](decisions/0009-stage-03-1-permission-contracts.md).
+
 Each `ToolRegistry` is explicitly constructed. Registration associates one definition with one
 trusted handler, rejects duplicate names, preserves registration order, and never exposes handlers
 in provider schemas. Imports do not register tools, and no implicit discovery or global mutable

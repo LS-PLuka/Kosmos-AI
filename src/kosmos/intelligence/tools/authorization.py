@@ -4,6 +4,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 
 from kosmos.intelligence.tools.models import ToolDefinition, ToolRisk
+from kosmos.intelligence.tools.policy import PolicyEngine, PolicyOutcome
 
 
 @dataclass(frozen=True, slots=True)
@@ -23,4 +24,9 @@ class ToolAuthorization:
     def permits(self, definition: ToolDefinition) -> bool:
         """Permit only explicitly allowed PURE tools in this stage."""
 
-        return definition.risk is ToolRisk.PURE and definition.name in self.allowed_tools
+        if definition.risk is not ToolRisk.PURE:
+            return False
+        return (
+            PolicyEngine().authorize_pure_tool(definition.name, self.allowed_tools).outcome
+            is PolicyOutcome.ALLOW
+        )

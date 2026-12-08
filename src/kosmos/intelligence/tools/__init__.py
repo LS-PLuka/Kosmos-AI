@@ -21,12 +21,32 @@ from kosmos.intelligence.tools.models import (
     ToolResultStatus,
     ToolRisk,
 )
+from kosmos.intelligence.tools.policy import (
+    AuthorizationLease,
+    Environment,
+    OperationIdentity,
+    Permission,
+    PolicyDecision,
+    PolicyEngine,
+    PolicyOutcome,
+    PolicyRequest,
+    ResourceScope,
+)
 from kosmos.intelligence.tools.registry import ToolRegistry
 
 __all__ = [
     "CALCULATE_DEFINITION",
     "COUNT_ITEMS_DEFINITION",
+    "AuthorizationLease",
+    "Environment",
+    "OperationIdentity",
     "ParameterType",
+    "Permission",
+    "PolicyDecision",
+    "PolicyEngine",
+    "PolicyOutcome",
+    "PolicyRequest",
+    "ResourceScope",
     "ToolAuthorization",
     "ToolCall",
     "ToolDefinition",

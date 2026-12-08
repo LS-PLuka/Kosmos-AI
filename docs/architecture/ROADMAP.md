@@ -190,7 +190,8 @@ separation of intent, authentication, authorization, and execution; reversible o
 possible; sensitive confirmation; prompt-injection resistance; credential isolation; independent
 emergency cancellation; no unrestricted execution.
 
-**Proposed sub-stages:** 03.1 permission and risk contracts; 03.2 audit, secrets, and emergency
+**Sub-stages:** 03.1 permission and risk contracts (implementation prepared for architect and
+maintainer review; no system-control capability enabled); 03.2 audit, secrets, and emergency
 foundations; 03.3 Project Registry and Task Manager; 03.4 read-only system diagnostics; 03.5 bounded
 state-changing control with approvals; 03.6 security, failure, and physical validation.
 
