@@ -107,3 +107,34 @@ published history, disable protections, or create releases or tags without deliv
 Commits, pushes, pull requests, merges, rebases, tags, releases, branch deletion, and other Git
 mutations are maintainer-only. Agents may inspect status and ancestry but must not perform them.
 Use English Conventional Commits and Semantic Versioning when the maintainer requests a commit.
+
+## Knowledge Transfer and Maintainer Understanding
+
+Every implementation must include a concise but technically meaningful knowledge-transfer report in Brazilian Portuguese.
+
+The maintainer has a software engineering background primarily in Java, Spring Boot, backend development, and software architecture, with limited Python-specific experience.
+
+The purpose of this requirement is to ensure that AI-assisted implementation contributes to the maintainer's technical understanding and long-term ownership of the project.
+
+For every completed implementation stage, explain:
+
+1. **What was implemented:** functionality, responsibilities, and observable behavior.
+2. **Why it was implemented:** engineering problems, requirements, and architectural motivation.
+3. **How it works:** execution flow, component interactions, inputs, outputs, and state transitions.
+4. **Architectural decisions:** selected patterns, alternatives, trade-offs, and dependency boundaries.
+5. **Source code walkthrough:** relevant files, classes, functions, interfaces, and their responsibilities.
+6. **Python-specific concepts:** explain relevant language features, asynchronous behavior, typing, protocols, dataclasses, decorators, and resource management when applicable.
+7. **Practical example:** demonstrate how the implementation behaves in a realistic Kosmos interaction.
+8. **Testing rationale:** explain what the relevant tests validate and why those guarantees matter.
+9. **Limitations:** distinguish implemented behavior, architectural foundations, deferred capabilities, and unresolved risks.
+10. **Recommended reading order:** identify the most important source files and symbols the maintainer should inspect.
+
+When helpful, use comparisons with Java and Spring Boot to explain Python concepts and architectural mechanisms. Do not force inaccurate equivalences.
+
+Focus on understanding rather than syntax memorization. Avoid unnecessary introductory programming lessons, exhaustive line-by-line explanations, and repetitive documentation.
+
+Explain actual implementation behavior rather than intended behavior alone. Reference concrete source files and symbols, and never fabricate execution evidence.
+
+The knowledge-transfer report complements the existing technical report, validation requirements, and maintainer review process. It does not replace them.
+
+The maintainer must retain ownership of architectural decisions, implementation approval, and repository operations.
